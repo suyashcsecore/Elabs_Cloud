@@ -6,15 +6,22 @@ const eventService = require('../services/eventService');
  */
 const getEvents = async (req, res, next) => {
   try {
-    const { search, category, startDate, endDate, sort, limit, offset } = req.query;
+    let { search, category, startDate, endDate, sort = 'desc', limit, offset } = req.query;
+    
+    // Guard against literal 'undefined' string values from query params
+    if (search === 'undefined' || !search?.trim()) search = undefined;
+    if (category === 'undefined' || !category?.trim() || category === 'All') category = undefined;
+    if (startDate === 'undefined') startDate = undefined;
+    if (endDate === 'undefined') endDate = undefined;
+
     const result = await eventService.listPublicEvents({
       search,
       category,
       startDate,
       endDate,
       sort,
-      limit: limit ? parseInt(limit, 10) : 20,
-      offset: offset ? parseInt(offset, 10) : 0,
+      limit: limit && limit !== 'undefined' ? parseInt(limit, 10) : 50,
+      offset: offset && offset !== 'undefined' ? parseInt(offset, 10) : 0,
     });
 
     return res.status(200).json({

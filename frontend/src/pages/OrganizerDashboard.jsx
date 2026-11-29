@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { eventApi, organizerApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import {
@@ -18,6 +19,8 @@ import {
   Clock,
   MapPin,
   TrendingUp,
+  Radio,
+  QrCode,
 } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
 
@@ -257,25 +260,25 @@ export default function OrganizerDashboard() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-6 border-b border-[#292929]">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/60 mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#FF6A00]/10 text-[#FF6A00] border border-[#FF6A00]/30 mb-2">
             <Layers className="w-3.5 h-3.5" />
             <span>Organizer Studio</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#F5F5F5]">
             Manage Events & Rosters
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#A3A3A3] mt-1">
             Create events, publish drafts, track seat occupancy in real-time, and download rosters.
           </p>
         </div>
 
         <button
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/30 transition-all hover:scale-[1.02]"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] shadow-md shadow-orange-950/30 transition-all hover:scale-[1.02] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Event</span>
@@ -284,31 +287,31 @@ export default function OrganizerDashboard() {
 
       {/* Small Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
-        <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 mb-2">
+        <div className="bg-[#141414] rounded-2xl border border-[#292929] p-5 shadow-sm">
+          <div className="flex items-center justify-between text-[#FF6A00] mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Total Events</span>
             <Calendar className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 dark:text-white">{totalEvents}</div>
-          <div className="text-xs text-slate-400 mt-1">Under your account management</div>
+          <div className="text-2xl font-extrabold text-[#F5F5F5]">{totalEvents}</div>
+          <div className="text-xs text-[#A3A3A3] mt-1">Under your account management</div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 mb-2">
+        <div className="bg-[#141414] rounded-2xl border border-[#292929] p-5 shadow-sm">
+          <div className="flex items-center justify-between text-emerald-400 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Total Registrations</span>
             <Users className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 dark:text-white">{totalRegistrations}</div>
-          <div className="text-xs text-slate-400 mt-1">Active student reservations</div>
+          <div className="text-2xl font-extrabold text-[#F5F5F5]">{totalRegistrations}</div>
+          <div className="text-xs text-[#A3A3A3] mt-1">Active student reservations</div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-violet-600 dark:text-violet-400 mb-2">
+        <div className="bg-[#141414] rounded-2xl border border-[#292929] p-5 shadow-sm">
+          <div className="flex items-center justify-between text-[#FF8C32] mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Upcoming Events</span>
             <TrendingUp className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 dark:text-white">{upcomingEvents}</div>
-          <div className="text-xs text-slate-400 mt-1">Scheduled future sessions</div>
+          <div className="text-2xl font-extrabold text-[#F5F5F5]">{upcomingEvents}</div>
+          <div className="text-xs text-[#A3A3A3] mt-1">Scheduled future sessions</div>
         </div>
       </div>
 
@@ -316,9 +319,9 @@ export default function OrganizerDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Managed Events List (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center justify-between">
+          <h2 className="text-lg font-bold text-[#F5F5F5] flex items-center justify-between">
             <span>Your Managed Events</span>
-            <span className="text-xs font-normal text-slate-400">{events.length} total</span>
+            <span className="text-xs font-normal text-[#A3A3A3]">{events.length} total</span>
           </h2>
 
           {loading ? (
@@ -326,7 +329,7 @@ export default function OrganizerDashboard() {
               <Skeleton className="h-28 w-full" count={3} />
             </div>
           ) : events.length === 0 ? (
-            <div className="bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-slate-500">
+            <div className="bg-[#141414] border border-[#292929] rounded-2xl p-8 text-center text-[#A3A3A3]">
               No events found. Click "New Event" above to create one.
             </div>
           ) : (
@@ -339,34 +342,34 @@ export default function OrganizerDashboard() {
                     onClick={() => setSelectedEventId(ev.id)}
                     className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 ${
                       isSelected
-                        ? 'bg-indigo-50/60 dark:bg-indigo-950/40 border-indigo-500/60 ring-2 ring-indigo-500/20'
-                        : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'bg-[#181818] border-[#FF6A00] ring-1 ring-[#FF6A00]/50'
+                        : 'bg-[#141414] border-[#292929] hover:border-[#3D3D3D]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-100/70 dark:bg-indigo-900/40 px-2.5 py-0.5 rounded-md">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF6A00] bg-[#FF6A00]/10 px-2.5 py-0.5 rounded-md border border-[#FF6A00]/20">
                         {ev.category}
                       </span>
                       <span
                         className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                           ev.status === 'PUBLISHED'
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                             : ev.status === 'CANCELLED'
-                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                            ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                            : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
                         }`}
                       >
                         {ev.status}
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base mb-1 line-clamp-1">
+                    <h3 className="font-bold text-[#F5F5F5] text-base mb-1 line-clamp-1">
                       {ev.title}
                     </h3>
 
-                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="text-xs text-[#A3A3A3] flex items-center justify-between mt-3 pt-3 border-t border-[#292929]">
                       <span>
-                        Seats: <strong>{ev.registered_count || 0}</strong> / {ev.capacity} ({ev.remaining_seats} left)
+                        Seats: <strong className="text-[#F5F5F5]">{ev.registered_count || 0}</strong> / {ev.capacity} ({ev.remaining_seats} left)
                       </span>
                       <div className="flex items-center gap-1.5">
                         {ev.status !== 'CANCELLED' && (
@@ -375,7 +378,7 @@ export default function OrganizerDashboard() {
                               e.stopPropagation();
                               handleOpenEditModal(ev);
                             }}
-                            className="p-1.5 text-xs text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors"
+                            className="p-1.5 text-xs text-[#A3A3A3] hover:text-[#FF6A00] hover:bg-[#1C1C1E] rounded-lg transition-colors cursor-pointer"
                             title="Edit Event"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -388,7 +391,7 @@ export default function OrganizerDashboard() {
                               e.stopPropagation();
                               handlePublish(ev.id);
                             }}
-                            className="px-2.5 py-1 text-xs font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 rounded-lg hover:bg-emerald-100 transition-colors"
+                            className="px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-lg hover:bg-emerald-500/20 transition-colors cursor-pointer"
                           >
                             Publish
                           </button>
@@ -400,7 +403,7 @@ export default function OrganizerDashboard() {
                               e.stopPropagation();
                               setCancellingEvent(ev);
                             }}
-                            className="p-1.5 text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
+                            className="p-1.5 text-xs text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
                             title="Cancel Event"
                           >
                             <Ban className="w-3.5 h-3.5" />
@@ -412,11 +415,21 @@ export default function OrganizerDashboard() {
                             e.stopPropagation();
                             handleExportCSV(ev.id);
                           }}
-                          className="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-lg hover:bg-slate-200 transition-colors flex items-center gap-1"
+                          className="px-2 py-1 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] bg-[#1A1A1C] border border-[#292929] rounded-lg hover:bg-[#252528] transition-colors flex items-center gap-1 cursor-pointer"
                           title="Download CSV Roster"
                         >
                           <Download className="w-3 h-3" />
                         </button>
+
+                        <Link
+                          to={`/events/${ev.id}/room`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="px-2.5 py-1 text-xs font-bold text-[#FF6A00] bg-[#FF6A00]/10 hover:bg-[#FF6A00]/20 border border-[#FF6A00]/30 rounded-lg transition-colors flex items-center gap-1.5"
+                          title="Open Live Attendance Room & Display QR"
+                        >
+                          <Radio className="w-3 h-3 text-[#FF6A00] animate-pulse" />
+                          <span>Live Room</span>
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -429,10 +442,10 @@ export default function OrganizerDashboard() {
         {/* Participant Roster Table (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <h2 className="text-lg font-bold text-slate-800 dark:text-white">
+            <h2 className="text-lg font-bold text-[#F5F5F5]">
               Attendee Roster{' '}
               {participantStats && (
-                <span className="text-xs font-medium text-slate-400">
+                <span className="text-xs font-medium text-[#A3A3A3]">
                   ({participantStats.activeRegistrations} active / {participantStats.capacity} cap)
                 </span>
               )}
@@ -441,9 +454,9 @@ export default function OrganizerDashboard() {
             {selectedEventId && (
               <button
                 onClick={() => handleExportCSV(selectedEventId)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#F5F5F5] bg-[#1A1A1C] border border-[#292929] hover:bg-[#252528] transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-[#FF6A00]" />
                 <span>Download CSV</span>
               </button>
             )}
@@ -451,33 +464,33 @@ export default function OrganizerDashboard() {
 
           {/* Search roster input */}
           <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A3A3A3]" />
             <input
               type="text"
               placeholder="Search participants by name, email, or status..."
               value={rosterSearch}
               onChange={(e) => setRosterSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#141414] border border-[#292929] text-xs sm:text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#A3A3A3]"
             />
           </div>
 
-          <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="bg-[#141414] rounded-2xl border border-[#292929] shadow-sm overflow-hidden">
             {loadingRoster ? (
               <div className="p-8 space-y-3">
                 <Skeleton className="h-10 w-full" count={4} />
               </div>
             ) : filteredParticipants.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-sm">
+              <div className="p-12 text-center text-[#A3A3A3] text-sm">
                 No students found matching your roster search.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs uppercase font-semibold text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <thead className="bg-[#0B0B0C] text-xs uppercase font-semibold text-[#A3A3A3] border-b border-[#292929]">
                     <tr>
                       <th
                         onClick={() => toggleSort('student_name')}
-                        className="py-3 px-4 cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 select-none"
+                        className="py-3 px-4 cursor-pointer hover:text-[#F5F5F5] select-none"
                       >
                         <div className="flex items-center gap-1">
                           <span>Student</span>
@@ -486,7 +499,7 @@ export default function OrganizerDashboard() {
                       </th>
                       <th
                         onClick={() => toggleSort('student_email')}
-                        className="py-3 px-4 cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 select-none"
+                        className="py-3 px-4 cursor-pointer hover:text-[#F5F5F5] select-none"
                       >
                         <div className="flex items-center gap-1">
                           <span>Email</span>
@@ -495,7 +508,7 @@ export default function OrganizerDashboard() {
                       </th>
                       <th
                         onClick={() => toggleSort('registration_status')}
-                        className="py-3 px-4 cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 select-none"
+                        className="py-3 px-4 cursor-pointer hover:text-[#F5F5F5] select-none"
                       >
                         <div className="flex items-center gap-1">
                           <span>Status</span>
@@ -504,7 +517,7 @@ export default function OrganizerDashboard() {
                       </th>
                       <th
                         onClick={() => toggleSort('registered_at')}
-                        className="py-3 px-4 cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 select-none"
+                        className="py-3 px-4 cursor-pointer hover:text-[#F5F5F5] select-none"
                       >
                         <div className="flex items-center gap-1">
                           <span>Date</span>
@@ -513,27 +526,27 @@ export default function OrganizerDashboard() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#292929]">
                     {filteredParticipants.map((p) => (
-                      <tr key={p.registration_id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                        <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
+                      <tr key={p.registration_id} className="hover:bg-[#1A1A1D]/50 transition-colors">
+                        <td className="py-3 px-4 font-semibold text-[#F5F5F5]">
                           {p.student_name}
                         </td>
-                        <td className="py-3 px-4 text-slate-500 dark:text-slate-400 text-xs">
+                        <td className="py-3 px-4 text-[#A3A3A3] text-xs">
                           {p.student_email}
                         </td>
                         <td className="py-3 px-4">
                           <span
                             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                               p.registration_status === 'ACTIVE'
-                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                : 'bg-slate-500/10 text-slate-500'
+                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                : 'bg-slate-500/10 text-[#A3A3A3] border border-slate-500/20'
                             }`}
                           >
                             {p.registration_status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-xs text-slate-400">
+                        <td className="py-3 px-4 text-xs text-[#A3A3A3]">
                           {new Date(p.registered_at).toLocaleDateString()}
                         </td>
                       </tr>
@@ -548,10 +561,10 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Create or Edit Event */}
       {(showCreateModal || editingEvent) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#121214] rounded-3xl border border-[#292929] shadow-2xl w-full max-w-lg p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-[#292929] mb-6">
+              <h2 className="text-xl font-bold text-[#F5F5F5]">
                 {editingEvent ? 'Edit Event' : 'Create New Event'}
               </h2>
               <button
@@ -559,7 +572,7 @@ export default function OrganizerDashboard() {
                   setShowCreateModal(false);
                   setEditingEvent(null);
                 }}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1C1C1E] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -567,7 +580,7 @@ export default function OrganizerDashboard() {
 
             <form onSubmit={editingEvent ? handleUpdateEvent : handleCreateEvent} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                   Event Title
                 </label>
                 <input
@@ -575,28 +588,29 @@ export default function OrganizerDashboard() {
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Hands-on Docker & Kubernetes Workshop"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                   Category
                 </label>
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                 >
                   <option value="Workshop">Workshop</option>
                   <option value="Hackathon">Hackathon</option>
                   <option value="Seminar">Seminar</option>
+                  <option value="Talk">Talk</option>
                   <option value="Webinar">Webinar</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -605,13 +619,13 @@ export default function OrganizerDashboard() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Detailed schedule, prerequisites, and learning objectives..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                     Start Date & Time
                   </label>
                   <input
@@ -619,11 +633,11 @@ export default function OrganizerDashboard() {
                     required
                     value={form.startAt}
                     onChange={(e) => setForm({ ...form, startAt: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                     End Date & Time
                   </label>
                   <input
@@ -631,14 +645,14 @@ export default function OrganizerDashboard() {
                     required
                     value={form.endAt}
                     onChange={(e) => setForm({ ...form, endAt: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                     Venue / Platform
                   </label>
                   <input
@@ -646,11 +660,11 @@ export default function OrganizerDashboard() {
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
                     placeholder="e.g. Auditorium / Zoom"
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                     Capacity (Seats)
                   </label>
                   <input
@@ -659,10 +673,10 @@ export default function OrganizerDashboard() {
                     required
                     value={form.capacity}
                     onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                   />
                   {editingEvent && (
-                    <span className="text-[10px] text-slate-400 block mt-1">
+                    <span className="text-[10px] text-[#A3A3A3] block mt-1">
                       Minimum {editingEvent.registered_count || 0} (active seats already booked)
                     </span>
                   )}
@@ -670,7 +684,7 @@ export default function OrganizerDashboard() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                   Registration Deadline
                 </label>
                 <input
@@ -678,25 +692,25 @@ export default function OrganizerDashboard() {
                   required
                   value={form.registrationDeadline}
                   onChange={(e) => setForm({ ...form, registrationDeadline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#292929]">
                 <button
                   type="button"
                   onClick={() => {
                     setShowCreateModal(false);
                     setEditingEvent(null);
                   }}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                  className="px-4 py-2 text-sm font-semibold text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1A1A1C] rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/30 transition-all disabled:opacity-50"
+                  className="px-5 py-2 text-sm font-bold text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] rounded-xl shadow-md shadow-orange-950/30 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Saving...' : editingEvent ? 'Save Changes' : 'Create Draft'}
                 </button>
@@ -708,25 +722,25 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Confirm Cancel Event */}
       {cancellingEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-              <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#121214] rounded-3xl border border-[#292929] shadow-2xl w-full max-w-md p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#292929] mb-4">
+              <div className="flex items-center gap-2 text-rose-400 font-bold">
                 <Ban className="w-5 h-5" />
                 <span>Cancel Event</span>
               </div>
-              <button onClick={() => setCancellingEvent(null)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setCancellingEvent(null)} className="text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-              Are you sure you want to cancel <strong>"{cancellingEvent.title}"</strong>? It will be marked as CANCELLED and registration will be permanently closed.
+            <p className="text-sm text-[#A3A3A3] mb-6 leading-relaxed">
+              Are you sure you want to cancel <strong className="text-[#F5F5F5]">"{cancellingEvent.title}"</strong>? It will be marked as CANCELLED and registration will be permanently closed.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setCancellingEvent(null)}
-                className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                className="px-4 py-2 text-sm font-semibold text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1A1A1C] rounded-xl transition-colors cursor-pointer"
               >
                 Keep Event
               </button>
@@ -734,7 +748,7 @@ export default function OrganizerDashboard() {
                 type="button"
                 onClick={handleCancelEvent}
                 disabled={submitting}
-                className="px-5 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md shadow-rose-600/30 transition-all disabled:opacity-50"
+                className="px-5 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md shadow-rose-950/30 transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Cancelling...' : 'Yes, Cancel Event'}
               </button>

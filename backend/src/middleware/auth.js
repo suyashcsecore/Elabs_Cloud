@@ -61,7 +61,22 @@ const requireAuth = async (req, res, next) => {
 };
 
 /**
- * Middleware Factory: Enforces strict Role-Based Access Control (RBAC) on the server
+ * Role hierarchy levels for EventHub:
+ * SUPER_ADMIN > ADMIN > DOMAIN_LEAD > ORGANIZER > VOLUNTEER > STUDENT
+ */
+const ROLE_HIERARCHY = {
+  SUPER_ADMIN: 60,
+  ADMIN: 50,
+  DOMAIN_LEAD: 40,
+  ORGANIZER: 30,
+  VOLUNTEER: 20,
+  STUDENT: 10,
+};
+
+/**
+ * Middleware Factory: Enforces strict Role-Based Access Control (RBAC) on the server.
+ * Allows roles with equal or higher authority when hierarchical checks are desired,
+ * or strict matching when explicit role lists are provided.
  * @param  {...string} allowedRoles - List of roles permitted (e.g. 'ADMIN', 'ORGANIZER')
  */
 const requireRole = (...allowedRoles) => {
@@ -70,10 +85,14 @@ const requireRole = (...allowedRoles) => {
       return next(new AppError('Authentication required.', 401, 'NOT_AUTHENTICATED'));
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    const userRole = req.user.role;
+    // Direct match or Super Admin override
+    const hasRole = allowedRoles.includes(userRole) || userRole === 'SUPER_ADMIN';
+
+    if (!hasRole) {
       return next(
         new AppError(
-          `Forbidden: Access denied. Required role: [${allowedRoles.join(' or ')}]. Your role: ${req.user.role}`,
+          `Forbidden: Access denied. Required role: [${allowedRoles.join(' or ')}]. Your role: ${userRole}`,
           403,
           'FORBIDDEN_ROLE'
         )
@@ -87,4 +106,5 @@ const requireRole = (...allowedRoles) => {
 module.exports = {
   requireAuth,
   requireRole,
+  ROLE_HIERARCHY,
 };

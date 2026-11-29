@@ -12,9 +12,11 @@ router.get('/', async (req, res) => {
   const dbHealth = await testConnection();
 
   const isConnected = !!dbHealth.connected;
+  const uptimeSeconds = Math.floor(process.uptime());
   const healthData = {
     status: isConnected ? 'healthy' : 'degraded',
-    uptime: Math.floor(process.uptime()),
+    uptime: uptimeSeconds,
+    uptimeSeconds,
     db: isConnected ? 'connected' : 'down',
     timestamp: new Date().toISOString(),
   };

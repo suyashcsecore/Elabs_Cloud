@@ -53,6 +53,10 @@ app.use('/api/registrations', require('./routes/registrationRoutes'));
 app.use('/api/organizer', require('./routes/organizerRoutes'));
 app.use('/api/me', require('./routes/meRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/attendance', require('./routes/attendanceRoutes'));
+app.use('/api/rooms', require('./routes/roomRoutes'));
+app.use('/api/certificates', require('./routes/certificateRoutes'));
+app.use('/api/notifications', require('./routes/notificationRoutes'));
 
 // 404 Route Handler for undefined endpoints
 app.use((req, res) => {

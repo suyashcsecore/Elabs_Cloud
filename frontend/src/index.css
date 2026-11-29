@@ -7,38 +7,69 @@
 
   body {
     font-family: var(--font-inter);
-    @apply bg-slate-50 text-slate-900 transition-colors duration-200 antialiased;
+    background-color: #0B0B0C;
+    color: #F5F5F5;
+    -webkit-font-smoothing: antialiased;
+    selection-background-color: #FF6A00;
+    selection-color: #FFFFFF;
   }
-
-  .dark body {
-    @apply bg-[#0b0f19] text-slate-100;
-  }
 }
 
-/* Glassmorphism utility */
-.glass {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Authentic E Labs Design Tokens: Near-black, Charcoal, Vibrant Orange, Warm Amber */
+.bg-deep-black {
+  background-color: #0B0B0C;
 }
 
-.dark .glass {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+.bg-charcoal {
+  background-color: #141414;
 }
 
-/* Custom scrollbar */
+.bg-charcoal-card {
+  background-color: #121214;
+}
+
+.border-subtle {
+  border-color: #292929;
+}
+
+.text-primary-accent {
+  color: #FF6A00;
+}
+
+.text-warm-amber {
+  color: #FF8C32;
+}
+
+.text-muted-gray {
+  color: #A3A3A3;
+}
+
+.bg-orange-accent {
+  background-color: #FF6A00;
+}
+
+/* Subtle, authentic card hover transitions without unrealistic neon */
+.event-card-hover {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.event-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: #3D3D3D;
+}
+
+/* Clean, modern scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0B0B0C;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: #262626;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+  background: #FF6A00;
 }

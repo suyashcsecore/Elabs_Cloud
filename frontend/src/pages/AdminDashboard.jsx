@@ -32,7 +32,7 @@ import {
   Legend,
 } from 'recharts';
 
-const PIE_COLORS = ['#10b981', '#f59e0b', '#f43f5e'];
+const PIE_COLORS = ['#FF6A00', '#FF8C32', '#ef4444'];
 
 export default function AdminDashboard() {
   const toast = useToast();
@@ -69,23 +69,24 @@ export default function AdminDashboard() {
       const res = await adminApi.getEvents();
       setAllEvents(res.data?.events || []);
     } catch (err) {
-      console.error('Failed to load all events:', err);
+      console.error('Failed to load events:', err);
     }
   };
 
+  const loadAll = async () => {
+    setLoading(true);
+    await Promise.all([fetchSummary(), fetchUsers(), fetchAllEvents()]);
+    setLoading(false);
+  };
+
   useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      await Promise.all([fetchSummary(), fetchUsers(), fetchAllEvents()]);
-      setLoading(false);
-    }
-    loadData();
+    loadAll();
   }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchUsers();
-    }, 250);
+    }, 300);
     return () => clearTimeout(timer);
   }, [userSearch]);
 
@@ -96,13 +97,14 @@ export default function AdminDashboard() {
     try {
       if (pendingAction.type === 'role') {
         await adminApi.updateRole(pendingAction.userId, pendingAction.newRole);
-        toast.success(`User role changed to ${pendingAction.newRole}.`);
+        toast.success(`Role for ${pendingAction.userName} updated to ${pendingAction.newRole}`);
       } else if (pendingAction.type === 'status') {
         await adminApi.updateStatus(pendingAction.userId, pendingAction.newStatus);
-        toast.success(`User status changed to ${pendingAction.newStatus}.`);
+        toast.success(`Account for ${pendingAction.userName} is now ${pendingAction.newStatus}`);
       }
       setPendingAction(null);
-      await Promise.all([fetchSummary(), fetchUsers()]);
+      await fetchUsers();
+      await fetchSummary();
     } catch (err) {
       toast.error(err.message || 'Action failed.');
     } finally {
@@ -128,17 +130,17 @@ export default function AdminDashboard() {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
       {/* Header */}
-      <div className="mb-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 mb-2">
+      <div className="mb-10 pb-6 border-b border-[#292929]">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#FF6A00]/10 text-[#FF6A00] border border-[#FF6A00]/30 mb-2">
           <Shield className="w-3.5 h-3.5" />
           <span>System Governance</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#F5F5F5]">
           Admin Control Center
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-sm text-[#A3A3A3] mt-1">
           Monitor registration velocity, manage student and organizer privileges, and review system stats.
         </p>
       </div>
@@ -146,48 +148,48 @@ export default function AdminDashboard() {
       {/* Metrics Cards */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
+          <Skeleton className="h-32 rounded-2xl bg-[#141414]" />
+          <Skeleton className="h-32 rounded-2xl bg-[#141414]" />
+          <Skeleton className="h-32 rounded-2xl bg-[#141414]" />
         </div>
       ) : (
         summary && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-            <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-              <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 mb-3">
+            <div className="bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
+              <div className="flex items-center justify-between text-[#FF6A00] mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider">Registered Users</span>
                 <Users className="w-5 h-5" />
               </div>
-              <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-3xl font-extrabold text-[#F5F5F5]">
                 {summary.usersByRole?.total || 0}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              <div className="text-xs text-[#A3A3A3] mt-2">
                 {summary.usersByRole?.student || 0} Students • {summary.usersByRole?.organizer || 0} Organizers
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-              <div className="flex items-center justify-between text-violet-600 dark:text-violet-400 mb-3">
+            <div className="bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
+              <div className="flex items-center justify-between text-[#FF8C32] mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider">Total Events</span>
                 <Calendar className="w-5 h-5" />
               </div>
-              <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-3xl font-extrabold text-[#F5F5F5]">
                 {summary.eventsByStatus?.total || 0}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              <div className="text-xs text-[#A3A3A3] mt-2">
                 {summary.eventsByStatus?.published || 0} Published ({summary.eventsByStatus?.totalCapacity || 0} seats capacity)
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-              <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 mb-3">
+            <div className="bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
+              <div className="flex items-center justify-between text-emerald-400 mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider">Active Bookings</span>
                 <CheckSquare className="w-5 h-5" />
               </div>
-              <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-3xl font-extrabold text-[#F5F5F5]">
                 {summary.totalActiveRegistrations || 0}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              <div className="text-xs text-[#A3A3A3] mt-2">
                 Confirmed reservations ({summary.totalRegistrations - summary.totalActiveRegistrations} cancelled)
               </div>
             </div>
@@ -198,25 +200,25 @@ export default function AdminDashboard() {
       {/* Analytics Charts Section (Recharts) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
         {/* Registrations Per Day (Line Chart, 7 cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <div className="lg:col-span-7 bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-indigo-500" />
+            <h3 className="text-base font-bold text-[#F5F5F5] flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#FF6A00]" />
               <span>Registrations Velocity (Last 14 Days)</span>
             </h3>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={registrationsLineData}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" opacity={0.08} stroke="#A3A3A3" />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#A3A3A3' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A3A3A3' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    backgroundColor: '#18181A',
                     borderRadius: '0.75rem',
-                    border: 'none',
-                    color: '#fff',
+                    border: '1px solid #292929',
+                    color: '#F5F5F5',
                     fontSize: '12px',
                   }}
                 />
@@ -224,9 +226,9 @@ export default function AdminDashboard() {
                   type="monotone"
                   dataKey="activeCount"
                   name="Active Bookings"
-                  stroke="#6366f1"
+                  stroke="#FF6A00"
                   strokeWidth={2.5}
-                  dot={{ r: 3 }}
+                  dot={{ r: 3, fill: '#FF6A00' }}
                   activeDot={{ r: 5 }}
                 />
               </LineChart>
@@ -235,16 +237,16 @@ export default function AdminDashboard() {
         </div>
 
         {/* Events By Status (Donut Chart, 5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+            <h3 className="text-base font-bold text-[#F5F5F5] mb-1">
               Events Distribution
             </h3>
-            <span className="text-xs text-slate-400">By workflow status</span>
+            <span className="text-xs text-[#A3A3A3]">By workflow status</span>
           </div>
           <div className="h-56 w-full flex items-center justify-center">
             {eventsDonutData.length === 0 ? (
-              <span className="text-xs text-slate-400">No events data</span>
+              <span className="text-xs text-[#A3A3A3]">No events data</span>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -261,14 +263,14 @@ export default function AdminDashboard() {
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                      backgroundColor: '#18181A',
                       borderRadius: '0.75rem',
-                      border: 'none',
-                      color: '#fff',
+                      border: '1px solid #292929',
+                      color: '#F5F5F5',
                       fontSize: '12px',
                     }}
                   />
-                  <Legend iconType="circle" wrapperStyle={{ fontSize: '11px' }} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', color: '#A3A3A3' }} />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -277,26 +279,26 @@ export default function AdminDashboard() {
 
         {/* Top 5 Events By Registrations (Bar Chart, full 12 cols) */}
         {topEventsBarData.length > 0 && (
-          <div className="lg:col-span-12 bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+          <div className="lg:col-span-12 bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
+            <h3 className="text-base font-bold text-[#F5F5F5] mb-4">
               Top Events by Active Registrations
             </h3>
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={topEventsBarData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.08} stroke="#A3A3A3" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#A3A3A3' }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#A3A3A3' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                      backgroundColor: '#18181A',
                       borderRadius: '0.75rem',
-                      border: 'none',
-                      color: '#fff',
+                      border: '1px solid #292929',
+                      color: '#F5F5F5',
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="seats" name="Booked Seats" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="seats" name="Booked Seats" fill="#FF8C32" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -308,30 +310,30 @@ export default function AdminDashboard() {
       <div className="space-y-4 mb-14">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-[#F5F5F5]">
               User Role & Access Governance
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#A3A3A3]">
               Assign Organizer privileges, demote to Student, or disable platform access
             </p>
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A3A3A3]" />
             <input
               type="text"
               placeholder="Search user name or email..."
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#141414] border border-[#292929] text-xs sm:text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#A3A3A3]"
             />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div className="bg-[#141414] rounded-2xl border border-[#292929] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs uppercase font-semibold text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <thead className="bg-[#0B0B0C] text-xs uppercase font-semibold text-[#A3A3A3] border-b border-[#292929]">
                 <tr>
                   <th className="py-3 px-4">Name</th>
                   <th className="py-3 px-4">Email</th>
@@ -340,22 +342,22 @@ export default function AdminDashboard() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#292929]">
                 {users.map((u) => {
                   const isAdmin = u.role === 'ADMIN';
                   const isUserActive = u.status === 'ACTIVE';
 
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
+                    <tr key={u.id} className="hover:bg-[#1A1A1D]/50 transition-colors">
+                      <td className="py-3.5 px-4 font-semibold text-[#F5F5F5]">
                         {u.name}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-xs">
+                      <td className="py-3.5 px-4 text-[#A3A3A3] text-xs">
                         {u.email}
                       </td>
                       <td className="py-3.5 px-4">
                         {isAdmin ? (
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] border border-[#FF6A00]/30">
                             ADMIN
                           </span>
                         ) : (
@@ -369,7 +371,7 @@ export default function AdminDashboard() {
                                 newRole: e.target.value,
                               })
                             }
-                            className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                            className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#18181A] border border-[#292929] text-[#F5F5F5] focus:outline-none focus:border-[#FF6A00]"
                           >
                             <option value="STUDENT">STUDENT</option>
                             <option value="ORGANIZER">ORGANIZER</option>
@@ -380,8 +382,8 @@ export default function AdminDashboard() {
                         <span
                           className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                             isUserActive
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                           }`}
                         >
                           {u.status}
@@ -395,16 +397,16 @@ export default function AdminDashboard() {
                                 type: 'status',
                                 userId: u.id,
                                 userName: u.name,
-                                newStatus: isUserActive ? 'DISABLED' : 'ACTIVE',
+                                newStatus: isUserActive ? 'DEACTIVATED' : 'ACTIVE',
                               })
                             }
-                            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                               isUserActive
-                                ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100'
-                                : 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100'
+                                ? 'text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20'
+                                : 'text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20'
                             }`}
                           >
-                            {isUserActive ? 'Disable' : 'Enable'}
+                            {isUserActive ? 'Deactivate' : 'Activate'}
                           </button>
                         )}
                       </td>
@@ -420,16 +422,16 @@ export default function AdminDashboard() {
       {/* All-Events Overview Table */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold text-[#F5F5F5]">
             All-Events Platform Overview
           </h2>
-          <span className="text-xs text-slate-400">{allEvents.length} events recorded</span>
+          <span className="text-xs text-[#A3A3A3]">{allEvents.length} events recorded</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div className="bg-[#141414] rounded-2xl border border-[#292929] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs uppercase font-semibold text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <thead className="bg-[#0B0B0C] text-xs uppercase font-semibold text-[#A3A3A3] border-b border-[#292929]">
                 <tr>
                   <th className="py-3 px-4">Title</th>
                   <th className="py-3 px-4">Organizer</th>
@@ -439,17 +441,17 @@ export default function AdminDashboard() {
                   <th className="py-3 px-4">Start Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#292929]">
                 {allEvents.map((ev) => (
-                  <tr key={ev.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                    <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white max-w-xs truncate">
+                  <tr key={ev.id} className="hover:bg-[#1A1A1D]/50 transition-colors">
+                    <td className="py-3.5 px-4 font-semibold text-[#F5F5F5] max-w-xs truncate">
                       {ev.title}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="py-3.5 px-4 text-xs text-[#A3A3A3]">
                       {ev.organizer_name}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF6A00] bg-[#FF6A00]/10 px-2 py-0.5 rounded-md border border-[#FF6A00]/20">
                         {ev.category}
                       </span>
                     </td>
@@ -457,19 +459,19 @@ export default function AdminDashboard() {
                       <span
                         className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                           ev.status === 'PUBLISHED'
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                             : ev.status === 'CANCELLED'
-                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                            ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                            : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
                         }`}
                       >
                         {ev.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <td className="py-3.5 px-4 text-xs font-medium text-[#F5F5F5]">
                       <strong>{ev.registered_count || 0}</strong> / {ev.capacity}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-400">
+                    <td className="py-3.5 px-4 text-xs text-[#A3A3A3]">
                       {new Date(ev.start_at).toLocaleDateString()}
                     </td>
                   </tr>
@@ -482,24 +484,24 @@ export default function AdminDashboard() {
 
       {/* Confirmation Modal for Role and Status Changes */}
       {pendingAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-              <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#121214] rounded-3xl border border-[#292929] shadow-2xl w-full max-w-md p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#292929] mb-4">
+              <div className="flex items-center gap-2 text-[#FF6A00] font-bold">
                 <AlertTriangle className="w-5 h-5" />
                 <span>Confirm Governance Action</span>
               </div>
-              <button onClick={() => setPendingAction(null)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setPendingAction(null)} className="text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
+            <p className="text-sm text-[#A3A3A3] mb-6 leading-relaxed">
               {pendingAction.type === 'role' ? (
                 <>
                   Are you sure you want to change the role for{' '}
-                  <strong>"{pendingAction.userName}"</strong> to{' '}
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                  <strong className="text-[#F5F5F5]">"{pendingAction.userName}"</strong> to{' '}
+                  <span className="font-bold text-[#FF6A00]">
                     {pendingAction.newRole}
                   </span>
                   ?
@@ -507,8 +509,8 @@ export default function AdminDashboard() {
               ) : (
                 <>
                   Are you sure you want to set status for{' '}
-                  <strong>"{pendingAction.userName}"</strong> to{' '}
-                  <span className="font-bold text-rose-600 dark:text-rose-400">
+                  <strong className="text-[#F5F5F5]">"{pendingAction.userName}"</strong> to{' '}
+                  <span className="font-bold text-rose-400">
                     {pendingAction.newStatus}
                   </span>
                   ? Disabled accounts cannot log in to the portal.
@@ -520,7 +522,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setPendingAction(null)}
-                className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                className="px-4 py-2 text-sm font-semibold text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1A1A1C] rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -528,7 +530,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={handleConfirmAction}
                 disabled={submittingAction}
-                className="px-5 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/30 transition-all disabled:opacity-50"
+                className="px-5 py-2 text-sm font-bold text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] rounded-xl shadow-md shadow-orange-950/30 transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submittingAction ? 'Updating...' : 'Confirm Action'}
               </button>

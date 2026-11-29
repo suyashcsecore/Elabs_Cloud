@@ -12,9 +12,13 @@ export function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="max-w-md mx-auto my-24 p-8 space-y-4">
-        <Skeleton className="h-8 w-48 mx-auto" />
-        <Skeleton className="h-32 w-full" />
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 space-y-6">
+        <div className="h-8 w-64 bg-[#141414] border border-[#292929] rounded-xl animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="h-32 bg-[#141414] border border-[#292929] rounded-2xl animate-pulse" />
+          <div className="h-32 bg-[#141414] border border-[#292929] rounded-2xl animate-pulse" />
+          <div className="h-32 bg-[#141414] border border-[#292929] rounded-2xl animate-pulse" />
+        </div>
       </div>
     );
   }
@@ -35,9 +39,13 @@ export function RoleRoute({ children, allowedRoles = [] }) {
 
   if (loading) {
     return (
-      <div className="max-w-md mx-auto my-24 p-8 space-y-4">
-        <Skeleton className="h-8 w-48 mx-auto" />
-        <Skeleton className="h-32 w-full" />
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 space-y-6">
+        <div className="h-8 w-64 bg-[#141414] border border-[#292929] rounded-xl animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="h-32 bg-[#141414] border border-[#292929] rounded-2xl animate-pulse" />
+          <div className="h-32 bg-[#141414] border border-[#292929] rounded-2xl animate-pulse" />
+          <div className="h-32 bg-[#141414] border border-[#292929] rounded-2xl animate-pulse" />
+        </div>
       </div>
     );
   }

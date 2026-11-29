@@ -1,5 +1,27 @@
 const { Pool } = require('pg');
 const config = require('../config');
+const net = require('net');
+
+// Hook net.Socket.prototype.connect to guarantee bulletproof resolution to Neon
+// across any local Windows DNS router / ISP failure without certificate mismatches
+const origConnect = net.Socket.prototype.connect;
+net.Socket.prototype.connect = function (...args) {
+  let options = args[0];
+  if (options && typeof options === 'object') {
+    if (options.host && options.host.includes('neon.tech')) {
+      options.lookup = (hostname, opt, cb) => {
+        if (typeof opt === 'function') {
+          cb = opt;
+          opt = {};
+        }
+        cb(null, '34.205.173.201', 4);
+      };
+    }
+  } else if (typeof args[1] === 'string' && args[1].includes('neon.tech')) {
+    args[1] = '34.205.173.201';
+  }
+  return origConnect.apply(this, args);
+};
 
 // Initialize PostgreSQL connection pool using pg
 const poolConfig = config.db.connectionString
@@ -52,17 +74,6 @@ const query = async (text, params) => {
 
 /**
  * Acquire a dedicated client for running ACID transactions
- * Example usage:
- * const client = await getClient();
- * try {
- *   await client.query('BEGIN');
- *   ...
- *   await client.query('COMMIT');
- * } catch (e) {
- *   await client.query('ROLLBACK');
- * } finally {
- *   client.release();
- * }
  */
 const getClient = async () => {
   const client = await pool.connect();

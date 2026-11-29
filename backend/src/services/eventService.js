@@ -11,7 +11,7 @@ const { AppError } = require('../middleware/errorHandler');
  * - sort by start_at (asc/desc)
  * - computed remaining_seats from active registrations
  */
-const listPublicEvents = async ({ search, category, startDate, endDate, sort = 'asc', limit = 20, offset = 0 }) => {
+const listPublicEvents = async ({ search, category, startDate, endDate, sort = 'desc', limit = 50, offset = 0 }) => {
   const conditions = [`e.status = 'PUBLISHED'`];
   const params = [];
   let paramIndex = 1;
@@ -39,7 +39,7 @@ const listPublicEvents = async ({ search, category, startDate, endDate, sort = '
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
-  const orderDirection = sort.toLowerCase() === 'desc' ? 'DESC' : 'ASC';
+  const orderDirection = (sort && sort.toLowerCase() === 'asc') ? 'ASC' : 'DESC';
 
   // Count total matching published events
   const countSql = `SELECT COUNT(*) FROM events e ${whereClause}`;
@@ -70,7 +70,7 @@ const listPublicEvents = async ({ search, category, startDate, endDate, sort = '
     LEFT JOIN registrations r ON e.id = r.event_id
     ${whereClause}
     GROUP BY e.id, u.name
-    ORDER BY e.start_at ${orderDirection}
+    ORDER BY e.start_at ${orderDirection}, e.created_at DESC
     LIMIT $${paramIndex++} OFFSET $${paramIndex++}
   `;
 
@@ -141,15 +141,21 @@ const getEventById = async (eventId, currentUser = null) => {
   };
 };
 
+const crypto = require('crypto');
+
 /**
  * Create event as DRAFT (ORGANIZER or ADMIN)
+ * Automatically initializes a unique event room & attendance token
  */
 const createEvent = async (eventData, organizerUser) => {
+  const initialAttendanceToken = crypto.randomBytes(24).toString('hex');
+
   const sql = `
     INSERT INTO events (
       title, description, category, start_at, end_at, location,
-      capacity, registration_deadline, status, organizer_id
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'DRAFT', $9)
+      capacity, registration_deadline, status, organizer_id,
+      attendance_token, is_room_active
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'DRAFT', $9, $10, TRUE)
     RETURNING *
   `;
 
@@ -163,6 +169,7 @@ const createEvent = async (eventData, organizerUser) => {
     eventData.capacity,
     eventData.registrationDeadline,
     organizerUser.id,
+    initialAttendanceToken,
   ];
 
   const res = await query(sql, params);

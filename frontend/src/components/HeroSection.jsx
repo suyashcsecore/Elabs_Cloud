@@ -1,0 +1,124 @@
+import React from 'react';
+import { motion } from 'motion/react';
+import { Calendar, Play, ArrowRight } from 'lucide-react';
+import CircularLogo from './CircularLogo';
+import { fadeUp, fadeIn, shouldReduceMotion } from '../lib/motion';
+import kiitCampusImg from '../assets/kiit-campus-hero.jpg';
+
+export default function HeroSection({ onExploreClick, onWatchIntro }) {
+  const reduceMotion = shouldReduceMotion();
+
+  return (
+    <section className="relative overflow-hidden bg-[#0B0B0C] border-b border-[#292929]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Column */}
+          <div className="lg:col-span-6 space-y-6 z-10">
+            {/* Small uppercase orange label */}
+            <motion.span
+              variants={fadeUp}
+              initial={reduceMotion ? false : "hidden"}
+              animate="visible"
+              custom={0.5}
+              className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#FF6A00] block"
+            >
+              E LABS EVENT MANAGEMENT
+            </motion.span>
+
+            {/* Main Headline */}
+            <motion.h1
+              variants={fadeUp}
+              initial={reduceMotion ? false : "hidden"}
+              animate="visible"
+              custom={1}
+              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#F5F5F5] leading-[1.12]"
+            >
+              Create. Participate. <br />
+              <span className="text-[#FF6A00]">Experience.</span>
+            </motion.h1>
+
+            {/* Description */}
+            <motion.p
+              variants={fadeUp}
+              initial={reduceMotion ? false : "hidden"}
+              animate="visible"
+              custom={1.5}
+              className="text-base sm:text-lg text-[#A3A3A3] max-w-xl leading-relaxed"
+            >
+              Your one-stop platform for all E Labs events &mdash; from hackathons and workshops to tech talks and alumni sessions.
+            </motion.p>
+
+            {/* Action Buttons */}
+            <motion.div
+              variants={fadeUp}
+              initial={reduceMotion ? false : "hidden"}
+              animate="visible"
+              custom={2}
+              className="flex flex-wrap items-center gap-4 pt-2"
+            >
+              <motion.button
+                onClick={onExploreClick}
+                whileHover={reduceMotion ? {} : { scale: 1.02, y: -2 }}
+                whileTap={reduceMotion ? {} : { scale: 0.98 }}
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#FF8C32] text-[#0B0B0C] font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-colors duration-200 cursor-pointer"
+              >
+                <Calendar className="w-4 h-4 text-[#0B0B0C]" />
+                <span>Explore Events</span>
+                <ArrowRight className="w-4 h-4 text-[#0B0B0C] group-hover:translate-x-1 transition-transform" />
+              </motion.button>
+
+              <motion.button
+                onClick={onWatchIntro}
+                whileHover={reduceMotion ? {} : { scale: 1.02, y: -2 }}
+                whileTap={reduceMotion ? {} : { scale: 0.98 }}
+                className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-transparent hover:bg-[#141414] border border-[#292929] hover:border-[#A3A3A3] text-[#F5F5F5] font-semibold text-sm sm:text-base transition-colors duration-200 cursor-pointer"
+              >
+                <Play className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#FF6A00] fill-current transition-colors" />
+                <span>Watch Intro</span>
+              </motion.button>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Authentic University Building at Dusk with Warm Architectural Glow */}
+          <motion.div
+            variants={fadeIn}
+            initial={reduceMotion ? false : "hidden"}
+            animate="visible"
+            custom={2.5}
+            className="lg:col-span-6 relative flex items-center justify-center"
+          >
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#292929] shadow-2xl bg-[#141414] group">
+              {/* Authentic KIIT Campus Convention Centre & Flag Landmark Photograph */}
+              <img
+                src={kiitCampusImg}
+                alt="KIIT University Campus & Convention Centre"
+                className="w-full h-[360px] sm:h-[430px] object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+              />
+
+              {/* Natural dark vignette on the left blending into #0B0B0C */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0C] via-[#0B0B0C]/40 to-transparent pointer-events-none" />
+
+              {/* Subtle warm orange architectural spotlight in bottom corner */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/80 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-[#FF6A00]/15 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Realistic Campus Venue Signage Card */}
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6, duration: 0.4 }}
+                className="absolute bottom-6 right-6 p-4 rounded-xl bg-[#0B0B0C]/85 backdrop-blur-md border border-[#292929] flex items-center gap-3.5 shadow-xl"
+              >
+                <CircularLogo size="sm" />
+                <div>
+                  <div className="text-sm font-bold text-[#F5F5F5]">E Labs &middot; KIIT</div>
+                  <div className="text-[11px] text-[#A3A3A3]">Campus Convention Centre · Bhubaneswar</div>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}

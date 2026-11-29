@@ -1,0 +1,321 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { attendanceApi } from '../api/client';
+import { useToast } from '../context/ToastContext';
+import QRCode from 'qrcode';
+import {
+  QrCode,
+  Users,
+  CheckCircle2,
+  RefreshCw,
+  ArrowLeft,
+  Maximize2,
+  Minimize2,
+  Radio,
+  Clock,
+  Sparkles,
+  Award,
+} from 'lucide-react';
+import Skeleton from '../components/Skeleton';
+import { certificateApi } from '../api/client';
+
+export default function EventLiveRoom() {
+  const { eventId } = useParams();
+  const toast = useToast();
+
+  const [roomData, setRoomData] = useState(null);
+  const [attendees, setAttendees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [refreshingToken, setRefreshingToken] = useState(false);
+  const [issuingCerts, setIssuingCerts] = useState(false);
+  const roomContainerRef = useRef(null);
+
+  const handleIssueCertificates = async () => {
+    if (totalAttended === 0) {
+      toast.error('No verified attendees to issue certificates to.');
+      return;
+    }
+    if (!window.confirm(`Issue verified participation certificates to all ${totalAttended} attendees?`)) {
+      return;
+    }
+    try {
+      setIssuingCerts(true);
+      const res = await certificateApi.issueForEvent(eventId);
+      toast.success(res.message || 'Certificates successfully issued!');
+    } catch (err) {
+      toast.error(err.message || 'Failed to issue certificates.');
+    } finally {
+      setIssuingCerts(false);
+    }
+  };
+
+  const fetchRoom = async () => {
+    try {
+      const res = await attendanceApi.openRoom(eventId);
+      setRoomData(res.data);
+      if (res.data?.attendanceToken) {
+        generateQr(res.data.attendanceToken);
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to open event attendance room.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAttendees = async () => {
+    try {
+      const res = await attendanceApi.getAttendees(eventId);
+      setAttendees(res.data?.attendees || []);
+    } catch (err) {
+      // Background poll silently
+    }
+  };
+
+  const generateQr = async (token) => {
+    try {
+      // Direct Web URL: Works with ANY normal phone camera app (iPhone Camera, Google Lens, Samsung Camera)
+      // AND works seamlessly inside the built-in in-app scanner!
+      const directUrl = `${window.location.origin}/scan?eventId=${eventId}&token=${token}`;
+
+      const url = await QRCode.toDataURL(directUrl, {
+        width: 440,
+        margin: 2,
+        color: {
+          dark: '#08090d',
+          light: '#ffffff',
+        },
+      });
+      setQrDataUrl(url);
+    } catch (err) {
+      console.error('QR code generation failed:', err);
+    }
+  };
+
+  const handleRefreshToken = async () => {
+    setRefreshingToken(true);
+    try {
+      const res = await attendanceApi.refreshToken(eventId);
+      const newToken = res.data?.attendanceToken;
+      setRoomData((prev) => ({ ...prev, attendanceToken: newToken }));
+      await generateQr(newToken);
+      toast.success('Generated a fresh attendance QR code.');
+    } catch (err) {
+      toast.error('Failed to rotate QR token.');
+    } finally {
+      setRefreshingToken(false);
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      roomContainerRef.current?.requestFullscreen?.();
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen?.();
+      setIsFullscreen(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRoom();
+    fetchAttendees();
+
+    // Auto-refresh attendee roll every 4 seconds
+    const interval = setInterval(() => {
+      fetchAttendees();
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [eventId]);
+
+  const totalAttended = attendees.filter((a) => a.attended).length;
+  const totalRegistered = attendees.length;
+  const attendanceRate = totalRegistered > 0 ? Math.round((totalAttended / totalRegistered) * 100) : 0;
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12 space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <Skeleton className="h-[460px] rounded-3xl" />
+          <Skeleton className="h-[460px] rounded-3xl" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={roomContainerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 bg-transparent transition-colors">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <Link
+            to="/organizer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-orange-500 mb-2 transition-colors uppercase tracking-wider"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+          </Link>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              {roomData?.title || 'Live Event Room'}
+            </h1>
+            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 animate-pulse">
+              <Radio className="w-3.5 h-3.5 text-emerald-500" />
+              <span>LIVE ROOM</span>
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            onClick={handleRefreshToken}
+            disabled={refreshingToken}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold glass-panel text-slate-700 dark:text-slate-200 hover:text-orange-500 transition-all cursor-pointer shadow-sm"
+            title="Rotate QR token to prevent stale screenshot sharing"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshingToken ? 'animate-spin' : ''}`} />
+            <span>Rotate QR</span>
+          </button>
+
+          <button
+            onClick={toggleFullscreen}
+            className="inline-flex items-center justify-center p-2.5 rounded-2xl glass-panel text-slate-700 dark:text-slate-200 hover:text-orange-500 transition-all cursor-pointer shadow-sm"
+            title="Toggle Projector Fullscreen Mode"
+          >
+            {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Grid: Projector QR Screen + Live Check-In Feed */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: QR Projector Billboard */}
+        <div className="lg:col-span-7 glass-panel rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col items-center text-center">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-indigo-500" />
+
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 mb-6">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Scan to Mark Instant Attendance</span>
+          </div>
+
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-2">
+            Show this on the Projector
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-8">
+            Participants open <strong className="text-slate-800 dark:text-slate-200">eLabs Check-In</strong> on their phone camera or scanner to verify their seat automatically.
+          </p>
+
+          {/* Rendered QR Card */}
+          <div className="p-4 sm:p-6 bg-white rounded-3xl shadow-2xl border-4 border-slate-100 dark:border-slate-800 mb-8 max-w-sm w-full transition-transform hover:scale-105 duration-300">
+            {qrDataUrl ? (
+              <img src={qrDataUrl} alt="Event Attendance QR Code" className="w-full h-auto rounded-2xl" />
+            ) : (
+              <div className="w-64 h-64 bg-slate-100 animate-pulse rounded-2xl mx-auto flex items-center justify-center text-slate-400">
+                Generating Code...
+              </div>
+            )}
+            <div className="mt-3 text-center">
+              <span className="text-[11px] font-mono tracking-wider font-extrabold text-slate-400 uppercase">
+                TOKEN: {roomData?.attendanceToken?.slice(0, 10)}...
+              </span>
+            </div>
+          </div>
+
+          {/* Real-time stats bar */}
+          <div className="grid grid-cols-3 gap-3 w-full max-w-md">
+            <div className="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Registered</span>
+              <span className="text-xl font-black text-slate-800 dark:text-white">{totalRegistered}</span>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+              <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block mb-1">Attended</span>
+              <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">{totalAttended}</span>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
+              <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400 block mb-1">Turnout</span>
+              <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">{attendanceRate}%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Live Attendees Roll */}
+        <div className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col h-[600px]">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800 mb-4">
+            <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
+              <Users className="w-5 h-5 text-orange-500" />
+              <span>Live Check-In Roll</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleIssueCertificates}
+                disabled={issuingCerts || totalAttended === 0}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FF6A00] hover:bg-[#FF8A30] text-black disabled:opacity-40 transition-all cursor-pointer shadow-sm"
+                title="Issue Participation Certificates"
+              >
+                <Award className="w-3.5 h-3.5" />
+                <span>{issuingCerts ? 'Issuing...' : 'Issue Certs'}</span>
+              </button>
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                {totalAttended} of {totalRegistered} Verified
+              </span>
+            </div>
+          </div>
+
+          {attendees.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400">
+              <Users className="w-12 h-12 mb-2 opacity-30" />
+              <p className="text-sm font-semibold">No participants registered yet.</p>
+            </div>
+          ) : (
+            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+              {attendees.map((attendee) => (
+                <div
+                  key={attendee.registration_id}
+                  className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                    attendee.attended
+                      ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/30 shadow-sm'
+                      : 'bg-white/40 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800/60 opacity-60'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 ${
+                        attendee.attended
+                          ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30'
+                          : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      {attendee.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {attendee.name}
+                      </p>
+                      <p className="text-xs text-slate-400 truncate">{attendee.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="text-right flex-shrink-0">
+                    {attendee.attended ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Present</span>
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        Pending scan
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

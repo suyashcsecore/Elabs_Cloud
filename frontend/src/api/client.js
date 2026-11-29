@@ -54,7 +54,13 @@ export const authApi = {
 
 export const eventApi = {
   list: (params = {}) => {
-    const query = new URLSearchParams(params).toString();
+    const cleanParams = Object.entries(params).reduce((acc, [key, val]) => {
+      if (val !== undefined && val !== null && val !== '') {
+        acc[key] = val;
+      }
+      return acc;
+    }, {});
+    const query = new URLSearchParams(cleanParams).toString();
     return apiRequest(`/api/events${query ? `?${query}` : ''}`, { method: 'GET' });
   },
   getById: (id) => apiRequest(`/api/events/${id}`, { method: 'GET' }),
@@ -85,4 +91,33 @@ export const adminApi = {
   },
   updateRole: (userId, role) => apiRequest(`/api/admin/users/${userId}/role`, { method: 'PATCH', body: { role } }),
   updateStatus: (userId, status) => apiRequest(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: { status } }),
+};
+
+export const attendanceApi = {
+  openRoom: (eventId) => apiRequest(`/api/attendance/room/${eventId}`, { method: 'GET' }),
+  refreshToken: (eventId) => apiRequest(`/api/attendance/room/${eventId}/refresh-token`, { method: 'POST' }),
+  getAttendees: (eventId) => apiRequest(`/api/attendance/room/${eventId}/attendees`, { method: 'GET' }),
+  checkIn: (eventId, token) => apiRequest('/api/attendance/check-in', { method: 'POST', body: { eventId, token } }),
+};
+
+export const roomApi = {
+  getRoom: (eventId) => apiRequest(`/api/rooms/${eventId}/room`, { method: 'GET' }),
+  getAnnouncements: (eventId) => apiRequest(`/api/rooms/${eventId}/announcements`, { method: 'GET' }),
+  createAnnouncement: (eventId, data) => apiRequest(`/api/rooms/${eventId}/announcements`, { method: 'POST', body: data }),
+  getResources: (eventId) => apiRequest(`/api/rooms/${eventId}/resources`, { method: 'GET' }),
+  addResource: (eventId, data) => apiRequest(`/api/rooms/${eventId}/resources`, { method: 'POST', body: data }),
+  getDiscussions: (eventId) => apiRequest(`/api/rooms/${eventId}/discussions`, { method: 'GET' }),
+  postDiscussion: (eventId, message) => apiRequest(`/api/rooms/${eventId}/discussions`, { method: 'POST', body: { message } }),
+};
+
+export const certificateApi = {
+  getMyCertificates: () => apiRequest('/api/certificates/me', { method: 'GET' }),
+  verify: (code) => apiRequest(`/api/certificates/verify/${code}`, { method: 'GET' }),
+  issueForEvent: (eventId) => apiRequest(`/api/certificates/issue/${eventId}`, { method: 'POST' }),
+};
+
+export const notificationApi = {
+  getMyNotifications: () => apiRequest('/api/notifications/me', { method: 'GET' }),
+  markAsRead: (id) => apiRequest(`/api/notifications/${id}/read`, { method: 'PATCH' }),
+  markAllAsRead: () => apiRequest('/api/notifications/read-all', { method: 'POST' }),
 };

@@ -2,7 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { registrationApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
-import { Calendar, MapPin, ArrowRight, Bookmark, Ticket, AlertTriangle, X } from 'lucide-react';
+import {
+  Calendar,
+  MapPin,
+  ArrowRight,
+  Bookmark,
+  Ticket,
+  AlertTriangle,
+  X,
+  Sparkles,
+  CheckCircle2,
+  QrCode,
+  Clock,
+  ShieldCheck,
+} from 'lucide-react';
 import Skeleton from '../components/Skeleton';
 
 export default function MyRegistrations() {
@@ -10,7 +23,7 @@ export default function MyRegistrations() {
   const [registrations, setRegistrations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('upcoming'); // 'upcoming' | 'past' | 'cancelled'
-  const [cancellingRegistration, setCancellingRegistration] = useState(null); // holds event to cancel
+  const [cancellingRegistration, setCancellingRegistration] = useState(null);
   const [submittingCancel, setSubmittingCancel] = useState(false);
 
   const fetchRegistrations = async () => {
@@ -34,7 +47,7 @@ export default function MyRegistrations() {
 
     try {
       await registrationApi.cancel(cancellingRegistration.event_id);
-      toast.success('Registration cancelled successfully. Your seat has been freed.');
+      toast.success('Registration cancelled. Your seat was freed for other students.');
       setCancellingRegistration(null);
       await fetchRegistrations();
     } catch (err) {
@@ -57,7 +70,6 @@ export default function MyRegistrations() {
     if (activeTab === 'past') {
       return !isCancelled && isPast;
     }
-    // upcoming: active and not yet past
     return !isCancelled && !isPast;
   });
 
@@ -73,202 +85,256 @@ export default function MyRegistrations() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 mb-3 shadow-sm">
-          <Bookmark className="w-3.5 h-3.5" />
-          <span>Student Portal</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          My Event Registrations
-        </h1>
-        <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm sm:text-base">
-          Manage your booked spots, review event dates, and monitor your active reservations.
-        </p>
-      </div>
+    <div className="min-h-[calc(100vh-12rem)] bg-[#08090d] text-white py-12 md:py-16 relative overflow-hidden">
+      {/* Background warm amber glow bloom */}
+      <div className="absolute top-1/4 right-1/4 w-[600px] h-[400px] bg-gradient-to-l from-orange-600/10 via-amber-600/5 to-transparent blur-3xl pointer-events-none -z-10" />
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-8 pb-3">
-        {[
-          { key: 'upcoming', label: 'Upcoming' },
-          { key: 'past', label: 'Past Events' },
-          { key: 'cancelled', label: 'Cancelled' },
-        ].map((tab) => {
-          const count = getTabCount(tab.key);
-          const isActive = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
-                isActive
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-white/10">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500/10 text-orange-400 border border-orange-500/20 mb-4 shadow-sm">
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>Student Dashboard &middot; KIIT University</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
+              My Event <span className="text-orange-500 italic">Registrations</span>
+            </h1>
+            <p className="text-slate-400 mt-2 text-sm sm:text-base max-w-xl leading-relaxed">
+              Manage your confirmed seats, check attendance verification status, and view QR check-in instructions.
+            </p>
+          </div>
+
+          <Link
+            to="/scan"
+            className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-500/20 transition-all hover:scale-105 cursor-pointer"
+          >
+            <QrCode className="w-4 h-4" />
+            <span>Open Check-In Scanner</span>
+          </Link>
+        </div>
+
+        {/* Tab Filters */}
+        <div className="flex items-center gap-2 mb-8">
+          {[
+            { key: 'upcoming', label: 'My Registered Events' },
+            { key: 'past', label: 'Past Attended' },
+            { key: 'cancelled', label: 'Cancelled' },
+          ].map((tab) => {
+            const count = getTabCount(tab.key);
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2.5 cursor-pointer ${
                   isActive
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/25'
+                    : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
                 }`}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Content */}
-      {loading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-28 w-full" count={3} />
-        </div>
-      ) : filteredRegistrations.length === 0 ? (
-        <div className="bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-3xl text-center py-16 px-6 max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 flex items-center justify-center mx-auto mb-4">
-            <Ticket className="w-8 h-8" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
-            No {activeTab} registrations
-          </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            {activeTab === 'upcoming'
-              ? "You don't have any upcoming events scheduled. Explore campus workshops!"
-              : activeTab === 'cancelled'
-              ? 'No cancelled registrations recorded.'
-              : 'You have not attended any previous events yet.'}
-          </p>
-          {activeTab === 'upcoming' && (
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-600/30 transition-all"
-            >
-              Explore Open Events <ArrowRight className="w-4 h-4" />
-            </Link>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {filteredRegistrations.map((reg) => {
-            const isActive = reg.registration_status === 'ACTIVE';
-            return (
-              <div
-                key={reg.registration_id}
-                className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-0.5 rounded-md">
-                      {reg.category}
-                    </span>
-                    <span
-                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
-                        isActive
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                          : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                      }`}
-                    >
-                      {reg.registration_status}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    {reg.title}
-                  </h3>
-
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>
-                        {new Date(reg.start_at).toLocaleDateString(undefined, {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{reg.location}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  {isActive && activeTab === 'upcoming' && (
-                    <button
-                      onClick={() => setCancellingRegistration(reg)}
-                      className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900/40 transition-colors"
-                    >
-                      Cancel Seat
-                    </button>
-                  )}
-
-                  <Link
-                    to={`/events/${reg.event_id}`}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-                  >
-                    <span>View Event</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                    isActive
+                      ? 'bg-black/30 text-white'
+                      : 'bg-white/10 text-slate-300'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
             );
           })}
         </div>
-      )}
 
-      {/* Cancel Confirmation Modal */}
-      {cancellingRegistration && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-7">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-5">
-              <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-lg">
-                <AlertTriangle className="w-5 h-5" />
-                <span>Cancel Reservation</span>
-              </div>
-              <button
-                onClick={() => setCancellingRegistration(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        {/* Registrations List */}
+        {loading ? (
+          <div className="space-y-4">
+            <Skeleton className="h-28 w-full rounded-3xl" count={3} />
+          </div>
+        ) : filteredRegistrations.length === 0 ? (
+          <div className="p-16 rounded-3xl bg-[#0f1118] border border-white/10 text-center max-w-md mx-auto shadow-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
+              <Ticket className="w-8 h-8" />
             </div>
-
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-              Are you sure you want to cancel your seat for{' '}
-              <strong className="text-slate-900 dark:text-white">
-                "{cancellingRegistration.title}"
-              </strong>
-              ? This seat will immediately become available for other students to claim.
+            <h3 className="text-xl font-bold text-white mb-2">
+              {activeTab === 'upcoming' ? 'No Registered Events Yet' : `No ${activeTab} registrations`}
+            </h3>
+            <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+              {activeTab === 'upcoming'
+                ? "You haven't reserved seats for any events yet. Browse our published campus workshops and hackathons to register."
+                : activeTab === 'cancelled'
+                ? 'No cancelled seats recorded in your account.'
+                : 'You have not attended any previous events yet.'}
             </p>
+            {activeTab === 'upcoming' && (
+              <Link
+                to="/#events"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 shadow-lg shadow-orange-500/25 transition-all"
+              >
+                Browse & Register For Events <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredRegistrations.map((reg) => {
+              const isActive = reg.registration_status === 'ACTIVE';
+              const isAttended = reg.attended === true;
 
-            <div className="flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setCancellingRegistration(null)}
-                disabled={submittingCancel}
-                className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
-              >
-                Keep Reservation
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmCancel}
-                disabled={submittingCancel}
-                className="px-5 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md shadow-rose-600/30 transition-all disabled:opacity-50"
-              >
-                {submittingCancel ? 'Releasing Seat...' : 'Yes, Cancel Seat'}
-              </button>
+              return (
+                <div
+                  key={reg.registration_id}
+                  className="rounded-3xl bg-[#0f1118] border border-white/10 hover:border-orange-500/40 p-6 sm:p-7 shadow-xl hover:shadow-2xl transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden group"
+                >
+                  <div className="space-y-3 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400 bg-orange-500/10 px-3 py-1 rounded-xl border border-orange-500/20">
+                        {reg.category}
+                      </span>
+
+                      {/* Status Badges */}
+                      <span
+                        className={`text-[11px] font-bold px-3 py-0.5 rounded-full border ${
+                          isActive
+                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                        }`}
+                      >
+                        Seat: {reg.registration_status}
+                      </span>
+
+                      {/* Real-Time Attendance Verification Pill */}
+                      {isActive && (
+                        <span
+                          className={`text-[11px] font-bold px-3 py-0.5 rounded-full border flex items-center gap-1.5 ${
+                            isAttended
+                              ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                              : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                          }`}
+                        >
+                          {isAttended ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                              <span>Attendance Verified</span>
+                            </>
+                          ) : (
+                            <>
+                              <Clock className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Check-In Pending</span>
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-orange-400 transition-colors">
+                      {reg.title}
+                    </h3>
+
+                    <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-400">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-orange-400" />
+                        <span>
+                          {new Date(reg.start_at).toLocaleDateString(undefined, {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-amber-400" />
+                        <span>{reg.location || 'KIIT Campus'}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-3 w-full md:w-auto">
+                    {isActive && activeTab === 'upcoming' && !isAttended && (
+                      <Link
+                        to="/scan"
+                        className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+                      >
+                        <QrCode className="w-4 h-4" />
+                        <span>Scan In Room</span>
+                      </Link>
+                    )}
+
+                    {isActive && activeTab === 'upcoming' && (
+                      <button
+                        onClick={() => setCancellingRegistration(reg)}
+                        className="flex-1 md:flex-none px-4 py-2.5 rounded-2xl text-xs font-bold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+                      >
+                        Cancel Seat
+                      </button>
+                    )}
+
+                    <Link
+                      to={`/events/${reg.event_id}`}
+                      className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-orange-500/40 transition-all"
+                    >
+                      <span>Event Info</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Cancellation Confirmation Modal */}
+        {cancellingRegistration && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+            <div className="bg-[#0f1118] border border-white/10 rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8">
+              <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+                <div className="flex items-center gap-2.5 text-rose-400 font-black text-xl">
+                  <AlertTriangle className="w-6 h-6" />
+                  <span>Cancel Seat Reservation</span>
+                </div>
+                <button
+                  onClick={() => setCancellingRegistration(null)}
+                  className="p-1 rounded-xl text-slate-400 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+                Are you sure you want to cancel your seat for{' '}
+                <strong className="text-white">
+                  "{cancellingRegistration.title}"
+                </strong>
+                ? Your seat will be immediately returned to the public pool for other students to register.
+              </p>
+
+              <div className="flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCancellingRegistration(null)}
+                  disabled={submittingCancel}
+                  className="px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-white/5 rounded-2xl cursor-pointer"
+                >
+                  Keep Reservation
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmCancel}
+                  disabled={submittingCancel}
+                  className="px-5 py-2.5 text-xs font-black uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-2xl shadow-lg shadow-rose-600/30 transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {submittingCancel ? 'Releasing Seat...' : 'Yes, Cancel Seat'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
