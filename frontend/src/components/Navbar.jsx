@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { UserButton, useUser } from '@clerk/clerk-react';
 import { User, LogOut, Menu, X, QrCode, Shield, Layers, CheckCircle, Award } from 'lucide-react';
 import CircularLogo from './CircularLogo';
 import NotificationCenter from './NotificationCenter';
 
 export default function Navbar() {
   const { user, logout, isAuthenticated, isStudent, isOrganizer, isAdmin } = useAuth();
+  const { isSignedIn: isClerkSignedIn, user: clerkUser } = useUser();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -160,17 +162,36 @@ export default function Navbar() {
 
                 <div className="h-4 w-[1px] bg-[#292929]" />
 
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-[#1A1A1C] border border-[#292929] flex items-center justify-center text-xs font-bold text-[#F5F5F5]">
-                    {user?.name?.charAt(0).toUpperCase() || 'U'}
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="text-xs font-semibold text-[#A3A3A3] hover:text-rose-400 transition-colors p-1"
-                    title="Sign Out"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
+                <div className="flex items-center gap-2.5">
+                  {isClerkSignedIn ? (
+                    <UserButton 
+                      afterSignOutUrl="/"
+                      appearance={{
+                        elements: {
+                          avatarBox: "w-8 h-8 rounded-full border border-[#FF6A00]/60 ring-2 ring-[#FF6A00]/20 shadow-md",
+                          userButtonPopoverCard: "bg-[#121214] border border-[#292929] text-[#F5F5F5] shadow-2xl rounded-2xl",
+                          userButtonPopoverActionButton: "hover:bg-[#18181A] text-[#F5F5F5]",
+                          userButtonPopoverActionButtonText: "text-[#F5F5F5] text-xs font-medium",
+                          userButtonPopoverActionButtonIcon: "text-[#FF6A00]",
+                          userButtonPopoverFooter: "hidden"
+                        }
+                      }}
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-[#18181A] border border-[#292929] flex items-center justify-center text-xs font-bold text-[#FF6A00]">
+                      {user?.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                  )}
+
+                  {!isClerkSignedIn && (
+                    <button
+                      onClick={handleLogout}
+                      className="text-xs font-semibold text-[#A3A3A3] hover:text-rose-400 transition-colors p-1"
+                      title="Sign Out"
+                    >
+                      <LogOut className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
