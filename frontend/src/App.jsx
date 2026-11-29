@@ -44,8 +44,8 @@ export default function App() {
                     <Route path="/events/:eventId" element={<EventDetail />} />
                     <Route path="/flashback" element={<Flashback />} />
                     <Route path="/chitchat/*" element={<ChitChat />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
+                    <Route path="/login/*" element={<Login />} />
+                    <Route path="/register/*" element={<Register />} />
                     <Route
                       path="/scan"
                       element={
