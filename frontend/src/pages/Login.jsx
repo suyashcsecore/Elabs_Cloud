@@ -270,10 +270,10 @@ export default function Login() {
             </form>
 
             <div className="mt-4 p-3 bg-white/5 rounded-xl border border-white/5 text-[11px] text-slate-400">
-              <span className="font-semibold text-white block mb-1">Preset Administrative Logins:</span>
-              <ul className="space-y-0.5 font-mono text-[10px] text-[#A3A3A3]">
-                <li>• Admin: <span className="text-orange-300">admin@elabs.kiit.ac.in</span></li>
-                <li>• Organizer: <span className="text-orange-300">organizer@elabs.kiit.ac.in</span></li>
+              <span className="font-semibold text-white block mb-1">Official Administrative Accounts:</span>
+              <ul className="space-y-1 font-mono text-[10px] text-[#A3A3A3]">
+                <li>• Admin: <span className="text-orange-300">admin@elabs.kiit.ac.in</span> (Pass: <span className="text-emerald-400">Admin123!</span>)</li>
+                <li>• Organizer: <span className="text-orange-300">organizer@elabs.kiit.ac.in</span> (Pass: <span className="text-emerald-400">Organizer123!</span>)</li>
               </ul>
             </div>
           </div>
