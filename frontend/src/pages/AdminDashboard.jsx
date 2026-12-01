@@ -81,6 +81,11 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     loadAll();
+    const interval = setInterval(() => {
+      fetchSummary();
+      fetchAllEvents();
+    }, 15000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {

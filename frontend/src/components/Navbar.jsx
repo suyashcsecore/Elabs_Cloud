@@ -244,7 +244,7 @@ export default function Navbar() {
                   {!isClerkSignedIn && (
                     <button
                       onClick={handleLogout}
-                      className="text-xs font-semibold text-[#A3A3A3] hover:text-rose-400 transition-colors p-1"
+                      className="w-8 h-8 rounded-full bg-[#18181A] border border-[#292929] hover:border-rose-500/50 flex items-center justify-center text-[#A3A3A3] hover:text-rose-400 transition-colors cursor-pointer"
                       title="Sign Out"
                     >
                       <LogOut className="w-4 h-4" />
