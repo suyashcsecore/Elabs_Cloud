@@ -1,129 +1,95 @@
-# eLabs Student Registration and Event Management System
+# E Labs — KIIT EventHub, ChitChat & Flashback
 
-A production-ready, full-stack campus event registration platform built for high-concurrency event bookings, dynamic seat tracking, and role-based administration.
+The official student-led technology society platform for **Kalinga Institute of Industrial Technology (KIIT), Bhubaneswar**.  
+E Labs combines event registration, live QR attendance check-in, cryptographic certificate verification, a KIIT-exclusive student social network (**ChitChat**), and an interactive event archive (**Flashback**).
 
 ---
 
-## Architecture Diagram
+## Key Features
 
-```mermaid
-graph TD
-    subgraph Client Tier
-        Browser["React 19 + Vite Frontend SPA (Tailwind CSS)"]
-    end
+### 1. EventHub (Events & Registrations)
+- **Explore & Filter Events:** Browse upcoming workshops, 24-hour hackathons, tech talks, and seminars with live category filtering and search.
+- **Atomic Seat Reservations:** Row-locked PostgreSQL transactions (`FOR UPDATE`) prevent overbooking and duplicate registrations.
+- **Custom Event Cover Images:** Organizers and admins can upload custom cover images directly from their device.
+- **Role-Based Dashboards:**
+  - **Student:** Register/cancel seats, view **My Registrations**, **Check-In**, and **My Certificates**.
+  - **Organizer:** Create, edit, publish events, open **Live Event Rooms**, rotate QR tokens, and issue participation certificates.
+  - **Admin:** Full system oversight, analytics, event approvals, and user management.
 
-    subgraph API Gateway / Middleware
-        CORS["CORS & Helmet Security"]
-        RateLimit["Express Rate Limiters"]
-        Morgan["Morgan HTTP Logging"]
-        CookieAuth["JWT HttpOnly Cookie Auth"]
-    end
+### 2. Live QR Check-In & Certificates
+- **Multi-Mode Check-In (`/scan`):**
+  - Live camera QR scanning (laptop webcam + mobile front/back camera switcher).
+  - Upload QR code image/screenshot from device.
+  - Manual **Event ID (UUID)** + **Room Attendance Token** entry.
+- **Duplicate Prevention:** Transactional checks ensure attendance can only be marked once per student per event.
+- **Cryptographic Certificates:** Printable/downloadable certificates with public verification links (`/verify/:code`).
 
-    subgraph Service Tier
-        AuthCtrl["Auth Service & Controller"]
-        EventCtrl["Event Service & Controller"]
-        RegEngine["Atomic Registration Engine (FOR UPDATE Locks)"]
-        OrgCtrl["Organizer & CSV Export Service"]
-        AdminCtrl["Admin Governance & Recharts Analytics"]
-    end
+### 3. ChitChat (`/chitchat`)
+- **KIIT-Exclusive Social Feed:** Posts, stories, media uploads, likes, and real-time messaging.
+- **Strict Institutional Access:** Restricted to verified `@kiit.ac.in` roll-number accounts via Clerk SSO.
 
-    subgraph Persistence Tier
-        NeonPG[("Neon Cloud PostgreSQL 16 (ACID Transactions)")]
-    end
-
-    Browser -->|HTTP/REST with Credentials| CORS
-    CORS --> Morgan
-    Morgan --> RateLimit
-    RateLimit --> CookieAuth
-    CookieAuth --> AuthCtrl
-    CookieAuth --> EventCtrl
-    CookieAuth --> RegEngine
-    CookieAuth --> OrgCtrl
-    CookieAuth --> AdminCtrl
-
-    AuthCtrl --> NeonPG
-    EventCtrl --> NeonPG
-    RegEngine -->|BEGIN ... SELECT FOR UPDATE ... COMMIT| NeonPG
-    OrgCtrl --> NeonPG
-    AdminCtrl --> NeonPG
-```
+### 4. Flashback (`/flashback`)
+- **Curated Event Archive:** Visual showcase of past flagship E Labs events including *IoTronix*, *Hack the IoT*, *MATLAB & Simulink Workshop*, *Concept to Career*, *Cyber Doom*, *Bot Burnout*, *MBA Heist*, and *Error 404 (ISRO × ELabs)*.
 
 ---
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express 4.x, PostgreSQL (`pg` raw queries, no ORM), JWT in `HttpOnly` SameSite cookies, bcrypt (cost 12), Zod validation, Pino + Morgan logging, Helmet security headers.
-- **Frontend:** React 19, Vite, Tailwind CSS (Indigo/Violet palette), Inter typography, Recharts analytics, Lucide icons, Context API (`AuthContext`, `ThemeContext`, `ToastContext`).
-- **Database:** PostgreSQL 16 on Neon Cloud with ACID transactions and row-level locking (`SELECT ... FOR UPDATE`).
+- **Frontend:** React, Vite, Tailwind CSS, Motion, Lucide Icons, Clerk React, Redux Toolkit, `html5-qrcode`
+- **EventHub Backend:** Node.js, Express, PostgreSQL (Neon), Zod, JWT, `bcrypt`
+- **ChitChat Backend:** Node.js, Express, MongoDB Atlas, Clerk Express, ImageKit, Inngest
 
 ---
 
-## Seed Credentials
+## Project Structure
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **System Admin** | `admin@elabs.kiit.ac.in` | `Admin123!` |
-| **Event Organizer** | `organizer@elabs.kiit.ac.in` | `Organizer123!` |
-| **Student** | `student@elabs.kiit.ac.in` | `Student123!` |
+```text
+ELabs_Registration_System/
+├── backend/                 # EventHub Express + PostgreSQL API
+├── database/                # SQL migrations
+├── frontend/                # React + Vite frontend (EventHub, Flashback, ChitChat)
+└── tests/                   # Acceptance tests
+```
 
 ---
 
-## Quickstart & Local Setup
+## Local Setup
 
-### 1. Prerequisites
-- Node.js >= 20.x
-- PostgreSQL >= 16 (or Neon Cloud URL)
-- Docker & Docker Compose (optional)
+### 1. Environment Variables
+Create `.env` files in `backend/` and `frontend/` using your own local/cloud keys (never commit `.env` files):
 
-### 2. Backend Setup
+**`backend/.env`**
+```env
+PORT=5000
+DATABASE_URL=postgresql://<user>:<password>@<host>/<db>?sslmode=require
+JWT_SECRET=<your_jwt_secret>
+CLIENT_URL=http://localhost:5173
+```
+
+**`frontend/.env`**
+```env
+VITE_API_URL=http://localhost:5000
+VITE_CLERK_PUBLISHABLE_KEY=<your_clerk_publishable_key>
+```
+
+### 2. Install & Run
+
+**EventHub Backend:**
 ```bash
 cd backend
 npm install
-
-# Configure .env file
-cp .env.example .env
-
-# Run database schema migration and seed data
-npm run db:migrate
-npm run db:seed
-
-# Start dev server
 npm run dev
 ```
-Backend runs on `http://localhost:5000`.
 
-### 3. Frontend Setup
+**Frontend:**
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev -- --host
 ```
-Frontend runs on `http://localhost:5173`.
-
-### 4. Running with Docker Compose
-```bash
-docker compose up -d
-```
-Starts PostgreSQL on port `5432` and the Node.js backend on port `5000`.
 
 ---
 
-## NPM Scripts Summary
+## License
 
-### Backend (`/backend`)
-- `npm start` - Starts production server.
-- `npm run dev` - Starts development server with hot-reload via nodemon.
-- `npm test` - Runs Jest test suites (auth, events, concurrency, admin).
-- `npm run db:migrate` - Applies database schema.
-- `npm run db:seed` - Seeds default users and mock campus events.
-
-### Frontend (`/frontend`)
-- `npm run dev` - Launches Vite development server.
-- `npm run build` - Generates optimized production build in `/dist`.
-- `npm run preview` - Previews production build locally.
-
----
-
-## Documentation Links
-- [API Specification & Endpoints](docs/API.md)
-- [Render Deployment Guide](docs/DEPLOYMENT.md)
+Built for **E Labs · KIIT University, Bhubaneswar**.
