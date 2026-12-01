@@ -9,6 +9,7 @@ import Footer from './components/Footer';
 import ThreeAmbientBackground from './components/ThreeAmbientBackground';
 import AnimatedPageTransition from './components/AnimatedPageTransition';
 import ScrollToTop from './components/ScrollToTop';
+import checkinBg from './assets/checkin-bg.jpg';
 
 // Pages
 import ExploreEvents from './pages/ExploreEvents';
@@ -33,7 +34,13 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <ScrollToTop />
-            <div className="min-h-screen flex flex-col bg-[#0B0B0C] text-[#F5F5F5] transition-colors relative selection:bg-[#FF6A00] selection:text-black">
+            <div
+              className="min-h-screen flex flex-col bg-[#0B0B0C] bg-repeat text-[#F5F5F5] transition-colors relative selection:bg-[#FF6A00] selection:text-black"
+              style={{
+                backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.55), rgba(11, 11, 12, 0.65)), url(${checkinBg})`,
+                backgroundSize: '420px auto',
+              }}
+            >
               <ThreeAmbientBackground />
               <Navbar />
               <main className="flex-1 flex flex-col">

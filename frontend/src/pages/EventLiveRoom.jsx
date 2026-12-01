@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { attendanceApi } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import QRCode from 'qrcode';
 import {
@@ -21,6 +22,7 @@ import { certificateApi } from '../api/client';
 
 export default function EventLiveRoom() {
   const { eventId } = useParams();
+  const { user } = useAuth();
   const toast = useToast();
 
   const [roomData, setRoomData] = useState(null);
@@ -224,31 +226,76 @@ export default function EventLiveRoom() {
             </div>
           </div>
 
-          {/* Real-time stats bar */}
-          <div className="grid grid-cols-3 gap-3 w-full max-w-md">
-            <div className="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Registered</span>
-              <span className="text-xl font-black text-slate-800 dark:text-white">{totalRegistered}</span>
+          {/* Organizer & Admin Only: Manual Check-In Credentials (hidden in projector fullscreen) */}
+          {!isFullscreen && (user?.role === 'ORGANIZER' || user?.role === 'ADMIN') && (
+            <div className="w-full max-w-md p-4 rounded-2xl bg-[#121214] border border-[#292929] text-left space-y-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#FF6A00]">
+                Organizer / Admin Only &middot; Manual Check-In Codes
+              </div>
+              <div className="flex items-center justify-between gap-2 bg-[#18181A] px-3 py-2 rounded-xl border border-[#292929]">
+                <div className="min-w-0">
+                  <span className="text-[10px] text-[#A3A3A3] block">Event ID (UUID)</span>
+                  <span className="text-xs font-mono text-[#F5F5F5] truncate block">{eventId}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(eventId);
+                    toast.success('Event ID copied!');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-[#0B0B0C] text-[10px] font-bold shrink-0 cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2 bg-[#18181A] px-3 py-2 rounded-xl border border-[#292929]">
+                <div className="min-w-0">
+                  <span className="text-[10px] text-[#A3A3A3] block">Room Attendance Token</span>
+                  <span className="text-xs font-mono text-[#F5F5F5] truncate block">{roomData?.attendanceToken || 'Loading...'}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (roomData?.attendanceToken) {
+                      navigator.clipboard?.writeText(roomData.attendanceToken);
+                      toast.success('Room Attendance Token copied!');
+                    }
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-[#0B0B0C] text-[10px] font-bold shrink-0 cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-              <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block mb-1">Attended</span>
-              <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">{totalAttended}</span>
+          )}
+
+          {/* Real-time stats bar (hidden in projector fullscreen) */}
+          {!isFullscreen && (
+            <div className="grid grid-cols-3 gap-3 w-full max-w-md">
+              <div className="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50">
+                <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Registered</span>
+                <span className="text-xl font-black text-slate-800 dark:text-white">{totalRegistered}</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+                <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block mb-1">Attended</span>
+                <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">{totalAttended}</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
+                <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400 block mb-1">Turnout</span>
+                <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">{attendanceRate}%</span>
+              </div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
-              <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400 block mb-1">Turnout</span>
-              <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">{attendanceRate}%</span>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Right Column: Live Attendees Roll */}
         <div className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col h-[600px]">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80 dark:border-slate-800 mb-4">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
-              <Users className="w-5 h-5 text-orange-500" />
+              <Users className="w-5 h-5 text-orange-500 shrink-0" />
               <span>Live Check-In Roll</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={handleIssueCertificates}
                 disabled={issuingCerts || totalAttended === 0}

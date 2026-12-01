@@ -49,7 +49,7 @@ const Profile = () => {
   },[profileId, currentUser])
 
   return user ? (
-    <div className='relative h-full overflow-y-scroll bg-[#0B0B0C] text-[#F5F5F5] p-6'>
+    <div className='relative h-full overflow-y-scroll bg-transparent text-[#F5F5F5] p-6'>
       <div className='max-w-3xl mx-auto'>
         {/* Profile Card */}
         <div className='bg-[#121214] border border-[#292929] rounded-2xl shadow-xl overflow-hidden'>

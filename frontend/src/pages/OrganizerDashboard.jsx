@@ -54,7 +54,22 @@ export default function OrganizerDashboard() {
     location: '',
     capacity: 50,
     registrationDeadline: '',
+    image_url: '',
   });
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      toast.error('Image size must be under 3MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setForm((prev) => ({ ...prev, image_url: reader.result }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   const fetchOrganizerEvents = async () => {
     setLoading(true);
@@ -694,6 +709,37 @@ export default function OrganizerDashboard() {
                   onChange={(e) => setForm({ ...form, registrationDeadline: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                 />
+              </div>
+
+              {/* Event Card Cover Image Picker */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                  Event Card Cover Image (Optional)
+                </label>
+                <div className="flex items-center gap-3">
+                  <label className="flex-1 cursor-pointer flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#18181A] border border-dashed border-[#292929] hover:border-[#FF6A00] text-xs font-semibold text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+                    <span>{form.image_url ? 'Change Cover Image' : 'Select Picture from Computer'}</span>
+                  </label>
+                  {form.image_url && (
+                    <div className="relative w-16 h-12 rounded-lg overflow-hidden border border-[#292929] shrink-0">
+                      <img src={form.image_url} alt="Preview" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, image_url: '' }))}
+                        className="absolute top-0.5 right-0.5 bg-black/70 text-white text-[10px] px-1 rounded cursor-pointer"
+                        title="Remove image"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#292929]">

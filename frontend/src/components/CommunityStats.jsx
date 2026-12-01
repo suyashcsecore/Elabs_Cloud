@@ -14,7 +14,7 @@ export default function CommunityStats({ stats }) {
   const displayStats = stats || defaultStats;
 
   return (
-    <section id="community" className="py-14 bg-[#0E0E10] border-b border-[#292929]">
+    <section id="community" className="py-14 bg-[#0E0E10]/45 border-b border-[#292929]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           variants={staggerContainer(0.08, 0.05)}
@@ -28,11 +28,9 @@ export default function CommunityStats({ stats }) {
               key={idx}
               variants={fadeUp}
               custom={idx * 0.3}
-              whileHover={reduceMotion ? {} : { y: -3 }}
-              transition={{ duration: 0.2 }}
-              className="p-6 rounded-2xl bg-[#141414] border border-[#292929]/80 hover:border-[#FF6A00]/40 transition-colors shadow-sm"
+              className="group p-6 rounded-2xl bg-[#141414] border border-[#292929]/80 hover:border-[#FF6A00]/60 hover:-translate-y-1.5 transition-all duration-300 ease-out shadow-sm hover:shadow-[0_14px_38px_-12px_rgba(255,106,0,0.3)] will-change-transform"
             >
-              <div className="text-3xl sm:text-4xl font-extrabold text-[#F5F5F5] font-mono tracking-tight">
+              <div className="text-3xl sm:text-4xl font-extrabold text-[#F5F5F5] font-mono tracking-tight group-hover:scale-110 transition-transform duration-300 ease-out">
                 <span className="text-[#FF6A00]">{item.value.slice(0, -1)}</span>
                 <span className="text-[#FF8C32]">{item.value.slice(-1)}</span>
               </div>

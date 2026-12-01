@@ -63,7 +63,7 @@ const Connections = () => {
   },[])
 
   return (
-    <div className='min-h-screen bg-[#0B0B0C] text-[#F5F5F5]'>
+    <div className='min-h-screen bg-transparent text-[#F5F5F5]'>
       <div className='max-w-6xl mx-auto p-6 md:p-8'>
 
       {/* Title */}

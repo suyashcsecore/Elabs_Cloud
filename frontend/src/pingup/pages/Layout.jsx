@@ -5,6 +5,7 @@ import { Menu, X } from 'lucide-react'
 import { dummyUserData } from '../assets/assets'
 import Loading from '../components/Loading'
 import { useSelector } from 'react-redux'
+import checkinBg from '../../assets/checkin-bg.jpg'
 
 const Layout = () => {
     const user = useSelector((state)=>state.user.value)
@@ -15,7 +16,13 @@ const Layout = () => {
     <div className='w-full flex min-h-[calc(100vh-5rem)] relative bg-[#0B0B0C] text-[#F5F5F5]'>
         <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}/>
 
-        <div className='flex-1 bg-[#0B0B0C] min-h-[calc(100vh-5rem)] overflow-x-hidden'>
+        <div
+          className='flex-1 bg-[#0B0B0C] bg-repeat min-h-[calc(100vh-5rem)] overflow-x-hidden'
+          style={{
+            backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${checkinBg})`,
+            backgroundSize: '420px auto',
+          }}
+        >
             <Outlet />
         </div>
       {

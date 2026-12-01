@@ -6,7 +6,7 @@ export default function Skeleton({ className = '', count = 1 }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className={`animate-pulse bg-slate-200 dark:bg-slate-800 rounded-lg ${className}`}
+          className={`animate-pulse bg-[#18181A] border border-[#292929]/60 rounded-lg ${className}`}
         />
       ))}
     </>
@@ -15,7 +15,7 @@ export default function Skeleton({ className = '', count = 1 }) {
 
 export function CardSkeleton() {
   return (
-    <div className="p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 shadow-sm space-y-4">
+    <div className="p-6 rounded-2xl border border-[#292929] bg-[#121214] shadow-sm space-y-4">
       <div className="flex justify-between items-center">
         <Skeleton className="h-5 w-20 rounded-full" />
         <Skeleton className="h-5 w-28 rounded-full" />

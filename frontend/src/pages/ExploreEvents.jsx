@@ -17,7 +17,18 @@ export default function ExploreEvents() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('category') || '';
+  });
+
+  useEffect(() => {
+    const handleFilterCategory = (e) => {
+      setCategory(e.detail || '');
+    };
+    window.addEventListener('elabs:filter-category', handleFilterCategory);
+    return () => window.removeEventListener('elabs:filter-category', handleFilterCategory);
+  }, []);
   const [showVideoModal, setShowVideoModal] = useState(false);
 
   const fetchEvents = async () => {
@@ -71,6 +82,28 @@ export default function ExploreEvents() {
         category={category}
         setCategory={setCategory}
       />
+
+      {/* Section Separator */}
+      <div className="w-full py-6 bg-[#0E0E10] border-b border-[#292929]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FF6A00] block">Featured Spotlight</span>
+            <span className="text-[11px] text-[#A3A3A3]">Flagship Campus Event</span>
+          </div>
+          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5] block">Live QR Check-In</span>
+            <span className="text-[11px] text-[#A3A3A3]">Instant Seat Verification</span>
+          </div>
+          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5] block">Verified Certificates</span>
+            <span className="text-[11px] text-[#A3A3A3]">Cryptographic Proof</span>
+          </div>
+          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5] block">Open to KIIT</span>
+            <span className="text-[11px] text-[#A3A3A3]">Roll-Number Verified</span>
+          </div>
+        </div>
+      </div>
 
       {/* 4. Featured Spotlight Event */}
       {featured && <FeaturedEvent event={featured} />}

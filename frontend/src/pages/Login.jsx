@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { useUser, useClerk, SignIn } from '@clerk/clerk-react';
 import { ShieldCheck, Mail, AlertTriangle, ArrowRight, LogOut, CheckCircle2, Lock, Shield, Sparkles } from 'lucide-react';
 import CircularLogo from '../components/CircularLogo';
+import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState('student'); // 'student' | 'staff'
@@ -69,11 +70,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center px-4 py-12 relative bg-[#08090d] text-white overflow-hidden">
+    <div
+      className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-12 relative bg-[#0B0B0C] bg-repeat text-white overflow-hidden"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.68), rgba(11, 11, 12, 0.80)), url(${blueDoodleBg})`,
+        backgroundSize: '360px auto',
+      }}
+    >
       {/* Warm ambient background bloom */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[450px] bg-gradient-to-tr from-orange-600/15 via-amber-600/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[450px] bg-gradient-to-tr from-[#FF6A00]/15 via-[#FF8C32]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-      <div className="w-full max-w-lg p-6 sm:p-10 rounded-3xl bg-[#0f1118] border border-white/10 hover:border-orange-500/40 shadow-2xl transition-all relative overflow-hidden">
+      <div className="w-full max-w-lg p-6 sm:p-10 rounded-3xl bg-[#121214]/90 backdrop-blur-xl border border-[#292929] hover:border-[#FF6A00]/50 shadow-[0_24px_70px_-15px_rgba(0,0,0,0.9),0_0_40px_-15px_rgba(255,106,0,0.18)] transition-all relative overflow-hidden z-10">
         {/* Accent strip at top */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600" />
 
@@ -179,8 +186,8 @@ export default function Login() {
                   routing="path"
                   path="/login"
                   signUpUrl="/register"
-                  forceRedirectUrl="/"
-                  fallbackRedirectUrl="/"
+                  forceRedirectUrl="/login"
+                  fallbackRedirectUrl="/login"
                   appearance={{
                     elements: {
                       rootBox: "w-full",
@@ -269,12 +276,11 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="mt-4 p-3 bg-white/5 rounded-xl border border-white/5 text-[11px] text-slate-400">
-              <span className="font-semibold text-white block mb-1">Official Administrative Accounts:</span>
-              <ul className="space-y-1 font-mono text-[10px] text-[#A3A3A3]">
-                <li>• Admin: <span className="text-orange-300">admin@elabs.kiit.ac.in</span> (Pass: <span className="text-emerald-400">Admin123!</span>)</li>
-                <li>• Organizer: <span className="text-orange-300">organizer@elabs.kiit.ac.in</span> (Pass: <span className="text-emerald-400">Organizer123!</span>)</li>
-              </ul>
+            <div className="mt-4 p-3.5 bg-[#18181A] rounded-xl border border-[#292929] text-[11px] text-[#A3A3A3] flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
+              <span>
+                Authorized access only. Need organizer or admin permissions? Contact the <span className="text-[#F5F5F5] font-semibold">E-Labs Core Technical Team</span> to provision your staff account.
+              </span>
             </div>
           </div>
         )}

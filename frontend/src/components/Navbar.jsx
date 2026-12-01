@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -14,6 +14,52 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeAnchor, setActiveAnchor] = useState('');
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      setActiveAnchor('');
+      return;
+    }
+
+    const handleScroll = () => {
+      if (window.scrollY < 220) {
+        setActiveAnchor('');
+        return;
+      }
+
+      const sections = [
+        { id: 'community', name: 'Gallery' },
+        { id: 'why-elabs', name: 'Team' },
+        { id: 'events', name: 'Events' },
+      ];
+
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 180) {
+            setActiveAnchor((prev) => (prev === 'Hackathons' || prev === 'Workshops' ? prev : sec.name));
+            return;
+          }
+        }
+      }
+    };
+
+    const handleCategorySelected = (e) => {
+      const cat = e.detail;
+      if (cat === 'Hackathon') setActiveAnchor('Hackathons');
+      else if (cat === 'Workshop') setActiveAnchor('Workshops');
+      else setActiveAnchor('Events');
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('elabs:category-selected', handleCategorySelected);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('elabs:category-selected', handleCategorySelected);
+    };
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     try {
@@ -30,18 +76,25 @@ export default function Navbar() {
     { name: 'Events', href: '/#events', isAnchor: true },
     { name: 'Flashback', href: '/flashback' },
     { name: 'ChitChat', href: '/chitchat' },
-    { name: 'Hackathons', href: '/#hackathons', isAnchor: true },
-    { name: 'Workshops', href: '/#workshops', isAnchor: true },
+    { name: 'Hackathons', href: '/?category=Hackathon#events', isAnchor: true, category: 'Hackathon' },
+    { name: 'Workshops', href: '/?category=Workshop#events', isAnchor: true, category: 'Workshop' },
     { name: 'Team', href: '/#why-elabs', isAnchor: true },
     { name: 'Gallery', href: '/#community', isAnchor: true },
   ];
 
   const handleLinkClick = (e, link) => {
     if (link.isAnchor) {
+      setActiveAnchor(link.name);
+      if (link.category) {
+        window.dispatchEvent(new CustomEvent('elabs:filter-category', { detail: link.category }));
+      } else if (link.name === 'Events') {
+        window.dispatchEvent(new CustomEvent('elabs:filter-category', { detail: '' }));
+      }
       if (location.pathname !== '/') {
         navigate(link.href);
       } else {
-        const id = link.href.replace('/#', '');
+        const hashIndex = link.href.indexOf('#');
+        const id = hashIndex !== -1 ? link.href.slice(hashIndex + 1) : link.href.replace('/#', '');
         const elem = document.getElementById(id);
         if (elem) {
           elem.scrollIntoView({ behavior: 'smooth' });
@@ -52,44 +105,44 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#0B0B0C]/90 backdrop-blur-md border-b border-[#292929] transition-all">
+    <header className="sticky top-0 z-50 w-full bg-[#0B0B0C]/80 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.6)] transition-all">
+      {/* Subtle top orange hairline */}
+      <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#FF6A00]/60 to-transparent" />
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Left section: Clean logo, brand name, and subtitle positioned to the left */}
           <Link to="/" className="flex items-center gap-3.5 group shrink-0">
             <CircularLogo size="sm" />
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-[#F5F5F5] font-sans">
+              <span className="text-xl font-black tracking-tight text-[#F5F5F5] group-hover:text-[#FF6A00] transition-colors font-sans">
                 E Labs
               </span>
-              <span className="text-[11px] text-[#A3A3A3] font-medium tracking-tight">
-                KIIT | Build &middot; Innovate &middot; Lead
+              <span className="text-[11px] text-[#A3A3A3] font-medium tracking-wide">
+                KIIT &middot; Build &middot; Innovate &middot; Lead
               </span>
             </div>
           </Link>
 
-          {/* Center navigation */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-6">
+          {/* Center navigation inside floating glass pill */}
+          <nav className="hidden md:flex items-center gap-1 bg-[#121214]/90 border border-[#292929] rounded-full px-2 py-1.5 shadow-inner">
             {navLinks.map((link) => {
               const isActive = link.isAnchor
-                ? false
-                : (link.href === '/' ? location.pathname === '/' && !location.hash : location.pathname === link.href);
+                ? location.pathname === '/' && activeAnchor === link.name
+                : (link.href === '/' ? location.pathname === '/' && !activeAnchor && !location.hash : location.pathname === link.href);
 
               if (!link.isAnchor) {
                 return (
                   <Link
                     key={link.name}
                     to={link.href}
-                    className={`relative py-2 px-1 text-sm font-medium transition-colors ${
+                    onClick={() => setActiveAnchor('')}
+                    className={`relative py-1.5 px-3.5 rounded-full text-xs lg:text-sm font-semibold transition-all ${
                       isActive
-                        ? 'text-[#F5F5F5]'
-                        : 'text-[#A3A3A3] hover:text-[#F5F5F5]'
+                        ? 'bg-[#FF6A00]/15 text-[#FF6A00] border border-[#FF6A00]/30 shadow-[0_0_15px_rgba(255,106,0,0.18)]'
+                        : 'text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-white/[0.04]'
                     }`}
                   >
                     {link.name}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#FF6A00] rounded-full" />
-                    )}
                   </Link>
                 );
               }
@@ -102,7 +155,11 @@ export default function Navbar() {
                     e.preventDefault();
                     handleLinkClick(e, link);
                   }}
-                  className="relative py-2 px-1 text-sm font-medium transition-colors text-[#A3A3A3] hover:text-[#F5F5F5]"
+                  className={`relative py-1.5 px-3.5 rounded-full text-xs lg:text-sm font-semibold transition-all ${
+                    isActive
+                      ? 'bg-[#FF6A00]/15 text-[#FF6A00] border border-[#FF6A00]/30 shadow-[0_0_15px_rgba(255,106,0,0.18)]'
+                      : 'text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-white/[0.04]'
+                  }`}
                 >
                   {link.name}
                 </a>
@@ -115,9 +172,10 @@ export default function Navbar() {
             {/* Quick QR scanner for students */}
             <Link
               to="/scan"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-[#A3A3A3] hover:text-[#F5F5F5] border border-[#292929] hover:border-[#FF6A00]/50 transition-colors"
+              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-full bg-[#121214] text-[#F5F5F5] border border-[#292929] hover:border-[#FF6A00]/60 transition-all shadow-sm"
               title="Attendance QR Check-in"
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
               <QrCode className="w-3.5 h-3.5 text-[#FF6A00]" />
               <span>Check-In</span>
             </Link>

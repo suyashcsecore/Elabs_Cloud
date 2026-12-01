@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
+import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
 
 export default function MyRegistrations() {
   const toast = useToast();
@@ -85,13 +86,16 @@ export default function MyRegistrations() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-12rem)] bg-[#08090d] text-white py-12 md:py-16 relative overflow-hidden">
-      {/* Background warm amber glow bloom */}
-      <div className="absolute top-1/4 right-1/4 w-[600px] h-[400px] bg-gradient-to-l from-orange-600/10 via-amber-600/5 to-transparent blur-3xl pointer-events-none -z-10" />
-
+    <div
+      className="min-h-[calc(100vh-5rem)] bg-[#0B0B0C] bg-repeat text-[#F5F5F5] py-12 md:py-16 relative overflow-hidden"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${blueDoodleBg})`,
+        backgroundSize: '360px auto',
+      }}
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-white/10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-8 border-b border-[#292929]">
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500/10 text-orange-400 border border-orange-500/20 mb-4 shadow-sm">
               <Bookmark className="w-3.5 h-3.5" />

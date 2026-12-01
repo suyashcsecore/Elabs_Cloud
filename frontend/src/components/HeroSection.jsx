@@ -1,15 +1,61 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Calendar, Play, ArrowRight } from 'lucide-react';
+import { Calendar, Play, ArrowRight, Sparkles } from 'lucide-react';
 import CircularLogo from './CircularLogo';
 import { fadeUp, fadeIn, shouldReduceMotion } from '../lib/motion';
 import kiitCampusImg from '../assets/kiit-campus-hero.jpg';
+import checkinBg from '../assets/checkin-bg.jpg';
+
+const HEADLINES = [
+  'Create. Participate. Experience.',
+  'Build. Innovate. Lead.',
+  'Learn. Collaborate. Ship.',
+  'Hack. Network. Grow.',
+];
 
 export default function HeroSection({ onExploreClick, onWatchIntro }) {
   const reduceMotion = shouldReduceMotion();
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [displayedText, setDisplayedText] = useState(HEADLINES[0]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+
+    const currentPhrase = HEADLINES[phraseIndex];
+    let timeout;
+
+    if (!isDeleting && displayedText === currentPhrase) {
+      timeout = setTimeout(() => setIsDeleting(true), 1800);
+    } else if (isDeleting && displayedText === '') {
+      setIsDeleting(false);
+      setPhraseIndex((prev) => (prev + 1) % HEADLINES.length);
+    } else {
+      const speed = isDeleting ? 45 : 85;
+      timeout = setTimeout(() => {
+        setDisplayedText((prev) =>
+          isDeleting
+            ? currentPhrase.slice(0, prev.length - 1)
+            : currentPhrase.slice(0, prev.length + 1)
+        );
+      }, speed);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [displayedText, isDeleting, phraseIndex, reduceMotion]);
+
+  const words = displayedText.split(' ');
+  const lastWord = words.length > 1 ? words.pop() : '';
+  const firstPart = words.join(' ');
 
   return (
-    <section className="relative overflow-hidden bg-[#0B0B0C] border-b border-[#292929]">
+    <section
+      className="relative overflow-hidden bg-[#0B0B0C] bg-repeat border-b border-[#292929] min-h-[calc(100vh-5rem)] flex items-center"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.78), rgba(11, 11, 12, 0.88)), url(${checkinBg})`,
+        backgroundSize: '420px auto',
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Column */}
@@ -25,28 +71,37 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               E LABS EVENT MANAGEMENT
             </motion.span>
 
-            {/* Main Headline */}
+            {/* Main Headline with Typewriter Animation */}
             <motion.h1
               variants={fadeUp}
               initial={reduceMotion ? false : "hidden"}
               animate="visible"
               custom={1}
-              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#F5F5F5] leading-[1.12]"
+              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#F5F5F5] leading-[1.12] min-h-[5.5rem] sm:min-h-[8.5rem]"
             >
-              Create. Participate. <br />
-              <span className="text-[#FF6A00]">Experience.</span>
+              {firstPart ? `${firstPart} ` : ''}
+              <span className="text-[#FF6A00]">{lastWord}</span>
+              <span className="inline-block w-[3px] h-[0.9em] bg-[#FF6A00] ml-1.5 align-middle animate-pulse" />
             </motion.h1>
 
-            {/* Description */}
-            <motion.p
+            {/* Richer Description */}
+            <motion.div
               variants={fadeUp}
               initial={reduceMotion ? false : "hidden"}
               animate="visible"
               custom={1.5}
-              className="text-base sm:text-lg text-[#A3A3A3] max-w-xl leading-relaxed"
+              className="space-y-3 max-w-xl"
             >
-              Your one-stop platform for all E Labs events &mdash; from hackathons and workshops to tech talks and alumni sessions.
-            </motion.p>
+              <p className="text-base sm:text-lg text-[#A3A3A3] leading-relaxed">
+                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">E Labs</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
+              </p>
+              <p className="text-xs sm:text-sm text-[#8C8C96] leading-relaxed flex items-start gap-2">
+                <Sparkles className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
+                <span>
+                  Reserve your seat in one click, check in live with dynamic QR codes, earn verified cryptographic certificates, and connect with fellow builders on ChitChat.
+                </span>
+              </p>
+            </motion.div>
 
             {/* Action Buttons */}
             <motion.div

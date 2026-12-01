@@ -9,7 +9,7 @@ export default function EventCard({ event, userRole }) {
 
   // Configured authentic imagery fallback based on category
   const getEventImage = () => {
-    if (event.imageUrl) return event.imageUrl;
+    if (event.image_url || event.imageUrl) return event.image_url || event.imageUrl;
     const cat = (event.category || '').toLowerCase();
     if (cat.includes('hack')) {
       // Laptop desk environment with warm ambient lighting
@@ -27,22 +27,20 @@ export default function EventCard({ event, userRole }) {
   const isFull = remaining <= 0;
 
   return (
-    <motion.div
-      whileHover={reduceMotion ? {} : { y: -4 }}
-      transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
-      className="group rounded-2xl bg-[#121214] border border-[#292929] hover:border-[#FF6A00]/40 transition-colors duration-300 flex flex-col justify-between overflow-hidden shadow-md hover:shadow-xl hover:shadow-black/50"
+    <div
+      className="group relative rounded-2xl bg-[#121214] border border-[#292929] hover:border-[#FF6A00]/60 transition-all duration-300 ease-out hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden shadow-md hover:shadow-[0_14px_38px_-12px_rgba(255,106,0,0.3)] will-change-transform"
     >
       {/* Visual Photography Header */}
-      <div className="relative h-48 w-full overflow-hidden bg-[#1A1A1C]">
+      <div className="relative h-48 w-full overflow-hidden bg-[#121214]">
         <img
           src={getEventImage()}
           alt={event.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+          className="w-full h-[calc(100%+2px)] -mt-px object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
           loading="lazy"
         />
 
         {/* Gradient dark overlay so badges & text stand out naturally */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121214] via-[#121214]/40 to-transparent" />
+        <div className="absolute inset-x-0 -bottom-1 h-28 bg-gradient-to-t from-[#121214] via-[#121214]/70 to-transparent pointer-events-none" />
 
         {/* Category Badge */}
         <div className="absolute top-4 left-4">
@@ -117,6 +115,6 @@ export default function EventCard({ event, userRole }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

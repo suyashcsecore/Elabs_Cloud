@@ -76,7 +76,7 @@ const ChatBox = () => {
   },[messages])
 
   return user && (
-    <div className='flex flex-col h-[calc(100vh-5rem)] bg-[#0B0B0C] text-[#F5F5F5]'>
+    <div className='flex flex-col h-[calc(100vh-5rem)] bg-transparent text-[#F5F5F5]'>
       <div className='flex items-center gap-3 p-4 px-6 md:px-10 bg-[#121214] border-b border-[#292929]'>
         <img src={user.profile_picture} alt="" className="size-10 rounded-full border border-[#292929]"/>
         <div>

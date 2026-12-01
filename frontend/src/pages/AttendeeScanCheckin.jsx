@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Html5QrcodeScanner } from 'html5-qrcode';
-import { attendanceApi } from '../api/client';
+import { Html5Qrcode } from 'html5-qrcode';
+import { attendanceApi, registrationApi } from '../api/client';
+import checkinBg from '../assets/checkin-bg.jpg';
 import { useToast } from '../context/ToastContext';
 import confetti from 'canvas-confetti';
 import {
@@ -25,6 +26,16 @@ export default function AttendeeScanCheckin() {
   const [errorMsg, setErrorMsg] = useState('');
   const [manualToken, setManualToken] = useState('');
   const [manualEventId, setManualEventId] = useState('');
+  const [myEvents, setMyEvents] = useState([]);
+
+  useEffect(() => {
+    registrationApi.getMyRegistrations()
+      .then((res) => {
+        const list = res.data?.registrations || [];
+        setMyEvents(list.filter((r) => r.status === 'ACTIVE'));
+      })
+      .catch(() => {});
+  }, []);
 
   const scannerRef = useRef(null);
 
@@ -38,65 +49,97 @@ export default function AttendeeScanCheckin() {
     }
   }, [searchParams]);
 
-  useEffect(() => {
-    // Initialize html5-qrcode scanner
-    const scanner = new Html5QrcodeScanner(
-      'qr-reader-container',
-      {
-        fps: 10,
-        qrbox: { width: 250, height: 250 },
-        rememberLastUsedCamera: true,
-      },
-      false
-    );
+  const [cameras, setCameras] = useState([]);
+  const [selectedCameraId, setSelectedCameraId] = useState('');
+  const [cameraActive, setCameraActive] = useState(false);
 
-    scannerRef.current = scanner;
-
-    const handleSuccess = async (decodedText) => {
+  const stopCamera = async () => {
+    if (scannerRef.current) {
       try {
-        let eventId = '';
-        let token = '';
-
-        // Check if QR encoded as structured JSON
-        try {
-          const parsed = JSON.parse(decodedText);
-          if (parsed.type === 'ELABS_ATTENDANCE' && parsed.eventId && parsed.token) {
-            eventId = parsed.eventId;
-            token = parsed.token;
-          }
-        } catch (e) {
-          // If raw URL or string, attempt to extract params
-          const urlMatch = decodedText.match(/token=([a-zA-Z0-9]+)/);
-          const eventMatch = decodedText.match(/events?\/([a-zA-Z0-9-]+)/);
-          if (urlMatch && eventMatch) {
-            token = urlMatch[1];
-            eventId = eventMatch[1];
-          }
+        if (scannerRef.current.isScanning) {
+          await scannerRef.current.stop();
         }
-
-        if (!eventId || !token) {
-          toast.error('Unrecognized QR code format. Please scan an active eLabs Event Room QR.');
-          return;
-        }
-
-        // Pause scanning while recording attendance
-        scanner.pause(true);
-        await submitCheckIn(eventId, token);
-      } catch (err) {
-        toast.error('Error processing scanned code.');
+        scannerRef.current.clear();
+      } catch {
+        // ignore cleanup errors
       }
-    };
+      scannerRef.current = null;
+    }
+    setCameraActive(false);
+  };
 
-    const handleError = (err) => {
-      // Ignore routine frame parsing misses
-    };
-
-    scanner.render(handleSuccess, handleError);
-
+  useEffect(() => {
     return () => {
-      scanner.clear().catch(() => {});
+      stopCamera();
     };
   }, []);
+
+  const parseAndCheckIn = async (decodedText) => {
+    let eventId = '';
+    let token = '';
+    try {
+      const parsed = JSON.parse(decodedText);
+      if (parsed.type === 'ELABS_ATTENDANCE' && parsed.eventId && parsed.token) {
+        eventId = parsed.eventId;
+        token = parsed.token;
+      }
+    } catch {
+      const urlMatch = decodedText.match(/token=([a-zA-Z0-9]+)/);
+      const eventMatch = decodedText.match(/events?\/([a-zA-Z0-9-]+)/);
+      if (urlMatch && eventMatch) {
+        token = urlMatch[1];
+        eventId = eventMatch[1];
+      }
+    }
+
+    if (!eventId || !token) {
+      toast.error('Unrecognized QR code format. Please scan an active eLabs Event Room QR.');
+      return;
+    }
+
+    await stopCamera();
+    await submitCheckIn(eventId, token);
+  };
+
+  const startCamera = async (cameraIdOverride = null) => {
+    try {
+      await stopCamera();
+      const devices = await Html5Qrcode.getCameras();
+      if (!devices || devices.length === 0) {
+        toast.error('No camera found on this device.');
+        return;
+      }
+      setCameras(devices);
+
+      // Prefer back camera on mobile if available, otherwise first available (laptop webcam)
+      const backCam = devices.find((d) => /back|rear|environment/i.test(d.label));
+      const targetId = cameraIdOverride || selectedCameraId || (backCam ? backCam.id : devices[0].id);
+      setSelectedCameraId(targetId);
+
+      const html5QrCode = new Html5Qrcode('qr-reader-container');
+      scannerRef.current = html5QrCode;
+      setCameraActive(true);
+
+      await html5QrCode.start(
+        targetId,
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => {
+          parseAndCheckIn(decodedText);
+        },
+        () => {}
+      );
+    } catch (err) {
+      setCameraActive(false);
+      toast.error('Camera permission denied or unavailable. You can still upload a QR image.');
+    }
+  };
+
+  const switchCamera = async () => {
+    if (cameras.length < 2) return;
+    const currentIdx = cameras.findIndex((c) => c.id === selectedCameraId);
+    const nextCam = cameras[(currentIdx + 1) % cameras.length];
+    await startCamera(nextCam.id);
+  };
 
   const triggerConfetti = () => {
     try {
@@ -137,16 +180,56 @@ export default function AttendeeScanCheckin() {
     await submitCheckIn(manualEventId.trim(), manualToken.trim());
   };
 
+  const handleQrImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const html5QrCode = new Html5Qrcode('qr-file-reader-hidden');
+      const decodedText = await html5QrCode.scanFile(file, true);
+      let eventId = '';
+      let token = '';
+      try {
+        const parsed = JSON.parse(decodedText);
+        if (parsed.type === 'ELABS_ATTENDANCE' && parsed.eventId && parsed.token) {
+          eventId = parsed.eventId;
+          token = parsed.token;
+        }
+      } catch {
+        const urlMatch = decodedText.match(/token=([a-zA-Z0-9]+)/);
+        const eventMatch = decodedText.match(/events?\/([a-zA-Z0-9-]+)/);
+        if (urlMatch && eventMatch) {
+          token = urlMatch[1];
+          eventId = eventMatch[1];
+        }
+      }
+      if (!eventId || !token) {
+        toast.error('Unrecognized QR code in image. Please upload a valid eLabs Event Room QR.');
+        return;
+      }
+      await submitCheckIn(eventId, token);
+    } catch (err) {
+      toast.error('Could not read a QR code from that image.');
+    }
+  };
+
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 md:py-16">
+    <div
+      className="min-h-[calc(100vh-5rem)] w-full py-10 md:py-16 px-4 sm:px-6 bg-[#0B0B0C] bg-repeat relative"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${checkinBg})`,
+        backgroundSize: '420px auto',
+      }}
+    >
+      <div className="max-w-3xl mx-auto w-full">
       <button
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-orange-500 mb-6 transition-colors uppercase tracking-wider"
+        type="button"
+        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#121214] border border-[#292929] hover:border-[#FF6A00] text-xs font-bold text-[#F5F5F5] hover:text-[#FF6A00] mb-6 transition-all cursor-pointer uppercase tracking-wider"
       >
         <ArrowLeft className="w-4 h-4" /> Go Back
       </button>
 
-      <div className="glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      <div className="bg-[#121214]/95 backdrop-blur-md border-2 border-[#292929] rounded-3xl p-6 sm:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9)] relative overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-indigo-500" />
 
         <div className="text-center mb-8">
@@ -209,11 +292,57 @@ export default function AttendeeScanCheckin() {
           </div>
         ) : (
           <div>
+            {/* Camera & Upload Action Buttons */}
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
+              {!cameraActive ? (
+                <button
+                  type="button"
+                  onClick={() => startCamera()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] text-[#0B0B0C] text-xs font-bold shadow-lg shadow-[#FF6A00]/20 cursor-pointer transition-all"
+                >
+                  <Camera className="w-4 h-4" />
+                  <span>Start Camera Scan</span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={stopCamera}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer transition-all"
+                  >
+                    <span>Stop Camera</span>
+                  </button>
+                  {cameras.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={switchCamera}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] hover:border-[#FF6A00] text-[#F5F5F5] text-xs font-bold cursor-pointer transition-all"
+                    >
+                      <Camera className="w-4 h-4 text-[#FF6A00]" />
+                      <span>Switch Front / Back Camera</span>
+                    </button>
+                  )}
+                </>
+              )}
+
+              <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#18181A] hover:bg-[#222226] border border-[#292929] hover:border-[#FF6A00] text-xs font-bold text-[#F5F5F5] cursor-pointer transition-all">
+                <Sparkles className="w-4 h-4 text-[#FF6A00]" />
+                <span>Upload QR Image from Device</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleQrImageUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
             {/* HTML5 QR Camera Container */}
             <div
               id="qr-reader-container"
-              className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 mb-6 bg-slate-900"
+              className={`rounded-2xl overflow-hidden border border-[#292929] mb-6 bg-[#18181A] ${cameraActive ? 'min-h-[280px]' : 'hidden'}`}
             />
+            <div id="qr-file-reader-hidden" className="hidden" />
 
             {checkingIn && (
               <div className="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-600 dark:text-orange-400 text-center text-sm font-bold animate-pulse mb-6">
@@ -221,10 +350,65 @@ export default function AttendeeScanCheckin() {
               </div>
             )}
 
+            {/* Quick Select from Registered Events */}
+            {myEvents.length > 0 && (
+              <div className="mb-6 p-4 rounded-2xl bg-[#121214] border border-[#292929] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5">
+                    <Ticket className="w-3.5 h-3.5" /> Your Registered Events
+                  </span>
+                  <span className="text-[11px] text-[#A3A3A3]">Click to auto-fill Event ID</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {myEvents.map((reg) => (
+                    <div
+                      key={reg.id}
+                      className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
+                        manualEventId === reg.event_id
+                          ? 'bg-[#FF6A00]/10 border-[#FF6A00] text-[#F5F5F5]'
+                          : 'bg-[#18181A] border-[#292929] hover:border-[#FF6A00]/50 text-[#F5F5F5]'
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xs font-bold truncate">{reg.event_title}</div>
+                        <div className="text-[11px] text-[#A3A3A3] mt-1 flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-[#FF6A00]" />
+                          {new Date(reg.start_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualEventId(reg.event_id);
+                            toast.info(`Selected "${reg.event_title}" — enter the Room Token below.`);
+                          }}
+                          className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                            manualEventId === reg.event_id
+                              ? 'bg-[#FF6A00] text-[#0B0B0C]'
+                              : 'bg-[#121214] hover:bg-[#FF6A00] text-[#F5F5F5] hover:text-[#0B0B0C] border border-[#292929]'
+                          }`}
+                        >
+                          {manualEventId === reg.event_id ? 'Selected' : 'Select Event'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/events/${reg.event_id}/room`)}
+                          className="py-2 px-3 rounded-lg text-[11px] font-semibold bg-[#121214] hover:bg-[#222226] text-[#A3A3A3] hover:text-[#F5F5F5] border border-[#292929] transition-all cursor-pointer"
+                        >
+                          Live Room
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Manual token input fallback for devices without webcam permissions */}
-            <details className="mt-6 border-t border-slate-200/80 dark:border-slate-800/80 pt-4">
-              <summary className="text-xs font-bold text-slate-500 hover:text-orange-500 cursor-pointer text-center">
-                Can't use your camera? Click for Manual Entry
+            <details open className="mt-6 border-t border-[#292929] pt-4">
+              <summary className="text-xs font-bold text-[#A3A3A3] hover:text-[#FF6A00] cursor-pointer text-center">
+                Manual Room Token Check-In
               </summary>
               <form onSubmit={handleManualSubmit} className="mt-4 space-y-3">
                 <input
@@ -232,26 +416,27 @@ export default function AttendeeScanCheckin() {
                   placeholder="Event ID (UUID)"
                   value={manualEventId}
                   onChange={(e) => setManualEventId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs dark:text-white"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] focus:border-[#FF6A00] text-xs text-[#F5F5F5] outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Room Attendance Token"
                   value={manualToken}
                   onChange={(e) => setManualToken(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs dark:text-white"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] focus:border-[#FF6A00] text-xs text-[#F5F5F5] outline-none"
                 />
                 <button
                   type="submit"
                   disabled={checkingIn}
-                  className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black font-bold text-xs shadow-md transition-all cursor-pointer"
                 >
-                  Verify Manually
+                  Verify & Check In
                 </button>
               </form>
             </details>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

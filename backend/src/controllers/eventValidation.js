@@ -15,6 +15,7 @@ const createEventSchema = z.object({
   location: z.string().trim().min(2, 'Location is required').max(200),
   capacity: z.number().int().positive('Capacity must be a positive integer greater than 0'),
   registrationDeadline: z.string().datetime({ message: 'registrationDeadline must be a valid ISO-8601 date-time string' }),
+  image_url: z.string().nullable().optional(),
 }).refine((data) => new Date(data.startAt) > new Date(), {
   message: 'Event start time cannot be in the past.',
   path: ['startAt'],
@@ -36,6 +37,7 @@ const updateEventSchema = z.object({
   location: z.string().trim().min(2).max(200).optional(),
   capacity: z.number().int().positive().optional(),
   registrationDeadline: z.string().datetime().optional(),
+  image_url: z.string().nullable().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).optional(),
 }).refine((data) => {
   if (data.startAt && data.endAt) {

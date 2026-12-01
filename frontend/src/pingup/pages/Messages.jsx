@@ -10,7 +10,7 @@ const Messages = () => {
   const navigate = useNavigate()
 
   return (
-    <div className='min-h-screen relative bg-[#0B0B0C] text-[#F5F5F5]'>
+    <div className='min-h-screen relative bg-transparent text-[#F5F5F5]'>
       <div className='max-w-6xl mx-auto p-6 md:p-8'>
         {/* Title */}
         <div className='mb-8 pb-4 border-b border-[#292929]'>

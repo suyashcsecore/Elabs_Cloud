@@ -3,12 +3,19 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { fadeUp, shouldReduceMotion } from '../lib/motion';
+import checkinBg from '../assets/checkin-bg.jpg';
 
 export default function CallToAction({ onExploreClick }) {
   const reduceMotion = shouldReduceMotion();
 
   return (
-    <section className="py-20 bg-[#0B0B0C] border-b border-[#292929] relative overflow-hidden">
+    <section
+      className="py-20 bg-[#0B0B0C] bg-repeat border-b border-[#292929] relative overflow-hidden"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${checkinBg})`,
+        backgroundSize: '420px auto',
+      }}
+    >
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#FF6A00]/10 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div
@@ -23,8 +30,8 @@ export default function CallToAction({ onExploreClick }) {
           <span className="text-[#FF6A00]">Starts Here.</span>
         </h2>
 
-        <p className="text-base sm:text-lg text-[#A3A3A3] max-w-xl mx-auto leading-relaxed">
-          Discover events, meet innovators, and turn your ideas into experiences.
+        <p className="text-base sm:text-lg text-[#A3A3A3] max-w-2xl mx-auto leading-relaxed">
+          Discover upcoming hackathons, hands-on workshops, and founder talks across KIIT University. Reserve your seat, check in live with QR codes, and turn your ideas into real-world experiences.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">

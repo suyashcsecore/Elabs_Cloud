@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useUser, SignUp } from '@clerk/clerk-react';
-import { ShieldCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useUser, useClerk, SignUp } from '@clerk/clerk-react';
+import { ShieldCheck, ArrowRight, CheckCircle2, AlertTriangle, LogOut } from 'lucide-react';
 import CircularLogo from '../components/CircularLogo';
 
 export default function Register() {
   const { isSignedIn, isLoaded, user: clerkUser } = useUser();
+  const { signOut } = useClerk();
   const navigate = useNavigate();
 
   const kiitEmailPattern = /^([0-9]{6,12}|[a-zA-Z0-9._%+-]+)@(elabs\.)?kiit\.ac\.in$/i;
@@ -17,6 +18,10 @@ export default function Register() {
       navigate('/', { replace: true });
     }
   }, [isSignedIn, isKiitEmail, navigate]);
+
+  const handleSignOutWrongAccount = async () => {
+    await signOut({ redirectUrl: '/register' });
+  };
 
   return (
     <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center px-4 py-12 relative bg-[#08090d] text-white overflow-hidden">
@@ -47,7 +52,26 @@ export default function Register() {
           </div>
         </div>
 
-        {isSignedIn && isKiitEmail ? (
+        {isSignedIn && !isKiitEmail ? (
+          <div className="mb-6 p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center space-y-3">
+            <div className="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Non-KIIT Account Detected</h3>
+              <p className="text-xs text-rose-300 mt-1">
+                You are signed in as <span className="font-mono text-white underline">{currentEmail}</span>, which is not an authorized <span className="font-semibold">@kiit.ac.in</span> institutional address.
+              </p>
+            </div>
+            <button
+              onClick={handleSignOutWrongAccount}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 text-black font-bold text-xs rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Switch to KIIT Account</span>
+            </button>
+          </div>
+        ) : isSignedIn && isKiitEmail ? (
           <div className="mb-6 p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
@@ -70,8 +94,8 @@ export default function Register() {
               routing="path"
               path="/register"
               signInUrl="/login"
-              forceRedirectUrl="/"
-              fallbackRedirectUrl="/"
+              forceRedirectUrl="/register"
+              fallbackRedirectUrl="/register"
               appearance={{
                 elements: {
                   rootBox: "w-full",

@@ -5,6 +5,7 @@ import { ArrowRight, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import EventCard from './EventCard';
 import { EventCardSkeleton } from './Skeleton';
 import { fadeUp, staggerContainer, shouldReduceMotion } from '../lib/motion';
+import neonDoodleBg from '../assets/blue-doodle-bg.jpg';
 
 export default function UpcomingEvents({
   events = [],
@@ -19,7 +20,14 @@ export default function UpcomingEvents({
   const reduceMotion = shouldReduceMotion();
 
   return (
-    <section id="events" className="py-16 md:py-24 bg-[#0B0B0C] border-b border-[#292929]">
+    <section
+      id="events"
+      className="py-16 md:py-24 bg-[#0B0B0C] bg-repeat border-b border-[#292929]"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${neonDoodleBg})`,
+        backgroundSize: '360px auto',
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -35,6 +43,9 @@ export default function UpcomingEvents({
             </h2>
             {/* Short orange underline below heading */}
             <div className="w-16 h-[3px] bg-[#FF6A00] rounded-full mt-2.5" />
+            <p className="text-sm text-[#A3A3A3] mt-3 max-w-2xl leading-relaxed">
+              Browse live workshops, 24-hour hackathons, and technical talks hosted by E Labs at KIIT University. Filter by category, reserve your seat in one click, and earn verified certificates upon attendance.
+            </p>
           </div>
 
           <a
@@ -47,20 +58,23 @@ export default function UpcomingEvents({
         </motion.div>
 
         {/* Filter & Search Toolbar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8 pt-2">
           {/* Categories */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto py-3 pl-2 scrollbar-none">
             {categories.map((cat) => {
               const isSelected = (cat === 'All' && !category) || category === cat;
               return (
                 <button
                   key={cat}
-                  onClick={() => setCategory(cat === 'All' ? '' : cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#FF6A00] text-[#0B0B0C] font-bold shadow-sm scale-105'
-                      : 'bg-[#141414] text-[#A3A3A3] hover:text-[#F5F5F5] border border-[#292929] hover:border-[#3D3D3D]'
-                  }`}
+                  onClick={() => {
+                    const nextCat = cat === 'All' ? '' : cat;
+                    setCategory(nextCat);
+                    window.dispatchEvent(new CustomEvent('elabs:category-selected', { detail: nextCat }));
+                  }}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${isSelected
+                    ? 'bg-[#FF6A00] text-[#0B0B0C] font-bold shadow-sm scale-105'
+                    : 'bg-[#141414] text-[#A3A3A3] hover:text-[#F5F5F5] border border-[#292929] hover:border-[#3D3D3D]'
+                    }`}
                 >
                   {cat}
                 </button>

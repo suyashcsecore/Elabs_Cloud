@@ -43,9 +43,10 @@ export default function VerifyCertificate() {
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-[#A3A3A3]">
-            <div className="w-8 h-8 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            Verifying cryptographic certificate credentials...
+          <div className="py-8 space-y-4">
+            <div className="h-6 w-48 bg-[#18181A] rounded-lg animate-pulse mx-auto" />
+            <div className="h-24 w-full bg-[#18181A] rounded-xl animate-pulse" />
+            <div className="h-12 w-2/3 bg-[#18181A] rounded-xl animate-pulse mx-auto" />
           </div>
         ) : error ? (
           <div className="bg-red-950/20 border border-red-800/40 rounded-xl p-6 text-center">

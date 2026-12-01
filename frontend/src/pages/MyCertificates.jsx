@@ -3,6 +3,7 @@ import { certificateApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { Award, Download, CheckCircle, ExternalLink, Calendar, MapPin, Sparkles } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
+import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
 
 export default function MyCertificates() {
   const [certificates, setCertificates] = useState([]);
@@ -121,7 +122,14 @@ export default function MyCertificates() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div
+      className="min-h-[calc(100vh-5rem)] w-full bg-[#0B0B0C] bg-repeat py-12"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${blueDoodleBg})`,
+        backgroundSize: '360px auto',
+      }}
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold text-[#F5F5F5] tracking-tight flex items-center gap-3">
           <Award className="w-8 h-8 text-[#FF6A00]" />
@@ -198,6 +206,7 @@ export default function MyCertificates() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

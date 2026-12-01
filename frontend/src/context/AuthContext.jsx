@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useUser, useAuth as useClerkAuth, useClerk } from '@clerk/clerk-react';
 import api from '../api/axios';
 
@@ -11,6 +11,7 @@ export function AuthProvider({ children }) {
   const { user: clerkUser, isLoaded: isClerkLoaded, isSignedIn } = useUser();
   const { getToken } = useClerkAuth();
   const { signOut } = useClerk();
+  const wasClerkSignedIn = useRef(false);
 
   // Sync Clerk authentication with PostgreSQL backend session
   useEffect(() => {
@@ -18,6 +19,7 @@ export function AuthProvider({ children }) {
       if (!isClerkLoaded) return;
 
       if (isSignedIn && clerkUser) {
+        wasClerkSignedIn.current = true;
         try {
           const email = clerkUser.primaryEmailAddress?.emailAddress || clerkUser.emailAddresses?.[0]?.emailAddress;
           const name = (clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`).trim();
@@ -31,16 +33,37 @@ export function AuthProvider({ children }) {
           setUser(res.data?.data?.user || null);
         } catch (err) {
           console.error('Failed to sync Clerk user with backend:', err);
-          // If domain rejected or error, clear user state
+          // If domain rejected or error, clear user state and any stale session cookie
           setUser(null);
+          api.post('/api/auth/logout').catch(() => {});
         } finally {
           setLoading(false);
         }
       } else {
-        // Fallback to checking local session cookie
+        // If user just signed out of Clerk, clear the local backend cookie too
+        if (wasClerkSignedIn.current) {
+          wasClerkSignedIn.current = false;
+          try {
+            await api.post('/api/auth/logout');
+          } catch (e) {
+            // ignore
+          }
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
+        // Fallback to checking local session cookie (for Admin/Organizer staff)
         try {
           const res = await api.get('/api/auth/me');
-          setUser(res.data?.data?.user || null);
+          const meUser = res.data?.data?.user || null;
+          if (meUser && meUser.role === 'STUDENT') {
+            // Students authenticate via Clerk; if Clerk is signed out, clear stale student cookie
+            await api.post('/api/auth/logout').catch(() => {});
+            setUser(null);
+          } else {
+            setUser(meUser);
+          }
         } catch (err) {
           setUser(null);
         } finally {

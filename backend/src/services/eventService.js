@@ -58,6 +58,7 @@ const listPublicEvents = async ({ search, category, startDate, endDate, sort = '
       e.location,
       e.capacity,
       e.registration_deadline,
+      e.image_url,
       e.status,
       e.organizer_id,
       u.name AS organizer_name,
@@ -104,6 +105,7 @@ const getEventById = async (eventId, currentUser = null) => {
       e.location,
       e.capacity,
       e.registration_deadline,
+      e.image_url,
       e.status,
       e.organizer_id,
       u.name AS organizer_name,
@@ -153,9 +155,9 @@ const createEvent = async (eventData, organizerUser) => {
   const sql = `
     INSERT INTO events (
       title, description, category, start_at, end_at, location,
-      capacity, registration_deadline, status, organizer_id,
+      capacity, registration_deadline, image_url, status, organizer_id,
       attendance_token, is_room_active
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'DRAFT', $9, $10, TRUE)
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'DRAFT', $10, $11, TRUE)
     RETURNING *
   `;
 
@@ -168,6 +170,7 @@ const createEvent = async (eventData, organizerUser) => {
     eventData.location,
     eventData.capacity,
     eventData.registrationDeadline,
+    eventData.image_url || null,
     organizerUser.id,
     initialAttendanceToken,
   ];
@@ -226,6 +229,7 @@ const updateEvent = async (eventId, updates, currentUser) => {
     location: 'location',
     capacity: 'capacity',
     registrationDeadline: 'registration_deadline',
+    image_url: 'image_url',
     status: 'status',
   };
 
@@ -310,6 +314,7 @@ const getOrganizerEvents = async (currentUser) => {
       e.location,
       e.capacity,
       e.registration_deadline,
+      e.image_url,
       e.status,
       e.created_at,
       e.updated_at,
