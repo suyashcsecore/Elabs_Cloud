@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -9,23 +9,26 @@ import Footer from './components/Footer';
 import ThreeAmbientBackground from './components/ThreeAmbientBackground';
 import AnimatedPageTransition from './components/AnimatedPageTransition';
 import ScrollToTop from './components/ScrollToTop';
+import Skeleton from './components/Skeleton';
 import checkinBg from './assets/checkin-bg.jpg';
 
-// Pages
+// Eagerly loaded core pages
 import ExploreEvents from './pages/ExploreEvents';
 import EventDetail from './pages/EventDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import MyRegistrations from './pages/MyRegistrations';
-import MyCertificates from './pages/MyCertificates';
-import VerifyCertificate from './pages/VerifyCertificate';
-import OrganizerDashboard from './pages/OrganizerDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import EventLiveRoom from './pages/EventLiveRoom';
-import AttendeeScanCheckin from './pages/AttendeeScanCheckin';
-import Flashback from './pages/Flashback';
-import ChitChat from './pages/ChitChat';
 import NotFound from './pages/NotFound';
+
+// Lazy loaded secondary / heavy pages for fast initial load
+const MyRegistrations = lazy(() => import('./pages/MyRegistrations'));
+const MyCertificates = lazy(() => import('./pages/MyCertificates'));
+const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
+const OrganizerDashboard = lazy(() => import('./pages/OrganizerDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const EventLiveRoom = lazy(() => import('./pages/EventLiveRoom'));
+const AttendeeScanCheckin = lazy(() => import('./pages/AttendeeScanCheckin'));
+const Flashback = lazy(() => import('./pages/Flashback'));
+const ChitChat = lazy(() => import('./pages/ChitChat'));
 
 export default function App() {
   return (
@@ -45,7 +48,15 @@ export default function App() {
               <Navbar />
               <main className="flex-1 flex flex-col">
                 <AnimatedPageTransition>
-                  <Routes>
+                  <Suspense
+                    fallback={
+                      <div className="max-w-5xl mx-auto w-full px-4 py-12 space-y-6">
+                        <Skeleton className="h-10 w-56 rounded-xl" />
+                        <Skeleton className="h-64 w-full rounded-2xl" />
+                      </div>
+                    }
+                  >
+                    <Routes>
                     {/* Public routes */}
                     <Route path="/" element={<ExploreEvents />} />
                     <Route path="/events/:eventId" element={<EventDetail />} />
@@ -114,6 +125,7 @@ export default function App() {
                     <Route path="/404" element={<NotFound />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </Suspense>
                 </AnimatedPageTransition>
               </main>
               <Footer />

@@ -84,11 +84,20 @@ export default function AttendeeScanCheckin() {
         token = parsed.token;
       }
     } catch {
-      const urlMatch = decodedText.match(/token=([a-zA-Z0-9]+)/);
-      const eventMatch = decodedText.match(/events?\/([a-zA-Z0-9-]+)/);
-      if (urlMatch && eventMatch) {
-        token = urlMatch[1];
-        eventId = eventMatch[1];
+      try {
+        const u = new URL(decodedText);
+        eventId = u.searchParams.get('eventId') || '';
+        token = u.searchParams.get('token') || '';
+      } catch {
+        // not a full URL
+      }
+      if (!eventId || !token) {
+        const urlMatch = decodedText.match(/token=([a-zA-Z0-9_-]+)/);
+        const eventMatch = decodedText.match(/(?:eventId=|events?\/)([a-zA-Z0-9-]+)/);
+        if (urlMatch && eventMatch) {
+          token = urlMatch[1];
+          eventId = eventMatch[1];
+        }
       }
     }
 
@@ -186,27 +195,7 @@ export default function AttendeeScanCheckin() {
     try {
       const html5QrCode = new Html5Qrcode('qr-file-reader-hidden');
       const decodedText = await html5QrCode.scanFile(file, true);
-      let eventId = '';
-      let token = '';
-      try {
-        const parsed = JSON.parse(decodedText);
-        if (parsed.type === 'ELABS_ATTENDANCE' && parsed.eventId && parsed.token) {
-          eventId = parsed.eventId;
-          token = parsed.token;
-        }
-      } catch {
-        const urlMatch = decodedText.match(/token=([a-zA-Z0-9]+)/);
-        const eventMatch = decodedText.match(/events?\/([a-zA-Z0-9-]+)/);
-        if (urlMatch && eventMatch) {
-          token = urlMatch[1];
-          eventId = eventMatch[1];
-        }
-      }
-      if (!eventId || !token) {
-        toast.error('Unrecognized QR code in image. Please upload a valid eLabs Event Room QR.');
-        return;
-      }
-      await submitCheckIn(eventId, token);
+      await parseAndCheckIn(decodedText);
     } catch (err) {
       toast.error('Could not read a QR code from that image.');
     }
