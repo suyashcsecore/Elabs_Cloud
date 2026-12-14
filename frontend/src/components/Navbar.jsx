@@ -7,6 +7,8 @@ import { User, LogOut, Menu, X, QrCode, Shield, Layers, CheckCircle, Award } fro
 import CircularLogo from './CircularLogo';
 import NotificationCenter from './NotificationCenter';
 
+const EVENTRA_HOME_URL = 'https://eventra-phi-eight.vercel.app/';
+
 export default function Navbar() {
   const { user, logout, isAuthenticated, isStudent, isOrganizer, isAdmin } = useAuth();
   const { isSignedIn: isClerkSignedIn, user: clerkUser } = useUser();
@@ -72,7 +74,7 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { name: 'Home', href: '/' },
+    { name: 'Home', href: EVENTRA_HOME_URL, isExternal: true },
     { name: 'Events', href: '/#events', isAnchor: true },
     { name: 'Flashback', href: '/#events', isAnchor: true },
     { name: 'ChitChat', href: '/chitchat' },
@@ -111,7 +113,7 @@ export default function Navbar() {
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Left section: Clean logo, brand name, and subtitle positioned to the left */}
-          <Link to="/" className="flex items-center gap-3.5 group shrink-0">
+          <a href={EVENTRA_HOME_URL} className="flex items-center gap-3.5 group shrink-0">
             <CircularLogo size="sm" />
             <div className="flex flex-col">
               <span className="text-xl font-black tracking-tight text-[#F5F5F5] group-hover:text-[#FF6A00] transition-colors font-sans">
@@ -121,7 +123,7 @@ export default function Navbar() {
                 KIIT &middot; Build &middot; Innovate &middot; Lead
               </span>
             </div>
-          </Link>
+          </a>
 
           {/* Center navigation inside floating glass pill */}
           <nav className="hidden md:flex items-center gap-1 bg-[#121214]/90 border border-[#292929] rounded-full px-2 py-1.5 shadow-inner">
@@ -130,7 +132,7 @@ export default function Navbar() {
                 ? location.pathname === '/' && activeAnchor === link.name
                 : (link.href === '/' ? location.pathname === '/' && !activeAnchor && !location.hash : location.pathname === link.href);
 
-              if (!link.isAnchor) {
+              if (!link.isAnchor && !link.isExternal) {
                 return (
                   <Link
                     key={link.name}
@@ -152,8 +154,12 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => {
-                    e.preventDefault();
-                    handleLinkClick(e, link);
+                    if (link.isAnchor) {
+                      e.preventDefault();
+                      handleLinkClick(e, link);
+                    } else {
+                      setMobileMenuOpen(false);
+                    }
                   }}
                   className={`relative py-1.5 px-3.5 rounded-full text-xs lg:text-sm font-semibold transition-all ${
                     isActive
@@ -277,7 +283,7 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-[#292929] flex flex-col space-y-2">
             {navLinks.map((link) => {
-              if (!link.isAnchor) {
+              if (!link.isAnchor && !link.isExternal) {
                 return (
                   <Link
                     key={link.name}
@@ -295,8 +301,12 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => {
-                    e.preventDefault();
-                    handleLinkClick(e, link);
+                    if (link.isAnchor) {
+                      e.preventDefault();
+                      handleLinkClick(e, link);
+                    } else {
+                      setMobileMenuOpen(false);
+                    }
                   }}
                   className="px-3 py-2 text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#141414] rounded-lg"
                 >
