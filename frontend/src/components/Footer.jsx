@@ -18,7 +18,7 @@ export default function Footer() {
               <CircularLogo size="sm" />
               <div className="flex flex-col">
                 <span className="text-xl font-black tracking-tight text-[#F5F5F5] group-hover:text-[#FF6A00] transition-colors font-sans">
-                  E Labs
+                  Eventra
                 </span>
                 <span className="text-[11px] text-[#A3A3A3] font-medium tracking-wide">
                   KIIT &middot; Build &middot; Innovate &middot; Lead
@@ -58,7 +58,7 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#why-elabs" className="hover:text-[#FF6A00] transition-colors">
-                  Why E Labs
+                  Why Eventra
                 </a>
               </li>
               <li>
@@ -124,11 +124,11 @@ export default function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3A3A3]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>E Labs Cloud Platform &middot; KIIT University</span>
+            <span>Eventra Cloud Platform &middot; KIIT University</span>
           </div>
 
           <div>
-            &copy; {new Date().getFullYear()} E Labs, KIIT Bhubaneswar. Designed for student innovation.
+            &copy; {new Date().getFullYear()} Eventra, KIIT Bhubaneswar. Designed for student innovation.
           </div>
         </div>
       </div>

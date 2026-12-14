@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="eventraGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8A00" />
+      <stop offset="50%" stop-color="#FF5500" />
+      <stop offset="100%" stop-color="#FF2E00" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B0B0C" />
+  <path d="M20 18H44M20 32H39M20 46H44" stroke="url(#eventraGrad)" stroke-width="6" stroke-linecap="round" />
+  <circle cx="46" cy="32" r="4.5" fill="#FF8A00" />
+</svg>
