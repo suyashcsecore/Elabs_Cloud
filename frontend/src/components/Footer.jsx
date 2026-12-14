@@ -47,22 +47,22 @@ export default function Footer() {
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5]">Navigation</h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link to="/" className="hover:text-[#FF6A00] transition-colors">
+                <a href="https://event-frontend-topaz.vercel.app/" className="hover:text-[#FF6A00] transition-colors">
                   Home
-                </Link>
+                </a>
               </li>
               <li>
-                <a href="#events" className="hover:text-[#FF6A00] transition-colors">
+                <a href="https://event-frontend-topaz.vercel.app/#events" className="hover:text-[#FF6A00] transition-colors">
                   Upcoming Events
                 </a>
               </li>
               <li>
-                <a href="#why-elabs" className="hover:text-[#FF6A00] transition-colors">
+                <a href="https://eventra-phi-eight.vercel.app/" className="hover:text-[#FF6A00] transition-colors">
                   Why Eventra
                 </a>
               </li>
               <li>
-                <a href="#community" className="hover:text-[#FF6A00] transition-colors">
+                <a href="https://event-frontend-topaz.vercel.app/login#staff" className="hover:text-[#FF6A00] transition-colors">
                   Community Stats
                 </a>
               </li>

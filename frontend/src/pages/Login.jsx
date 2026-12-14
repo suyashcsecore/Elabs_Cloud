@@ -41,6 +41,12 @@ export default function Login() {
     }
   }, [isSignedIn, isKiitEmail, isAuthenticated, appUser, navigate, location]);
 
+  useEffect(() => {
+    if (location.hash === '#staff') {
+      setActiveTab('staff');
+    }
+  }, [location.hash]);
+
   const handleSignOutWrongAccount = async () => {
     await signOut({ redirectUrl: '/login' });
   };
