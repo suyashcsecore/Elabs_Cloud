@@ -35,7 +35,7 @@ export default function VerifyCertificate() {
         <div className="text-center mb-8">
           <CircularLogo size="lg" className="mx-auto mb-4" />
           <h1 className="text-2xl font-black text-[#F5F5F5] tracking-tight">
-            E Labs Certificate Verification
+            Evantra Certificate Verification
           </h1>
           <p className="text-sm text-[#A3A3A3] mt-1">
             KIIT University · Bhubaneswar
@@ -63,7 +63,7 @@ export default function VerifyCertificate() {
               <CheckCircle2 className="w-6 h-6 text-emerald-400 flex-shrink-0" />
               <div>
                 <div className="text-sm font-bold text-emerald-300">Authentic Credential Verified</div>
-                <div className="text-xs text-emerald-400/80">Issued by E Labs Official System</div>
+                <div className="text-xs text-emerald-400/80">Issued by Evantra Official System</div>
               </div>
             </div>
 
@@ -104,7 +104,7 @@ export default function VerifyCertificate() {
             className="inline-flex items-center gap-2 text-sm text-[#FF6A00] hover:text-[#FF8A30] font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to E Labs EventHub
+            Back to Evantra EventHub
           </Link>
         </div>
       </div>

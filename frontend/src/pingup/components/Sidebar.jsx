@@ -22,7 +22,7 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
                 </div>
                 <div>
                     <h1 className='text-base font-extrabold tracking-tight text-[#F5F5F5] leading-tight'>
-                        E Labs <span className='text-[#FF6A00]'>ChitChat</span>
+                        Evantra <span className='text-[#FF6A00]'>ChitChat</span>
                     </h1>
                     <p className='text-[10px] text-[#A3A3A3] uppercase font-bold tracking-wider'>Campus Social & Chat</p>
                 </div>
@@ -37,7 +37,7 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
 
             <a href='/' className='flex items-center justify-center gap-2 py-2.5 mt-3 mx-6 rounded-xl border border-[#292929] bg-[#18181A] text-[#A3A3A3] hover:text-[#F5F5F5] hover:border-[#FF6A00]/40 active:scale-95 transition-all cursor-pointer font-bold text-xs uppercase tracking-wider shadow-sm'>
                 <span className="text-base leading-none">&larr;</span>
-                Back to E Labs Home
+                Back to Evantra Home
             </a>
       </div>
 

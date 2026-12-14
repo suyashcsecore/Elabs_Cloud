@@ -207,7 +207,7 @@ export default function EventLiveRoom() {
             Show this on the Projector
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-8">
-            Participants open <strong className="text-slate-800 dark:text-slate-200">eLabs Check-In</strong> on their phone camera or scanner to verify their seat automatically.
+            Participants open <strong className="text-slate-800 dark:text-slate-200">Evantra Check-In</strong> on their phone camera or scanner to verify their seat automatically.
           </p>
 
           {/* Rendered QR Card */}

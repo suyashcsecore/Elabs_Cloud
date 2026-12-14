@@ -1,4 +1,4 @@
-# E Labs — KIIT EventHub, ChitChat & Flashback
+# E Labs - KIIT EventHub, ChitChat & Flashback
 
 The official student-led technology society platform for **Kalinga Institute of Industrial Technology (KIIT), Bhubaneswar**.  
 E Labs combines event registration, live QR attendance check-in, cryptographic certificate verification, a KIIT-exclusive student social network (**ChitChat**), and an interactive event archive (**Flashback**).

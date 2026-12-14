@@ -287,7 +287,7 @@ export default function Login() {
 
         <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-center gap-2 text-slate-500 text-xs">
           <ShieldCheck className="w-4 h-4 text-orange-500" />
-          <span>KIIT Institutional Platform &middot; E Labs Portal</span>
+          <span>KIIT Institutional Platform &middot; Evantra Portal</span>
         </div>
       </div>
     </div>

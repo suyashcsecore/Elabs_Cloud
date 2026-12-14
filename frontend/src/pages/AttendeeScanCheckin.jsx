@@ -102,7 +102,7 @@ export default function AttendeeScanCheckin() {
     }
 
     if (!eventId || !token) {
-      toast.error('Unrecognized QR code format. Please scan an active eLabs Event Room QR.');
+      toast.error('Unrecognized QR code format. Please scan an active Evantra Event Room QR.');
       return;
     }
 
@@ -370,7 +370,7 @@ export default function AttendeeScanCheckin() {
                           type="button"
                           onClick={() => {
                             setManualEventId(reg.event_id);
-                            toast.info(`Selected "${reg.event_title}" — enter the Room Token below.`);
+                            toast.info(`Selected "${reg.event_title}" - enter the Room Token below.`);
                           }}
                           className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                             manualEventId === reg.event_id

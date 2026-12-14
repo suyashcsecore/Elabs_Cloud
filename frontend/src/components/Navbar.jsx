@@ -74,7 +74,7 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Home', href: '/' },
     { name: 'Events', href: '/#events', isAnchor: true },
-    { name: 'Flashback', href: '/flashback' },
+    { name: 'Flashback', href: '/#events', isAnchor: true },
     { name: 'ChitChat', href: '/chitchat' },
     { name: 'Hackathons', href: '/?category=Hackathon#events', isAnchor: true, category: 'Hackathon' },
     { name: 'Workshops', href: '/?category=Workshop#events', isAnchor: true, category: 'Workshop' },

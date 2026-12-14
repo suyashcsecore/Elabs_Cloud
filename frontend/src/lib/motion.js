@@ -1,5 +1,5 @@
 /**
- * E Labs EventHub — Centralized Motion System
+ * E Labs EventHub - Centralized Motion System
  * 
  * Defines cohesive animation tokens, transitions, and reusable variants
  * respecting user reduced-motion settings and 60fps transform-only execution.

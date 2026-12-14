@@ -108,7 +108,7 @@ export default function ExploreEvents() {
       {/* 4. Featured Spotlight Event */}
       {featured && <FeaturedEvent event={featured} />}
 
-      {/* 5. Why E Labs Pillars */}
+      {/* 5. Why Evantra Pillars */}
       <WhyELabs />
 
       {/* 6. Community Statistics */}
@@ -127,7 +127,7 @@ export default function ExploreEvents() {
             >
               Close &times;
             </button>
-            <h3 className="text-xl font-bold text-[#F5F5F5] mb-2">Welcome to E Labs &middot; KIIT</h3>
+            <h3 className="text-xl font-bold text-[#F5F5F5] mb-2">Welcome to Evantra &middot; KIIT</h3>
             <p className="text-xs text-[#A3A3A3] mb-4">
               Watch our quick society introduction and recap of InnovateX Hackathons and student workshops.
             </p>
@@ -135,7 +135,7 @@ export default function ExploreEvents() {
               <iframe
                 className="absolute inset-0 w-full h-full"
                 src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0"
-                title="E Labs Intro"
+                title="Evantra Intro"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />

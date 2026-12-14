@@ -39,7 +39,7 @@ export default function Register() {
             Create <span className="text-orange-500">Profile</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">
-            Join E Labs &middot; KIIT University
+            Join Evantra &middot; KIIT University
           </p>
         </div>
 

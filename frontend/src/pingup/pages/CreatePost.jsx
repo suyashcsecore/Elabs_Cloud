@@ -55,7 +55,7 @@ const CreatePost = () => {
          {/* Title */}
          <div className='mb-6'>
           <h1 className='text-2xl sm:text-3xl font-bold text-[#F5F5F5] mb-1'>Create Post</h1>
-          <p className='text-[#A3A3A3] text-sm'>Share what's happening in KIIT & E Labs</p>
+          <p className='text-[#A3A3A3] text-sm'>Share what's happening in KIIT & Evantra</p>
          </div>
 
          {/* Form */}

@@ -14,6 +14,8 @@ const UserCard = ({user}) => {
     const {getToken} = useAuth()
     const dispatch = useDispatch()
     const navigate = useNavigate()
+    const isConnected = Array.isArray(currentUser?.connections) && currentUser.connections.includes(user._id)
+    const isFollowing = Array.isArray(currentUser?.following) && currentUser.following.includes(user._id)
 
     const handleFollow = async () => {
         try {
@@ -32,7 +34,12 @@ const UserCard = ({user}) => {
     }
 
     const handleConnectionRequest = async () => {
-        if(currentUser.connections.includes(user._id)){
+        if(!currentUser){
+            toast.error('Could not load your profile. Please refresh and try again.')
+            return
+        }
+
+        if(isConnected){
             return navigate('/chitchat/messages/' + user._id)
         }
 
@@ -74,23 +81,23 @@ const UserCard = ({user}) => {
             {/* Follow Button */}
             <button 
                 onClick={handleFollow} 
-                disabled={currentUser?.following.includes(user._id)} 
+                disabled={!currentUser || isFollowing}
                 className={`w-full py-2 rounded-lg flex justify-center items-center gap-2 text-xs font-semibold transition active:scale-95 cursor-pointer ${
-                    currentUser?.following.includes(user._id)
+                    isFollowing
                         ? 'bg-[#18181A] text-[#A3A3A3] border border-[#292929] cursor-not-allowed'
                         : 'bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black shadow-lg shadow-[#FF6A00]/20'
                 }`}
             >
-                <UserPlus className='w-3.5 h-3.5'/> {currentUser?.following.includes(user._id) ? 'Following' : 'Follow'}
+                <UserPlus className='w-3.5 h-3.5'/> {isFollowing ? 'Following' : 'Follow'}
             </button>
             {/* Connection Request Button / Message Button */}
             <button 
                 onClick={handleConnectionRequest} 
                 className='flex items-center justify-center w-12 bg-[#18181A] border border-[#292929] hover:border-[#FF6A00] text-[#A3A3A3] hover:text-[#FF6A00] rounded-lg cursor-pointer active:scale-95 transition'
-                title={currentUser?.connections.includes(user._id) ? "Send Message" : "Connect"}
+                title={isConnected ? "Send Message" : "Connect"}
             >
                 {
-                    currentUser?.connections.includes(user._id) ? 
+                    isConnected ?
                     <MessageCircle className='w-4 h-4 transition'/>
                     :
                     <Plus className='w-4 h-4 transition'/>

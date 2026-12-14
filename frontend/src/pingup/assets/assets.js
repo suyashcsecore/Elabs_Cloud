@@ -101,7 +101,7 @@ export const dummyStoriesData = [
     {
         "_id": "68833d706e4b42b685068875",
         "user": dummyUserData,
-        "content": "🤫 Not every moment needs to be loud. Sometimes, the best things happen in silence — in drafts 📝, in progress 🧪, in planning 📊. That's where I am right now.",
+        "content": "🤫 Not every moment needs to be loud. Sometimes, the best things happen in silence - in drafts 📝, in progress 🧪, in planning 📊. That's where I am right now.",
         "media_url": "",
         "media_type": "text",
         "background_color": "#4f46e5",
@@ -125,7 +125,7 @@ export const dummyPostsData = [
     {
         "_id": "68773e977db16954a783839c",
         "user": dummyUserData,
-        "content": "We're a small #team with a big vision — working day and night to turn dreams into products, and #products into something people love.",
+        "content": "We're a small #team with a big vision - working day and night to turn dreams into products, and #products into something people love.",
         "image_urls": [
             "https://images.pexels.com/photos/1595385/pexels-photo-1595385.jpeg"
         ],
@@ -137,7 +137,7 @@ export const dummyPostsData = [
     {
         "_id": "686e6d0407845749500c24cd",
         "user": dummyUserData,
-        "content": "Unlock your potential—every small step counts. Stay consistent, stay focused, and trust the process. Growth takes time, but every day is a new chance to be better than yesterday. 🌱✨\r\n\r\n#Motivation #GrowthMindset #DailyInspiration #StayFocused #LevelUp #PositiveVibes #KeepGoing #SelfImprovement #MindsetMatters #SuccessJourney",
+        "content": "Unlock your potential-every small step counts. Stay consistent, stay focused, and trust the process. Growth takes time, but every day is a new chance to be better than yesterday. 🌱✨\r\n\r\n#Motivation #GrowthMindset #DailyInspiration #StayFocused #LevelUp #PositiveVibes #KeepGoing #SelfImprovement #MindsetMatters #SuccessJourney",
         "image_urls": [],
         "post_type": "text",
         "likes_count": [],

@@ -103,7 +103,7 @@ export default function MyCertificates() {
         <body>
           <div class="cert-box">
             <div class="title">Certificate of Participation</div>
-            <div class="sub">E Labs · KIIT University, Bhubaneswar</div>
+            <div class="sub">Evantra · KIIT University, Bhubaneswar</div>
             <p>This is proudly presented to</p>
             <div class="recipient">${cert.recipient_name}</div>
             <div class="body-text">
@@ -136,7 +136,7 @@ export default function MyCertificates() {
           My Certificates
         </h1>
         <p className="text-[#A3A3A3] mt-2">
-          Verified digital credentials and certificates issued for your participation in E Labs events.
+          Verified digital credentials and certificates issued for your participation in Evantra events.
         </p>
       </div>
 
@@ -150,7 +150,7 @@ export default function MyCertificates() {
           <Award className="w-16 h-16 text-[#FF6A00]/40 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-[#F5F5F5]">No Certificates Yet</h3>
           <p className="text-[#A3A3A3] max-w-md mx-auto mt-2">
-            Certificates are issued by organizers after you attend and check-in to E Labs events.
+            Certificates are issued by organizers after you attend and check-in to Evantra events.
           </p>
         </div>
       ) : (

@@ -14,14 +14,16 @@ export default function ScrollToTop() {
       window.history.scrollRestoration = 'manual';
     }
 
-    // If there is an explicit hash (e.g. #events) and user navigated to it, don't force-top
-    if (!hash) {
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: 'instant', // Instant prevents sluggish scrolling artifacts on reload
-      });
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+      return;
     }
+
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant',
+    });
   }, [pathname, hash]);
 
   // Also enforce scroll to top on hard reload / load event
