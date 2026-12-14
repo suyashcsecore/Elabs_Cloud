@@ -50,10 +50,10 @@ export default function WhyELabs() {
             COMMUNITY & MISSION
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#F5F5F5] tracking-tight mt-2">
-            Why Participate in <span className="text-[#FF6A00]">E Labs</span>?
+            Why Participate in <span className="text-[#FF6A00]">Eventra</span>?
           </h2>
           <p className="text-sm sm:text-base text-[#A3A3A3] mt-3 leading-relaxed">
-            E Labs is the official technical student society at KIIT University dedicated to hands-on engineering, 24-hour hackathons, cloud &amp; AI bootcamps, and empowering the next generation of campus builders to ship real-world products.
+            Eventra is the official technical student society at KIIT University dedicated to hands-on engineering, 24-hour hackathons, cloud &amp; AI bootcamps, and empowering the next generation of campus builders to ship real-world products.
           </p>
         </motion.div>
 
