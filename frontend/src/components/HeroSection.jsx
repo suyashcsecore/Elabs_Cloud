@@ -68,7 +68,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               custom={0.5}
               className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#FF6A00] block"
             >
-              E LABS EVENT MANAGEMENT
+              EVENTRA EVENT MANAGEMENT
             </motion.span>
 
             {/* Main Headline with Typewriter Animation */}
