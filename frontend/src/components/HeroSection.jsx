@@ -93,7 +93,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               className="space-y-3 max-w-xl"
             >
               <p className="text-base sm:text-lg text-[#A3A3A3] leading-relaxed">
-                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">E Labs</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
+                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">Eventra</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
               </p>
               <p className="text-xs sm:text-sm text-[#8C8C96] leading-relaxed flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
