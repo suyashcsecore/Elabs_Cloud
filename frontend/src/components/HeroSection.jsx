@@ -166,7 +166,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               >
                 <CircularLogo size="sm" />
                 <div>
-                  <div className="text-sm font-bold text-[#F5F5F5]">E Labs &middot; KIIT</div>
+                  <div className="text-sm font-bold text-[#F5F5F5]">Eventra &middot; KIIT</div>
                   <div className="text-[11px] text-[#A3A3A3]">Campus Convention Centre · Bhubaneswar</div>
                 </div>
               </motion.div>
