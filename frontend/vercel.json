@@ -5,7 +5,7 @@
       "destination": "https://event-backend-hazel.vercel.app/api/$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!life-in-japan-landing/).*)",
       "destination": "/"
     }
   ]
