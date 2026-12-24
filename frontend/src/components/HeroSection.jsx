@@ -68,7 +68,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               custom={0.5}
               className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#FF6A00] block"
             >
-              EVENTRA EVENT MANAGEMENT
+              E LABS EVENT MANAGEMENT
             </motion.span>
 
             {/* Main Headline with Typewriter Animation */}
@@ -93,7 +93,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               className="space-y-3 max-w-xl"
             >
               <p className="text-base sm:text-lg text-[#A3A3A3] leading-relaxed">
-                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">Eventra</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
+                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">E Labs</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
               </p>
               <p className="text-xs sm:text-sm text-[#8C8C96] leading-relaxed flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
@@ -166,7 +166,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               >
                 <CircularLogo size="sm" />
                 <div>
-                  <div className="text-sm font-bold text-[#F5F5F5]">Eventra &middot; KIIT</div>
+                  <div className="text-sm font-bold text-[#F5F5F5]">E Labs &middot; KIIT</div>
                   <div className="text-[11px] text-[#A3A3A3]">Campus Convention Centre · Bhubaneswar</div>
                 </div>
               </motion.div>

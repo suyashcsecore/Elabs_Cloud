@@ -117,7 +117,7 @@ export default function Navbar() {
             <CircularLogo size="sm" />
             <div className="flex flex-col">
               <span className="text-xl font-black tracking-tight text-[#F5F5F5] group-hover:text-[#FF6A00] transition-colors font-sans">
-                Eventra
+                E Labs
               </span>
               <span className="text-[11px] text-[#A3A3A3] font-medium tracking-wide">
                 KIIT &middot; Build &middot; Innovate &middot; Lead
