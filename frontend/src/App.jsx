@@ -28,6 +28,7 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const EventLiveRoom = lazy(() => import('./pages/EventLiveRoom'));
 const AttendeeScanCheckin = lazy(() => import('./pages/AttendeeScanCheckin'));
 const ChitChat = lazy(() => import('./pages/ChitChat'));
+const Flashback = lazy(() => import('./pages/Flashback'));
 
 export default function App() {
   return (
@@ -59,7 +60,7 @@ export default function App() {
                     {/* Public routes */}
                     <Route path="/" element={<ExploreEvents />} />
                     <Route path="/events/:eventId" element={<EventDetail />} />
-                    <Route path="/flashback" element={<Navigate to="/#events" replace />} />
+                    <Route path="/flashback" element={<Flashback />} />
                     <Route path="/chitchat/*" element={<ChitChat />} />
                     <Route path="/login/*" element={<Login />} />
                     <Route path="/register/*" element={<Register />} />
