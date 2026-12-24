@@ -79,6 +79,30 @@ export default function Flashback() {
       image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80',
       badge: 'Hands-on Lab',
     },
+    {
+      id: 7,
+      title: 'Full-Stack & DevOps Bootcamp',
+      year: '2024',
+      category: 'Workshop',
+      date: 'May 19-21, 2024',
+      venue: 'Campus 14 Auditorium, KIIT',
+      stats: '500+ Students • 95+ CI/CD Pipelines Built',
+      description: 'Three-day intensive bootcamp covering Docker, GitHub Actions, PostgreSQL scaling, and production React deployments.',
+      image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80',
+      badge: 'Bootcamp',
+    },
+    {
+      id: 8,
+      title: 'Open Source & GSoC Mentorship Seminar',
+      year: '2024',
+      category: 'Seminar',
+      date: 'March 09, 2024',
+      venue: 'KSAC Seminar Hall, KIIT',
+      stats: '650 Attendees • 18 Past GSoC Mentors',
+      description: 'Interactive mentorship session with past Google Summer of Code contributors on selecting organizations, writing proposals, and landing first PRs.',
+      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
+      badge: 'Community',
+    },
   ];
 
   const categories = ['All', 'Hackathon', 'Workshop', 'Talk', 'Seminar'];
