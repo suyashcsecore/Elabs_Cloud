@@ -7,7 +7,6 @@ import { User, LogOut, Menu, X, QrCode, Shield, Layers, CheckCircle, Award } fro
 import CircularLogo from './CircularLogo';
 import NotificationCenter from './NotificationCenter';
 
-const EVENTRA_HOME_URL = 'https://eventra-phi-eight.vercel.app/';
 
 export default function Navbar() {
   const { user, logout, isAuthenticated, isStudent, isOrganizer, isAdmin } = useAuth();
