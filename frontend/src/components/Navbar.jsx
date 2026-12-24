@@ -74,9 +74,9 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { name: 'Home', href: EVENTRA_HOME_URL, isExternal: true },
+    { name: 'Home', href: '/' },
     { name: 'Events', href: '/#events', isAnchor: true },
-    { name: 'Flashback', href: '/#events', isAnchor: true },
+    { name: 'Flashback', href: '/flashback' },
     { name: 'ChitChat', href: '/chitchat' },
     { name: 'Hackathons', href: '/?category=Hackathon#events', isAnchor: true, category: 'Hackathon' },
     { name: 'Workshops', href: '/?category=Workshop#events', isAnchor: true, category: 'Workshop' },
@@ -113,7 +113,7 @@ export default function Navbar() {
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Left section: Clean logo, brand name, and subtitle positioned to the left */}
-          <a href={EVENTRA_HOME_URL} className="flex items-center gap-3.5 group shrink-0">
+          <Link to="/" className="flex items-center gap-3.5 group shrink-0">
             <CircularLogo size="sm" />
             <div className="flex flex-col">
               <span className="text-xl font-black tracking-tight text-[#F5F5F5] group-hover:text-[#FF6A00] transition-colors font-sans">
@@ -123,7 +123,7 @@ export default function Navbar() {
                 KIIT &middot; Build &middot; Innovate &middot; Lead
               </span>
             </div>
-          </a>
+          </Link>
 
           {/* Center navigation inside floating glass pill */}
           <nav className="hidden md:flex items-center gap-1 bg-[#121214]/90 border border-[#292929] rounded-full px-2 py-1.5 shadow-inner">
