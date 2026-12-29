@@ -535,7 +535,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={handleConfirmAction}
                 disabled={submittingAction}
-                className="px-5 py-2 text-sm font-bold text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] rounded-xl shadow-md shadow-orange-950/30 transition-all disabled:opacity-50 cursor-pointer"
+                className="shiny-button shiny-button--orange px-5 py-2 text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submittingAction ? 'Updating...' : 'Confirm Action'}
               </button>

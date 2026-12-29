@@ -187,7 +187,7 @@ export default function MyCertificates() {
               <div className="flex items-center gap-3 pt-4 border-t border-[#2B2B2B]">
                 <button
                   onClick={() => handlePrintCertificate(cert)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#FF6A00] hover:bg-[#FF8A30] text-black font-semibold rounded-xl text-sm transition-all shadow-md shadow-orange-950/20 cursor-pointer"
+                  className="shiny-button shiny-button--orange flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 font-semibold text-sm transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   Download / Print

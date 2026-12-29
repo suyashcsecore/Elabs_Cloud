@@ -1,0 +1,106 @@
+﻿.space-separator {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #050506;
+}
+
+.space-separator::before,
+.space-separator::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.space-separator::before {
+  background:
+    radial-gradient(ellipse 35% 36% at 50% 53%, #297bff20, transparent 80%),
+    radial-gradient(ellipse 60% 80% at 50% 50%, #ff6a000b, transparent);
+  animation: separator-reflection 8s ease-in-out infinite alternate;
+}
+
+.space-separator::after {
+  background:
+    linear-gradient(90deg, transparent, #ffffff17 31%, #8ab8ff42 50%, #ffffff17 68%, transparent) top center / min(82%, 72rem) 1px no-repeat,
+    linear-gradient(90deg, transparent, #ffffff16 30%, #ff8c3236 50%, #ffffff16 70%, transparent) bottom center / min(82%, 72rem) 1px no-repeat,
+    radial-gradient(circle at 9px 14px, #c4ebff27 .6px, transparent 1.3px) 0 0 / 113px 43px,
+    radial-gradient(circle at 29px 5px, #80b9ff28 .5px, transparent 1px) 0 0 / 179px 67px;
+  mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+}
+
+.space-separator__water {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.space-separator__water::before,
+.space-separator__water::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.space-separator__water::before {
+  background:
+    radial-gradient(ellipse 20% 52% at 50% 58%, #3c8dff2e, transparent 78%);
+  animation: separator-sweep 6s ease-in-out infinite alternate;
+}
+
+.space-separator__water::after {
+  background: radial-gradient(ellipse 150px 54px at var(--water-x, 50%) var(--water-y, 50%), #72e4ff4a, #2887ff25 37%, transparent 100%);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+@media (hover: hover) {
+  .space-separator:hover .space-separator__water::after { opacity: .75; }
+}
+
+.space-separator__wake {
+  position: absolute;
+  width: clamp(130px, 28vw, 310px);
+  height: 72px;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, transparent 56%, #389fff24 73%, #a7e2ff78 85%, transparent 100%);
+}
+
+.space-separator__icon {
+  flex: none;
+  color: #78c9ff;
+  border: 1px solid #ffffff24;
+  background:
+    radial-gradient(ellipse 84% 54% at 58% 100%, #1e6aff64, transparent 85%),
+    linear-gradient(145deg, #19171b, #0d0d10 72%);
+  box-shadow: inset 0 1px #ffffff17, 0 6px 18px -10px #4fa8ff9c;
+  transition: background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease, transform 400ms cubic-bezier(.2, 1.45, .45, 1);
+}
+
+.space-separator__item:hover .space-separator__icon {
+  color: #b4e8ff;
+  border-color: #78c9ff99;
+  box-shadow: inset 0 1px #c6ecff3b, 0 6px 20px -8px #329dffad;
+  transform: translateY(-4px) scale(1.08) rotate(-5deg);
+}
+
+@keyframes separator-reflection {
+  from { transform: translateX(-5%) skewX(-7deg) scaleX(1.18); }
+  to { transform: translateX(5%) skewX(7deg) scaleX(1.18); }
+}
+
+@keyframes separator-sweep {
+  from { transform: translateX(-37%); opacity: .45; }
+  54% { opacity: .95; }
+  to { transform: translateX(38%); opacity: .55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-separator::before,
+  .space-separator__water::before { animation: none; }
+  .space-separator__water::after { display: none; }
+  .space-separator__item:hover .space-separator__icon { transform: none; }
+}

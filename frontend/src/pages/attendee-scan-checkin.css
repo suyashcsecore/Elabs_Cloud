@@ -1,0 +1,99 @@
+@property --check-in-light-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 325deg;
+}
+
+.check-in-camera-badge {
+  position: relative;
+  display: inline-grid;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
+  place-items: center;
+  border: 1px solid #f7914b65;
+  border-radius: 22px;
+  color: #fff0df;
+  background:
+    radial-gradient(ellipse at 100% 100%, #514bc251, transparent 60%),
+    radial-gradient(ellipse at 0% 0%, #fb6b2052, transparent 65%),
+    #101019;
+  box-shadow: inset 0 1px #ffe2c938, 0 8px 22px #0009, 0 0 18px #ff79142e;
+}
+
+.check-in-camera-badge::before {
+  position: absolute;
+  inset: 13px;
+  background:
+    linear-gradient(#ffac76 0 0) top left / 9px 1px,
+    linear-gradient(#ffac76 0 0) top left / 1px 9px,
+    linear-gradient(#ffac76 0 0) top right / 9px 1px,
+    linear-gradient(#ffac76 0 0) top right / 1px 9px,
+    linear-gradient(#a19aff 0 0) bottom left / 9px 1px,
+    linear-gradient(#a19aff 0 0) bottom left / 1px 9px,
+    linear-gradient(#a19aff 0 0) bottom right / 9px 1px,
+    linear-gradient(#a19aff 0 0) bottom right / 1px 9px;
+  background-repeat: no-repeat;
+  content: "";
+}
+
+.check-in-camera-badge svg {
+  filter: drop-shadow(0 0 7px #ff944689);
+}
+
+.check-in-camera-sweep {
+  position: absolute;
+  top: 15px;
+  inset-inline: 15px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffc99b, #f2e1ff, transparent);
+  box-shadow: 0 0 7px #ff9b56b8;
+  animation: check-in-camera-sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes check-in-camera-sweep {
+  0%, 8% { opacity: 0; transform: translateY(0); }
+  24%, 66% { opacity: .8; }
+  84%, 100% { opacity: 0; transform: translateY(39px); }
+}
+
+.check-in-card-light {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #ff832c75) drop-shadow(0 0 10px #677cff42);
+}
+
+.check-in-card-light::before {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  content: "";
+  background: conic-gradient(
+    from var(--check-in-light-angle),
+    transparent 0deg,
+    #f46b1f22 13deg,
+    #ff8c32 32deg,
+    #fff0cc 40deg,
+    #ffb364 44deg,
+    transparent 62deg 186deg,
+    #5f53e822 202deg,
+    #6d86ff 224deg,
+    #dfeaff 231deg,
+    #8b77ff 236deg,
+    transparent 253deg 360deg
+  );
+  mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+  animation: check-in-light-orbit 8s linear infinite;
+}
+
+@keyframes check-in-light-orbit {
+  to { --check-in-light-angle: 685deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-in-card-light::before { animation: none; }
+  .check-in-camera-sweep { animation: none; opacity: .45; transform: translateY(19px); }
+}

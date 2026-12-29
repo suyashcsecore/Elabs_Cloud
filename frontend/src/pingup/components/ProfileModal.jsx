@@ -149,7 +149,7 @@ const ProfileModal = ({setShowEdit}) => {
 
                 <button 
                     type='submit' 
-                    className='px-6 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black font-semibold rounded-xl text-sm transition shadow-lg shadow-[#FF6A00]/20 cursor-pointer active:scale-95'
+                    className='shiny-button shiny-button--purple px-6 py-2.5 font-semibold text-sm transition cursor-pointer active:scale-95'
                 >
                     Save Changes
                 </button>

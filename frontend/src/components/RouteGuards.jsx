@@ -6,12 +6,12 @@ import Skeleton from './Skeleton';
 /**
  * Guard for authenticated users
  */
-export function ProtectedRoute({ children }) {
+export function ProtectedRoute({ children, loadingFallback }) {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return (
+    return loadingFallback ?? (
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 space-y-6">
         <div className="h-8 w-64 bg-[#141414] border border-[#292929] rounded-xl animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">

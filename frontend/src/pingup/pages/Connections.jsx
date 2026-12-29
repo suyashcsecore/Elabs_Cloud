@@ -93,7 +93,7 @@ const Connections = () => {
               key={tab.label}
               className={`cursor-pointer flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all ${
                 currentTab === tab.label
-                  ? 'bg-[#FF6A00] text-black shadow-md'
+                  ? 'shiny-button shiny-button--purple shiny-button--selected'
                   : 'text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#18181A]'
               }`}
             >
@@ -128,7 +128,7 @@ const Connections = () => {
               <div className='flex gap-2 mt-5 pt-3 border-t border-[#292929]'>
                 <button
                   onClick={()=> navigate(`/chitchat/profile/${user._id}`)}
-                  className='flex-1 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 active:scale-95 transition text-black cursor-pointer text-center'
+                  className='shiny-button shiny-button--purple flex-1 py-2 text-xs font-bold hover:opacity-90 active:scale-95 transition cursor-pointer text-center'
                 >
                   Profile
                 </button>

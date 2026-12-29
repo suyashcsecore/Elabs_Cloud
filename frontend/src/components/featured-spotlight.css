@@ -1,0 +1,139 @@
+﻿.spotlight-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #ffb27f;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.spotlight-popup {
+  position: relative;
+  perspective-origin: 50% -40%;
+  --rise: 1;
+}
+
+.spotlight-popup__glow {
+  position: absolute;
+  inset: 58% -4% -10%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #265bff4d, #2420a322 45%, transparent 72%);
+  opacity: calc(.1 + var(--rise) * .9);
+}
+
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #b3d9ff36;
+  border-radius: 24px;
+  background:
+    linear-gradient(155deg, #1719234a, #080a141c 72%) padding-box;
+  backdrop-filter: blur(3px) saturate(125%);
+  box-shadow: 0 30px 64px -34px #000, 0 0 50px -24px #447bff53;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  will-change: transform, filter;
+}
+
+.spotlight-card__photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111322;
+}
+.spotlight-card__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 650ms ease; }
+.spotlight-card:hover img { transform: scale(1.035); }
+.spotlight-card__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #17141a, transparent 32%), linear-gradient(135deg, #12193635, transparent 55%, #39170445);
+  pointer-events: none;
+}
+
+.spotlight-card__details {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  min-width: 0;
+  padding: clamp(20px, 4vw, 50px);
+  background: linear-gradient(145deg, #d7e7ff0e, transparent 65%);
+}
+.spotlight-card__category { color: #a8ceff; font-size: .72rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.spotlight-card__details h3 {
+  margin-top: 10px;
+  color: #f7f6ff;
+  font-size: clamp(1.8rem, 4vw, 3.65rem);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+.spotlight-card__description { margin-top: 16px; max-width: 48ch; color: #c4c3ce; font-size: .94rem; line-height: 1.65; overflow-wrap: anywhere; }
+
+.spotlight-card__footer { display: grid; justify-items: start; gap: 17px; border-top: 1px solid #b8c5ff25; padding-top: 17px; }
+.spotlight-card__meta { display: flex; flex-wrap: wrap; gap: 10px 18px; color: #dedfeb; font-size: .82rem; }
+.spotlight-card__meta > div { display: flex; align-items: center; gap: 8px; }
+.spotlight-card__meta svg { flex: none; color: #ffb27f; }
+.spotlight-card__action.shiny-button { display: inline-flex; align-items: center; gap: 10px; padding: 10px 17px; font-size: .88rem; font-weight: 650; }
+
+@media (min-width: 900px) {
+  .spotlight-card { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .spotlight-card__photo { aspect-ratio: auto; min-height: 360px; }
+  .spotlight-card__photo img { position: absolute; inset: 0; }
+  .spotlight-card__photo::after {
+    background: linear-gradient(to left, #13121d 0%, transparent 24%), linear-gradient(135deg, #12193635, transparent 55%, #39170445);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card { transform: none !important; filter: none !important; }
+  .spotlight-card__photo img { transition: none; }
+  .spotlight-card:hover img { transform: none; }
+}
+
+@property --spotlight-edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 20deg;
+}
+
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--spotlight-edge-angle),
+    transparent 0 8%,
+    #1b6cff 13%, #75d8ff 17%, #f6fbff 19%, #89abff 21%,
+    transparent 29% 57%,
+    #662beb 64%, #b08dff 68%, #ffb27e 72%, #fff0dc 74%, #ff8648 77%,
+    transparent 85% 100%
+  ) border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  opacity: calc(.38 + var(--rise) * .48);
+  animation: spotlight-edge-sweep 7s linear infinite;
+  transition: opacity 220ms ease;
+}
+
+.spotlight-card:is(:hover, :focus-within)::after { opacity: 1; }
+
+@keyframes spotlight-edge-sweep {
+  to { --spotlight-edge-angle: 380deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card::after { animation: none; transition: none; }
+}

@@ -80,9 +80,10 @@ export default function EventLiveRoom() {
     try {
       // Direct Web URL: Works with ANY normal phone camera app (iPhone Camera, Google Lens, Samsung Camera)
       // AND works seamlessly inside the built-in in-app scanner!
-      const directUrl = `${window.location.origin}/scan?eventId=${eventId}&token=${token}`;
+      const directUrl = new URL('/scan', window.location.origin);
+      directUrl.search = new URLSearchParams({ eventId, token }).toString();
 
-      const url = await QRCode.toDataURL(directUrl, {
+      const url = await QRCode.toDataURL(directUrl.href, {
         width: 440,
         margin: 2,
         color: {
@@ -243,7 +244,7 @@ export default function EventLiveRoom() {
                     navigator.clipboard?.writeText(eventId);
                     toast.success('Event ID copied!');
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-[#0B0B0C] text-[10px] font-bold shrink-0 cursor-pointer"
+                  className="shiny-button shiny-button--orange px-2.5 py-1 text-[10px] font-bold shrink-0 cursor-pointer"
                 >
                   Copy
                 </button>
@@ -261,7 +262,7 @@ export default function EventLiveRoom() {
                       toast.success('Room Attendance Token copied!');
                     }
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-[#0B0B0C] text-[10px] font-bold shrink-0 cursor-pointer"
+                  className="shiny-button shiny-button--orange px-2.5 py-1 text-[10px] font-bold shrink-0 cursor-pointer"
                 >
                   Copy
                 </button>
@@ -299,7 +300,7 @@ export default function EventLiveRoom() {
               <button
                 onClick={handleIssueCertificates}
                 disabled={issuingCerts || totalAttended === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FF6A00] hover:bg-[#FF8A30] text-black disabled:opacity-40 transition-all cursor-pointer shadow-sm"
+                className="shiny-button shiny-button--orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold disabled:opacity-40 transition-all cursor-pointer"
                 title="Issue Participation Certificates"
               >
                 <Award className="w-3.5 h-3.5" />

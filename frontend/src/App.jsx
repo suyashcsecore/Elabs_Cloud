@@ -30,6 +30,17 @@ const AttendeeScanCheckin = lazy(() => import('./pages/AttendeeScanCheckin'));
 const ChitChat = lazy(() => import('./pages/ChitChat'));
 const Flashback = lazy(() => import('./pages/Flashback'));
 
+function CheckInLoading() {
+  return (
+    <div
+      role="status"
+      className="grid min-h-[calc(100svh-5rem)] w-full place-items-center bg-black text-sm text-neutral-400"
+    >
+      Loading check-in…
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -67,8 +78,10 @@ export default function App() {
                     <Route
                       path="/scan"
                       element={
-                        <ProtectedRoute>
-                          <AttendeeScanCheckin />
+                        <ProtectedRoute loadingFallback={<CheckInLoading />}>
+                          <Suspense fallback={<CheckInLoading />}>
+                            <AttendeeScanCheckin />
+                          </Suspense>
                         </ProtectedRoute>
                       }
                     />

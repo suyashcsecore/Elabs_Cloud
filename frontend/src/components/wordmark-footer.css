@@ -1,0 +1,124 @@
+﻿.wordmark-footer {
+  container-type: inline-size;
+  overflow: clip;
+  --footer-border: #ffffff24;
+  --footer-muted: #a3a3a3;
+  background: #08080a;
+  color: #f5f5f5;
+}
+
+.wordmark-footer__container { width: 100%; max-width: 1200px; margin-inline: auto; padding: 32px 24px 0; }
+.wordmark-footer__top { display: grid; gap: 32px; }
+.wordmark-footer__brand { max-width: 340px; }
+
+.wordmark-footer__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.wordmark-footer__brand p { margin-top: 12px; color: var(--footer-muted); font-size: 14px; line-height: 1.6; }
+
+.wordmark-footer__columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.wordmark-footer__columns nav > p {
+  color: var(--footer-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.wordmark-footer__columns ul { display: grid; gap: 8px; margin-top: 12px; }
+.wordmark-footer__columns a { display: inline-block; color: #e5e5e5; font-size: 14px; line-height: 1.4; transition: color 180ms ease; }
+.wordmark-footer a:hover { color: #fff; }
+.wordmark-footer__columns a:is(:hover, :focus-visible) { color: #ff6a00; }
+.wordmark-footer a:focus-visible { outline: 2px solid #ff9a52; outline-offset: 3px; border-radius: 2px; }
+
+.wordmark-footer__band,
+.wordmark-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  color: var(--footer-muted);
+  font-size: 12px;
+}
+.wordmark-footer__band { margin-top: 32px; border-top: 1px solid var(--footer-border); padding-block: 12px; }
+.wordmark-footer__identity { display: inline-flex; align-items: center; gap: 10px; color: #e5e5e5; }
+.wordmark-footer__dot { width: 9px; height: 9px; border-radius: 50%; background: #48ca91; }
+.wordmark-footer__legal { padding-block: 16px; }
+
+.wordmark-footer__art {
+  --wordmark-descent: 0px;
+  --wordmark-ink: #e5e5e5;
+  padding-top: 32px;
+  font-size: var(--wordmark-size, clamp(72px, 15vw, 220px));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+  user-select: none;
+}
+.wordmark-footer__row {
+  white-space: nowrap;
+  clip-path: inset(-100% 0 var(--wordmark-descent) 0);
+  margin-bottom: calc(-1 * var(--wordmark-descent));
+}
+.wordmark-footer__letter, .wordmark-footer__letter > span { display: inline-block; }
+.wordmark-footer__letter > span {
+  background: linear-gradient(105deg, var(--wordmark-ink) 46%, #fff 50%, var(--wordmark-ink) 54%) 0 0 / 250% 100%;
+  background-clip: text;
+  color: transparent;
+  transition: transform 150ms ease-out;
+}
+.wordmark-footer__letter:hover > span { transform: translateY(-6px); }
+.wordmark-footer__baseline { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.wordmark-footer__floor { height: 1px; background: var(--footer-border); }
+.wordmark-footer__reflection {
+  height: .42em;
+  overflow: hidden;
+  opacity: .14;
+  mask-image: linear-gradient(#000, transparent 92%);
+}
+.wordmark-footer__reflection > div {
+  margin-top: calc(-1 * var(--wordmark-descent) - 1px);
+  transform: scaleY(-1);
+  white-space: nowrap;
+  color: var(--wordmark-ink);
+  filter: blur(1px);
+}
+
+.wordmark-footer[data-revealed="false"] [data-watching="true"] .wordmark-footer__letter { transform: translateY(110%); }
+.wordmark-footer[data-revealed="false"] [data-watching="true"] .wordmark-footer__reflection { opacity: 0; }
+.wordmark-footer[data-revealed="true"] .wordmark-footer__letter {
+  animation: wordmark-rise 620ms cubic-bezier(.2, .8, .2, 1) calc(300ms + var(--letter-index) * 70ms) backwards;
+}
+.wordmark-footer[data-revealed="true"] .wordmark-footer__reflection { animation: wordmark-reflection 400ms ease-out 1370ms backwards; }
+.wordmark-footer[data-revealed="true"] .wordmark-footer__dot { animation: wordmark-status 2.4s ease-out 1670ms infinite; }
+
+@keyframes wordmark-rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
+@keyframes wordmark-reflection { from { opacity: 0; } to { opacity: .14; } }
+@keyframes wordmark-status { from { box-shadow: 0 0 0 0 #48ca9188; } to { box-shadow: 0 0 0 7px #48ca9100; } }
+
+@container (min-width: 672px) {
+  .wordmark-footer__top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
+}
+@container (min-width: 768px) {
+  .wordmark-footer__container { padding-inline: 40px; padding-top: 40px; }
+  .wordmark-footer__band { margin-top: 40px; }
+  .wordmark-footer__art { padding-top: 48px; }
+}
+@container (max-width: 360px) {
+  .wordmark-footer__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-footer .wordmark-footer__letter,
+  .wordmark-footer .wordmark-footer__reflection,
+  .wordmark-footer .wordmark-footer__dot { animation: none; }
+  .wordmark-footer[data-revealed="false"] [data-watching="true"] .wordmark-footer__letter,
+  .wordmark-footer__letter:hover > span { transform: none; }
+  .wordmark-footer[data-revealed="false"] [data-watching="true"] .wordmark-footer__reflection { opacity: .14; }
+  .wordmark-footer__letter > span,
+  .wordmark-footer__columns a { transition: none; }
+}

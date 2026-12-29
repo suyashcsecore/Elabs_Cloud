@@ -1,135 +1,141 @@
-import React from 'react';
+﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, QrCode } from 'lucide-react';
 import CircularLogo from './CircularLogo';
+import './wordmark-footer.css';
+
+const wordmark = [...'E LABS'];
+const columns = [
+  {
+    title: 'Navigation',
+    links: [
+      ['Home', '/'],
+      ['Upcoming Events', '/#events'],
+      ['Why E Labs', '/#why-elabs'],
+      ['Community Stats', '/#community'],
+    ],
+  },
+  {
+    title: 'Programs',
+    links: [
+      ['InnovateX Hackathons', '/?category=Hackathon#events'],
+      ['GenAI Workshops', '/?category=Workshop#events'],
+      ['Alumni Talk Series', '/?category=Talk#events'],
+      ['Room Check-In', '/scan'],
+    ],
+  },
+  {
+    title: 'Campus Buzz',
+    links: [['ChitChat', '/chitchat'], ['Flashback', '/flashback']],
+  },
+];
 
 export default function Footer() {
+  const wordmarkRef = useRef(null);
+  const rowRef = useRef(null);
+  const baselineRef = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+  const pointerGlint = useRef(null);
+
+  useLayoutEffect(() => {
+    const container = wordmarkRef.current;
+    const row = rowRef.current;
+    const baseline = baselineRef.current;
+    let mounted = true;
+
+    function fit() {
+      if (!mounted) return;
+      container.style.removeProperty('--wordmark-size');
+      const size = parseFloat(getComputedStyle(row).fontSize);
+      if (row.scrollWidth > container.clientWidth) {
+        container.style.setProperty('--wordmark-size', `${size * container.clientWidth / row.scrollWidth}px`);
+      }
+      const descent = row.getBoundingClientRect().bottom - baseline.getBoundingClientRect().top;
+      container.style.setProperty('--wordmark-descent', `${Math.max(0, descent)}px`);
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(container);
+    document.fonts?.ready.then(fit);
+    return () => {
+      mounted = false;
+      observer.disconnect();
+      pointerGlint.current?.cancel();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setRevealed(true);
+      observer.disconnect();
+    }, { threshold: .3 });
+    wordmarkRef.current.dataset.watching = 'true';
+    observer.observe(wordmarkRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  function glint(event) {
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const glyph = event.currentTarget.firstElementChild;
+    pointerGlint.current?.cancel();
+    pointerGlint.current = glyph.animate([
+      { backgroundPosition: '0% 0%' },
+      { backgroundPosition: '100% 0%' },
+    ], { duration: 640, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+  }
+
   return (
-    <footer className="w-full bg-[#08080A] text-[#A3A3A3] relative overflow-hidden pt-16 pb-12">
-      {/* Top gradient hairline & subtle ambient glow */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF6A00]/50 to-transparent" />
-      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-[#FF6A00]/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#292929]">
-          {/* Brand Info */}
-          <div className="md:col-span-5 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-3 group">
+    <footer className="wordmark-footer" data-slot="wordmark-reveal-footer" data-revealed={revealed}>
+      <div className="wordmark-footer__container">
+        <div className="wordmark-footer__top">
+          <div className="wordmark-footer__brand">
+            <Link to="/" className="wordmark-footer__name">
               <CircularLogo size="sm" />
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-[#F5F5F5] group-hover:text-[#FF6A00] transition-colors font-sans">
-                  E Labs
-                </span>
-                <span className="text-[11px] text-[#A3A3A3] font-medium tracking-wide">
-                  KIIT &middot; Build &middot; Innovate &middot; Lead
-                </span>
-              </div>
+              <span>E Labs</span>
             </Link>
-
-            <p className="text-xs sm:text-sm text-[#A3A3A3] max-w-sm leading-relaxed">
+            <p>
               Official student-led technology society at Kalinga Institute of Industrial Technology (KIIT), Bhubaneswar. Building open projects, hosting hackathons, and fostering innovation.
             </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="text-xs text-[#A3A3A3] flex items-center gap-2 bg-[#121214] border border-[#292929] px-3 py-1.5 rounded-full">
-                <MapPin className="w-3.5 h-3.5 text-[#FF6A00]" />
-                <span>Campus 15, KIIT University</span>
-              </div>
-              <div className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Platform Live</span>
-              </div>
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5]">Navigation</h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link to="/" className="hover:text-[#FF6A00] transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <a href="#events" className="hover:text-[#FF6A00] transition-colors">
-                  Upcoming Events
-                </a>
-              </li>
-              <li>
-                <a href="#why-elabs" className="hover:text-[#FF6A00] transition-colors">
-                  Why E Labs
-                </a>
-              </li>
-              <li>
-                <a href="#community" className="hover:text-[#FF6A00] transition-colors">
-                  Community Stats
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Events Categories */}
-          <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5]">Programs</h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <a href="#events" className="hover:text-[#FF6A00] transition-colors">
-                  InnovateX Hackathons
-                </a>
-              </li>
-              <li>
-                <a href="#events" className="hover:text-[#FF6A00] transition-colors">
-                  GenAI Workshops
-                </a>
-              </li>
-              <li>
-                <a href="#events" className="hover:text-[#FF6A00] transition-colors">
-                  Alumni Talk Series
-                </a>
-              </li>
-              <li>
-                <Link to="/scan" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1.5 text-[#FF8C32]">
-                  <QrCode className="w-3.5 h-3.5" />
-                  <span>Room Check-In</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Connect & Portal */}
-          <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5]">Campus Buzz</h4>
-            <p className="text-xs text-[#A3A3A3]">
-              Connect with KIIT builders on ChitChat or relive our past hackathons in Flashback.
-            </p>
-            <div className="flex items-center gap-2 pt-1">
-              <Link
-                to="/chitchat"
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#FF6A00] hover:bg-[#FF8C32] text-[#0B0B0C] transition-colors"
-              >
-                Open ChitChat
-              </Link>
-              <Link
-                to="/flashback"
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#141414] hover:bg-[#1E1E22] text-[#F5F5F5] border border-[#292929] transition-colors"
-              >
-                Flashback
-              </Link>
-            </div>
+          <div className="wordmark-footer__columns">
+            {columns.map(({ title, links }) => (
+              <nav key={title} aria-label={title}>
+                <p>{title}</p>
+                <ul>
+                  {links.map(([label, to]) => (
+                    <li key={to}><Link to={to}>{label}</Link></li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3A3A3]">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>E Labs Cloud Platform &middot; KIIT University</span>
-          </div>
+        <div className="wordmark-footer__band">
+          <span className="wordmark-footer__identity"><span className="wordmark-footer__dot" aria-hidden="true" /> E Labs Cloud Platform</span>
+          <span>Campus 15, KIIT University · Bhubaneswar</span>
+        </div>
 
-          <div>
-            &copy; {new Date().getFullYear()} E Labs, KIIT Bhubaneswar. Designed for student innovation.
+        <div ref={wordmarkRef} className="wordmark-footer__art" data-wordmark role="img" aria-label="E Labs">
+          <div ref={rowRef} className="wordmark-footer__row" aria-hidden="true">
+            {wordmark.map((letter, index) => (
+              <span key={index} className="wordmark-footer__letter" style={{ '--letter-index': index }} onPointerEnter={glint}>
+                <span>{letter === ' ' ? '\u00a0' : letter}</span>
+              </span>
+            ))}
+            <span ref={baselineRef} className="wordmark-footer__baseline" />
           </div>
+          <div className="wordmark-footer__floor" aria-hidden="true" />
+          <div className="wordmark-footer__reflection" aria-hidden="true">
+            <div>{wordmark.map((letter, index) => <span key={index}>{letter === ' ' ? '\u00a0' : letter}</span>)}</div>
+          </div>
+        </div>
+
+        <div className="wordmark-footer__legal">
+          <span>© {new Date().getFullYear()} E Labs, KIIT Bhubaneswar</span>
+          <span>Designed for student innovation.</span>
         </div>
       </div>
     </footer>

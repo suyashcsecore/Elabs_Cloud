@@ -1,22 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { fadeUp, shouldReduceMotion } from '../lib/motion';
-import checkinBg from '../assets/checkin-bg.jpg';
+import AsciiFieldBackground from './AsciiFieldBackground';
 
 export default function CallToAction({ onExploreClick }) {
   const reduceMotion = shouldReduceMotion();
 
   return (
-    <section
-      className="py-20 bg-[#0B0B0C] bg-repeat border-b border-[#292929] relative overflow-hidden"
-      style={{
-        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${checkinBg})`,
-        backgroundSize: '420px auto',
-      }}
-    >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#FF6A00]/10 rounded-full blur-3xl pointer-events-none" />
+    <section id="next-opportunity" className="relative isolate overflow-hidden scroll-mt-36 bg-black pb-20 pt-10 md:pt-12">
+      <AsciiFieldBackground />
 
       <motion.div
         variants={fadeUp}
@@ -39,15 +33,15 @@ export default function CallToAction({ onExploreClick }) {
             onClick={onExploreClick}
             whileHover={reduceMotion ? {} : { scale: 1.03, y: -2 }}
             whileTap={reduceMotion ? {} : { scale: 0.98 }}
-            className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#FF8C32] text-[#0B0B0C] font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-colors cursor-pointer"
+            className="shiny-button shiny-button--orange group inline-flex items-center gap-2.5 px-6 py-3.5 font-bold text-sm sm:text-base transition-colors cursor-pointer"
           >
             <span>Explore Events</span>
-            <ArrowRight className="w-4 h-4 text-[#0B0B0C] group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </motion.button>
 
           <Link
             to="/register"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-transparent hover:bg-[#141414] border border-[#292929] hover:border-[#A3A3A3] text-[#F5F5F5] font-semibold text-sm sm:text-base hover:scale-[1.02] transition-all"
+            className="shiny-button shiny-button--purple inline-flex items-center gap-2 px-6 py-3.5 bg-transparent hover:bg-[#141414] border border-[#292929] hover:border-[#A3A3A3] text-[#F5F5F5] font-semibold text-sm sm:text-base hover:scale-[1.02] transition-all"
           >
             <span>Join E Labs</span>
           </Link>

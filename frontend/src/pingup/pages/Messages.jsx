@@ -37,7 +37,7 @@ const Messages = () => {
               </div>
 
               <div className='flex items-center gap-2'>
-                <button onClick={()=> navigate(`/chitchat/messages/${user._id}`)} className='size-9 flex items-center justify-center text-xs rounded-xl bg-[#18181A] hover:bg-[#FF6A00] hover:text-black border border-[#292929] text-[#F5F5F5] active:scale-95 transition cursor-pointer'>
+                <button onClick={()=> navigate(`/chitchat/messages/${user._id}`)} className='shiny-button shiny-button--purple size-9 flex items-center justify-center text-xs bg-[#18181A] border border-[#292929] text-[#F5F5F5] active:scale-95 transition cursor-pointer'>
                   <MessageSquare className="w-4 h-4"/>
                 </button>
 

@@ -20,6 +20,8 @@ export default function Login() {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const from = location.state?.from;
+  const checkInReturn = from?.pathname === '/scan' ? `/scan${from.search || ''}` : null;
 
   const kiitEmailPattern = /^([0-9]{6,12}|[a-zA-Z0-9._%+-]+)@(elabs\.)?kiit\.ac\.in$/i;
 
@@ -29,7 +31,9 @@ export default function Login() {
   // Handle successful login navigation
   useEffect(() => {
     if (isAuthenticated) {
-      if (location.state?.from?.pathname && location.state.from.pathname !== '/login') {
+      if (checkInReturn) {
+        navigate(checkInReturn, { replace: true });
+      } else if (location.state?.from?.pathname && location.state.from.pathname !== '/login') {
         navigate(location.state.from.pathname, { replace: true });
       } else if (appUser?.role === 'ADMIN') {
         navigate('/admin', { replace: true });
@@ -39,7 +43,7 @@ export default function Login() {
         navigate('/', { replace: true });
       }
     }
-  }, [isSignedIn, isKiitEmail, isAuthenticated, appUser, navigate, location]);
+  }, [isSignedIn, isKiitEmail, isAuthenticated, appUser, navigate, location, checkInReturn]);
 
   useEffect(() => {
     if (location.hash === '#staff') {
@@ -60,7 +64,9 @@ export default function Login() {
       const loggedUser = await login({ email: adminEmail.trim(), password: adminPassword });
       toast.success(`Welcome back, ${loggedUser.name}!`);
 
-      if (loggedUser.role === 'ADMIN') {
+      if (checkInReturn) {
+        navigate(checkInReturn, { replace: true });
+      } else if (loggedUser.role === 'ADMIN') {
         navigate('/admin', { replace: true });
       } else if (loggedUser.role === 'ORGANIZER') {
         navigate('/organizer', { replace: true });
@@ -192,7 +198,8 @@ export default function Login() {
                   routing="path"
                   path="/login"
                   signUpUrl="/register"
-                  forceRedirectUrl="/login"
+                  forceRedirectUrl={checkInReturn || '/login'}
+                  signUpForceRedirectUrl={checkInReturn || undefined}
                   fallbackRedirectUrl="/login"
                   appearance={{
                     elements: {

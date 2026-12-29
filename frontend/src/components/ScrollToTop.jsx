@@ -1,40 +1,87 @@
-import { useEffect } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/**
- * ScrollToTop: Automatically scrolls the browser window to (0, 0)
- * on page refresh, initial mount, and whenever the route pathname changes.
- */
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const previousPath = useRef(null);
+  const scrollKey = hash || pathname === '/' ? key : '';
 
   useEffect(() => {
-    // Disable default browser scroll restoration on refresh so it always starts at top
-    if ('scrollRestoration' in window.history) {
-      window.history.scrollRestoration = 'manual';
-    }
+    if (!('scrollRestoration' in window.history)) return;
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
 
-    if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
+  useEffect(() => {
+    const samePage = previousPath.current === pathname;
+    previousPath.current = pathname;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = reducedMotion ? 'instant' : 'smooth';
+
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: samePage ? behavior : 'instant' });
       return;
     }
 
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'instant',
+    let sectionId = hash.slice(1);
+    try {
+      sectionId = decodeURIComponent(sectionId);
+    } catch {
+      // A literal percent sign can be part of a section ID.
+    }
+
+    let observer;
+    let resize;
+    let timeout;
+    function stopTracking() {
+      resize?.disconnect();
+      clearTimeout(timeout);
+      window.removeEventListener('wheel', stopTracking);
+      window.removeEventListener('touchstart', stopTracking);
+      window.removeEventListener('pointerdown', stopTracking);
+      window.removeEventListener('keydown', stopTracking);
+    }
+
+    function scrollToSection() {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      observer?.disconnect();
+      section.scrollIntoView({ behavior, block: 'start' });
+
+      // Event results can change the height of the content above a destination.
+      const main = section.closest('main');
+      if (!main) return;
+      let position = section.getBoundingClientRect().top + window.scrollY;
+      resize = new ResizeObserver(() => {
+        const next = section.getBoundingClientRect().top + window.scrollY;
+        if (Math.abs(next - position) <= 2) return;
+        position = next;
+        section.scrollIntoView({ behavior, block: 'start' });
+      });
+      resize.observe(main);
+      window.addEventListener('wheel', stopTracking, { passive: true });
+      window.addEventListener('touchstart', stopTracking, { passive: true });
+      window.addEventListener('pointerdown', stopTracking, { passive: true });
+      window.addEventListener('keydown', stopTracking);
+      timeout = window.setTimeout(stopTracking, 2500);
+    }
+
+    // The route may still be mounting behind its page transition or Suspense fallback.
+    const frame = requestAnimationFrame(() => {
+      if (!document.getElementById(sectionId)) {
+        observer = new MutationObserver(scrollToSection);
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+      scrollToSection();
     });
-  }, [pathname, hash]);
 
-  // Also enforce scroll to top on hard reload / load event
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      window.scrollTo(0, 0);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      stopTracking();
     };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, []);
+  }, [pathname, hash, scrollKey]);
 
   return null;
 }

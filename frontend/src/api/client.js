@@ -53,7 +53,7 @@ export const authApi = {
 };
 
 export const eventApi = {
-  list: (params = {}) => {
+  list: (params = {}, options = {}) => {
     const cleanParams = Object.entries(params).reduce((acc, [key, val]) => {
       if (val !== undefined && val !== null && val !== '') {
         acc[key] = val;
@@ -61,7 +61,7 @@ export const eventApi = {
       return acc;
     }, {});
     const query = new URLSearchParams(cleanParams).toString();
-    return apiRequest(`/api/events${query ? `?${query}` : ''}`, { method: 'GET' });
+    return apiRequest(`/api/events${query ? `?${query}` : ''}`, { method: 'GET', signal: options.signal });
   },
   getById: (id) => apiRequest(`/api/events/${id}`, { method: 'GET' }),
   create: (data) => apiRequest('/api/events', { method: 'POST', body: data }),

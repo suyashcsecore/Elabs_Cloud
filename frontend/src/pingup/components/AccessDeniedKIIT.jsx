@@ -50,7 +50,7 @@ export default function AccessDeniedKIIT({ email }) {
         <div className="flex flex-col sm:flex-row items-center gap-3 justify-center">
           <button
             onClick={handleSwitchAccount}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] cursor-pointer"
+            className="shiny-button shiny-button--purple w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 font-bold text-xs uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign In With KIIT Roll Number</span>

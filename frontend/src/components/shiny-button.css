@@ -1,0 +1,130 @@
+﻿/* Rotating conic edge, speckles, and sheen adapted from the supplied Shiny Button. */
+@property --shiny-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --shiny-arc {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 5%;
+}
+
+@property --shiny-offset {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.shiny-button {
+  --shiny-orange: #ff6a00;
+  --shiny-blue: #449eff;
+  --shiny-purple: #a678ff;
+  --shiny-green: #45e28f;
+  --shiny-red: #ff525d;
+  --shiny-pink: #ff75bc;
+  --shiny-accent: var(--shiny-orange);
+  --shiny-next: var(--shiny-blue);
+  --shiny-end: var(--shiny-purple);
+  --shiny-fill: #09090b;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #fff;
+  background:
+    linear-gradient(var(--shiny-fill), var(--shiny-fill)) padding-box,
+    conic-gradient(
+      from calc(var(--shiny-angle) - var(--shiny-offset)),
+      #ffffff26,
+      var(--shiny-accent) var(--shiny-arc),
+      var(--shiny-next) calc(var(--shiny-arc) * 1.35),
+      var(--shiny-green) calc(var(--shiny-arc) * 1.7),
+      #fff calc(var(--shiny-arc) * 2),
+      var(--shiny-red) calc(var(--shiny-arc) * 2.3),
+      var(--shiny-pink) calc(var(--shiny-arc) * 2.6),
+      var(--shiny-end) calc(var(--shiny-arc) * 3),
+      #ffffff26 calc(var(--shiny-arc) * 4)
+    ) border-box;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  animation: shiny-sweep 3s linear infinite;
+  transition: --shiny-arc .8s cubic-bezier(.25, 1, .5, 1), --shiny-offset .8s cubic-bezier(.25, 1, .5, 1);
+}
+
+.shiny-button--blue {
+  --shiny-accent: var(--shiny-blue);
+  --shiny-next: var(--shiny-purple);
+  --shiny-end: var(--shiny-orange);
+}
+
+.shiny-button--purple {
+  --shiny-accent: var(--shiny-purple);
+  --shiny-next: var(--shiny-orange);
+  --shiny-end: var(--shiny-blue);
+}
+
+.shiny-button::before,
+.shiny-button::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.shiny-button::before {
+  inset: 3px;
+  border-radius: inherit;
+  opacity: .34;
+  background: radial-gradient(circle at 2px 2px, #fff .5px, transparent .65px) 0 0 / 4px 4px;
+  mask-image: conic-gradient(from calc(var(--shiny-angle) + 45deg), #000, transparent 10% 90%, #000);
+}
+
+.shiny-button::after {
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from var(--shiny-angle), transparent, var(--shiny-accent) 10%, transparent 29%);
+  mask-image: radial-gradient(ellipse at bottom, transparent 35%, #000);
+  opacity: .23;
+  transition: opacity .4s ease;
+}
+
+.shiny-button:not(:disabled):is(:hover, :focus-visible) {
+  --shiny-arc: 20%;
+  --shiny-offset: 95deg;
+  color: #fff;
+}
+
+.shiny-button:not(:disabled):is(:hover, :focus-visible)::after {
+  opacity: .46;
+}
+
+.shiny-button:focus-visible {
+  outline: 2px solid var(--shiny-accent);
+  outline-offset: 3px;
+}
+
+.shiny-button--selected {
+  --shiny-fill: color-mix(in srgb, var(--shiny-accent) 24%, #09090b);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shiny-accent) 72%, transparent);
+}
+
+.shiny-button:disabled,
+.shiny-button[aria-disabled="true"] {
+  animation-play-state: paused;
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@keyframes shiny-sweep {
+  to { --shiny-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny-button,
+  .shiny-button::after {
+    animation: none;
+    transition: none;
+  }
+}

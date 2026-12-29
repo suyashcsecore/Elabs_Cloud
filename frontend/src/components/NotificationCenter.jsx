@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { notificationApi } from '../api/client';
 import { Bell, CheckCheck, ExternalLink, Calendar, CheckCircle, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import NavGlowButton from './NavGlowButton';
 
 export default function NotificationCenter() {
   const [open, setOpen] = useState(false);
@@ -48,16 +49,21 @@ export default function NotificationCenter() {
 
   return (
     <div className="relative">
-      <button
+      <NavGlowButton
+        type="button"
+        always
+        glowColor="red"
         onClick={() => setOpen(!open)}
-        className="relative p-2 text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#181818] rounded-xl transition-colors cursor-pointer"
+        className="h-9 w-9"
         title="Notifications"
+        aria-label="Notifications"
+        aria-expanded={open}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-5 h-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FF6A00] rounded-full ring-2 ring-[#0B0B0C] animate-pulse" />
+          <span className="absolute -right-0.5 top-0 w-2 h-2 bg-[#FF6A00] rounded-full ring-2 ring-[#0B0B0C] animate-pulse" />
         )}
-      </button>
+      </NavGlowButton>
 
       {open && (
         <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-[#121212] border border-[#2B2B2B] rounded-2xl shadow-2xl py-3 z-50 overflow-hidden">

@@ -171,7 +171,7 @@ export default function EventDetail() {
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-lg shadow-[#FF6A00]/20 transition-all"
+            className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-6 py-3 font-bold text-sm transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Events
@@ -189,7 +189,7 @@ export default function EventDetail() {
       return (
         <button
           onClick={() => navigate('/login')}
-          className="w-full inline-flex items-center justify-center gap-2.5 py-4 rounded-2xl font-bold text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-xl shadow-[#FF6A00]/25 hover:-translate-y-0.5 transition-all cursor-pointer"
+          className="shiny-button shiny-button--orange w-full inline-flex items-center justify-center gap-2.5 py-4 font-bold hover:-translate-y-0.5 transition-all cursor-pointer"
         >
           <LogIn className="w-5 h-5" />
           <span>Login to Register</span>
@@ -212,7 +212,7 @@ export default function EventDetail() {
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <Link
               to={`/events/${eventId}/room`}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-black bg-[#FF6A00] hover:bg-[#FF8C32] rounded-2xl transition-all shadow-md shadow-[#FF6A00]/20"
+              className="shiny-button shiny-button--orange flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold transition-all"
             >
               <Radio className="w-4 h-4 animate-pulse" />
               <span>Enter Event Room</span>
@@ -251,7 +251,7 @@ export default function EventDetail() {
       <button
         onClick={handleRegister}
         disabled={submitting}
-        className="w-full py-4 rounded-2xl font-extrabold text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-xl shadow-[#FF6A00]/25 hover:shadow-[#FF6A00]/40 hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-base"
+        className="shiny-button shiny-button--orange w-full py-4 font-extrabold hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-base"
       >
         <Sparkles className="w-5 h-5 text-black" />
         <span>{submitting ? 'Securing Row-Lock & Reserving...' : 'Register Now (Instant Confirmation)'}</span>
@@ -293,7 +293,7 @@ export default function EventDetail() {
             {(user?.role === 'ORGANIZER' || user?.role === 'ADMIN') && (
               <Link
                 to={`/events/${event.id}/room`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-md shadow-[#FF6A00]/20 transition-all cursor-pointer"
+                className="shiny-button shiny-button--orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold transition-all cursor-pointer"
               >
                 <Radio className="w-3.5 h-3.5 text-black animate-pulse" />
                 <span>Open Live Room & QR</span>

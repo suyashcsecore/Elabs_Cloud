@@ -1,0 +1,338 @@
+.elabs-space-hero {
+  isolation: isolate;
+  min-height: calc(100dvh - var(--hero-header-height, 74px));
+  background: #000;
+}
+
+.elabs-space-hero :is(.shooting-stars, .shining-stars, .sparkles-field) {
+  z-index: -2;
+}
+
+.elabs-hero-copy,
+.elabs-hero-details {
+  display: grid;
+  row-gap: clamp(12px, 3dvh, 24px);
+}
+
+.shooting-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shooting-stars span {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(54px, 10vw, 150px);
+  height: 1px;
+  opacity: 0;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, #9cc8ff70 70%, #eef6ff);
+  animation: shooting-star var(--cycle) linear var(--delay) infinite;
+}
+.shooting-stars span::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 7px #90bdff;
+}
+.shooting-stars span:nth-child(1) {
+  --x: 5%;
+  --y: 13%;
+  --cycle: 8s;
+  --delay: 0s;
+}
+.shooting-stars span:nth-child(2) {
+  --x: 69%;
+  --y: 11%;
+  --cycle: 10s;
+  --delay: 2.8s;
+}
+.shooting-stars span:nth-child(3) {
+  --x: 8%;
+  --y: 58%;
+  --cycle: 11s;
+  --delay: 5s;
+}
+.shooting-stars span:nth-child(4) {
+  --x: 64%;
+  --y: 56%;
+  --cycle: 13s;
+  --delay: 7.2s;
+}
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: rotate(25deg) translateX(-75px) scaleX(0.35);
+  }
+  3% {
+    opacity: 0.85;
+  }
+  12%,
+  100% {
+    opacity: 0;
+    transform: rotate(25deg) translateX(260px) scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shooting-stars span {
+    animation: none;
+  }
+}
+
+.elabs-space-content {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+}
+
+.elabs-hero-copy {
+  align-self: center;
+  row-gap: clamp(8px, 1.5dvh, 14px);
+  padding-block: clamp(16px, 4dvh, 40px) clamp(28px, 5dvh, 52px);
+}
+
+.sparkles-field {
+  position: relative;
+  width: min(40rem, 100%);
+  height: clamp(24px, 10dvh, 96px);
+  margin-inline: auto;
+}
+
+@media (max-width: 480px) {
+  .elabs-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 21rem);
+    margin-inline: auto;
+    column-gap: 10px;
+  }
+  .elabs-hero-actions button {
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: .8125rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 680px) {
+  .elabs-hero-details {
+    row-gap: 12px;
+  }
+  .elabs-hero-copy {
+    padding-block: 12px 28px;
+  }
+  .elabs-hero-copy h1 {
+    font-size: clamp(1.75rem, 5.5vw, 3rem);
+  }
+  .elabs-hero-details p {
+    font-size: .875rem;
+    line-height: 1.35;
+  }
+  .elabs-hero-actions button {
+    padding-block: .625rem;
+  }
+  .sparkles-field {
+    height: 32px;
+  }
+}
+.sparkles-field::before,
+.sparkles-field::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1px;
+  z-index: 1;
+}
+.sparkles-field::before {
+  width: 75%;
+  color: #6366f1;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.sparkles-field::after {
+  width: 25%;
+  color: #0ea5e9;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.sparkles-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: radial-gradient(ellipse 350px 200px at top, #000 20%, transparent 100%);
+}
+
+.shining-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.shining-stars span {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--size, 8px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 10%, #c5deffb0 22%, #92baff45 39%, transparent 72%);
+  box-shadow: 0 0 calc(var(--size, 8px) * 0.55) #94b7ff30;
+  opacity: 0.42;
+  animation: star-shine var(--cycle, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+.shining-stars span:nth-child(1) {
+  --x: 12%;
+  --y: 22%;
+  --size: 11px;
+}
+.shining-stars span:nth-child(2) {
+  --x: 24%;
+  --y: 12%;
+  --delay: -2s;
+  --size: 6px;
+}
+.shining-stars span:nth-child(3) {
+  --x: 83%;
+  --y: 19%;
+  --delay: -1s;
+  --cycle: 5s;
+  --size: 12px;
+}
+.shining-stars span:nth-child(4) {
+  --x: 89%;
+  --y: 56%;
+  --delay: -3s;
+  --size: 7px;
+}
+.shining-stars span:nth-child(5) {
+  --x: 16%;
+  --y: 70%;
+  --delay: -1.5s;
+  --cycle: 6s;
+}
+.shining-stars span:nth-child(6) {
+  --x: 74%;
+  --y: 79%;
+  --delay: -2.5s;
+  --size: 6px;
+}
+@keyframes star-shine {
+  0%,
+  100% {
+    opacity: 0.43;
+  }
+  19% {
+    opacity: 0.67;
+  }
+  32% {
+    opacity: 0.47;
+  }
+  53% {
+    opacity: 0.95;
+  }
+  64% {
+    opacity: 0.59;
+  }
+  77% {
+    opacity: 0.73;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shining-stars span {
+    animation: none;
+  }
+}
+.sparkles-planets {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.planet {
+  position: absolute;
+  aspect-ratio: 3 / 4;
+  background-image: url('../assets/space/planets.png');
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: planet-bob var(--bob-duration) ease-in-out var(--bob-delay) infinite;
+}
+.planet-rocky {
+  --bob-duration: 13s;
+  --bob-delay: -3s;
+  --bob-height: -13px;
+  width: clamp(120px, 24vw, 380px);
+  left: clamp(-105px, -5vw, -20px);
+  top: 1%;
+  background-position: left center;
+  opacity: 0.7;
+}
+.planet-ringed {
+  --bob-duration: 17s;
+  --bob-delay: -8s;
+  --bob-height: -17px;
+  width: clamp(135px, 23vw, 355px);
+  right: clamp(-100px, -4vw, -18px);
+  bottom: -3%;
+  background-position: right center;
+  opacity: 0.65;
+}
+@keyframes planet-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--bob-height));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planet {
+    animation: none;
+  }
+}
+@media (max-width: 650px) {
+  .planet-rocky {
+    top: -2%;
+  }
+  .planet-ringed {
+    bottom: -5%;
+  }
+  .planet {
+    opacity: 0.48;
+  }
+}
+.black-hole {
+  position: absolute;
+  width: clamp(75px, 13vw, 195px);
+  rotate: 14deg;
+  --bob-height: -12px;
+  animation: planet-bob 19s ease-in-out -5s infinite;
+  top: 9%;
+  right: 4%;
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .black-hole {
+    animation: none;
+  }
+}
+@media (max-width: 650px) {
+  .black-hole {
+    top: 5%;
+    right: 0;
+    opacity: 0.54;
+  }
+}

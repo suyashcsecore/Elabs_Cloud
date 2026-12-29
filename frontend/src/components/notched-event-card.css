@@ -1,0 +1,158 @@
+﻿.notched-event {
+  --notch-radius: 28px;
+  --notch-accent: #ff6a00;
+  min-width: 0;
+  color: #f5f5f5;
+}
+
+.notched-event__link {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--notch-radius);
+  outline: none;
+}
+
+.notched-event__link:focus-visible,
+.notched-event__room:focus-visible {
+  outline: 2px solid #8ac8ff;
+  outline-offset: 5px;
+}
+
+.notched-event__art { position: relative; }
+.notched-event__mask { position: absolute; pointer-events: none; }
+.notched-event__image {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--notch-radius);
+  background: #15171c;
+}
+.notched-event__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 500ms ease;
+}
+.notched-event__link:is(:hover, :focus-visible) img {
+  scale: 1.04;
+}
+
+.notched-event__badge {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border: 1px solid #fff6;
+  border-radius: 999px;
+  background: #0006;
+  backdrop-filter: blur(12px);
+  color: white;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.notched-event__arrow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--notch-accent);
+  color: #0a0a0a;
+  transition: background-color 300ms ease, color 300ms ease, scale 300ms ease;
+}
+.notched-event__arrow svg { transition: transform 300ms ease; }
+.notched-event__link:is(:hover, :focus-visible) .notched-event__arrow { scale: 1.05; }
+.notched-event__link:is(:hover, :focus-visible) .notched-event__arrow svg { transform: translate(2px, -2px); }
+
+.notched-event h3 {
+  margin-top: 20px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 6px #000;
+}
+.notched-event p {
+  margin-top: 8px;
+  color: #c9c9d0;
+  font-size: .875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 6px #000;
+}
+.notched-event__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.notched-event__tags li {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #202127;
+  color: #f0f0f4;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.notched-event__room {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  margin-top: 10px;
+  border-radius: 6px;
+  color: #a8d5ff;
+  background: #101822;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.notched-event__room:hover { color: #fff; }
+
+.notched-event--loading :is(.notched-event__image, .notched-event__arrow, .notched-event__loading-title, .notched-event__loading-copy, .notched-event__tags span) {
+  background-color: #1a1b21;
+  background-image: linear-gradient(105deg, transparent 35%, #8fcaff18 50%, transparent 65%);
+  background-size: 240% 100%;
+  animation: event-card-shimmer 1.8s ease-in-out infinite;
+}
+
+.notched-event--loading :is(.notched-event__loading-title, .notched-event__loading-copy, .notched-event__tags span) {
+  display: block;
+  border-radius: 6px;
+}
+
+.notched-event__loading-title { width: 66%; height: 25px; margin-top: 20px; }
+.notched-event__loading-copy { width: 88%; height: 14px; margin-top: 10px; }
+.notched-event--loading .notched-event__tags span { width: 60px; height: 22px; }
+
+@keyframes event-card-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -70% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notched-event--loading :is(.notched-event__image, .notched-event__arrow, .notched-event__loading-title, .notched-event__loading-copy, .notched-event__tags span) {
+    animation: none;
+  }
+  .notched-event__image img,
+  .notched-event__arrow,
+  .notched-event__arrow svg { transition: none; }
+  .notched-event__link:is(:hover, :focus-visible) img,
+  .notched-event__link:is(:hover, :focus-visible) .notched-event__arrow { scale: 1; }
+  .notched-event__link:is(:hover, :focus-visible) .notched-event__arrow svg { transform: none; }
+}

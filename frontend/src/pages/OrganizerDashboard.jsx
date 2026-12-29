@@ -293,7 +293,7 @@ export default function OrganizerDashboard() {
 
         <button
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] shadow-md shadow-orange-950/30 transition-all hover:scale-[1.02] cursor-pointer"
+          className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-4 py-2.5 font-bold text-sm transition-all hover:scale-[1.02] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Event</span>
@@ -439,7 +439,7 @@ export default function OrganizerDashboard() {
                         <Link
                           to={`/events/${ev.id}/room`}
                           onClick={(e) => e.stopPropagation()}
-                          className="px-2.5 py-1 text-xs font-bold text-[#FF6A00] bg-[#FF6A00]/10 hover:bg-[#FF6A00]/20 border border-[#FF6A00]/30 rounded-lg transition-colors flex items-center gap-1.5"
+                          className="shiny-button shiny-button--orange px-2.5 py-1 text-xs font-bold text-[#FF6A00] border border-[#FF6A00]/30 transition-colors flex items-center gap-1.5"
                           title="Open Live Attendance Room & Display QR"
                         >
                           <Radio className="w-3 h-3 text-[#FF6A00] animate-pulse" />
@@ -756,7 +756,7 @@ export default function OrganizerDashboard() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] rounded-xl shadow-md shadow-orange-950/30 transition-all disabled:opacity-50 cursor-pointer"
+                  className="shiny-button shiny-button--orange px-5 py-2 text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Saving...' : editingEvent ? 'Save Changes' : 'Create Draft'}
                 </button>

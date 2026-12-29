@@ -111,7 +111,7 @@ export default function MyRegistrations() {
 
           <Link
             to="/scan"
-            className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-500/20 transition-all hover:scale-105 cursor-pointer"
+            className="shiny-button shiny-button--orange inline-flex items-center gap-2.5 px-5 py-3 font-extrabold text-xs sm:text-sm transition-all hover:scale-105 cursor-pointer"
           >
             <QrCode className="w-4 h-4" />
             <span>Open Check-In Scanner</span>
@@ -133,7 +133,7 @@ export default function MyRegistrations() {
                 onClick={() => setActiveTab(tab.key)}
                 className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2.5 cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/25'
+                    ? 'shiny-button shiny-button--orange shiny-button--selected'
                     : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
                 }`}
               >
@@ -175,7 +175,7 @@ export default function MyRegistrations() {
             {activeTab === 'upcoming' && (
               <Link
                 to="/#events"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 shadow-lg shadow-orange-500/25 transition-all"
+                className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-5 py-2.5 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all"
               >
                 Browse & Register For Events <ArrowRight className="w-4 h-4" />
               </Link>
@@ -262,7 +262,7 @@ export default function MyRegistrations() {
                     {isActive && activeTab === 'upcoming' && !isAttended && (
                       <Link
                         to="/scan"
-                        className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+                        className="shiny-button shiny-button--orange flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold transition-all cursor-pointer"
                       >
                         <QrCode className="w-4 h-4" />
                         <span>Scan In Room</span>

@@ -1,0 +1,71 @@
+.nav-glow-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  isolation: isolate;
+  border-radius: 9999px;
+  border: 0;
+  background: #000;
+  color: #fff;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 0 .35em .06em rgb(0 0 0 / .55);
+  --nav-glow-ring: max(1px, .095em);
+}
+
+.nav-glow-button:focus-visible {
+  outline: 2px solid rgb(255 255 255 / .7);
+  outline-offset: 3px;
+}
+
+.nav-glow-button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.nav-glow-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.nav-glow-fx,
+.nav-glow-fx > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.nav-glow-fx { mix-blend-mode: plus-lighter; }
+.nav-glow-fx--bloom { filter: blur(.072em); }
+.nav-glow-fx--haze { filter: blur(.145em); opacity: .45; }
+
+.nav-glow-fx > span {
+  padding: var(--nav-glow-ring);
+  background: var(--nav-glow-arcs, none);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.nav-glow-fx--bloom > span,
+.nav-glow-fx--haze > span {
+  inset: calc(var(--nav-glow-ring) * -.25);
+  padding: calc(var(--nav-glow-ring) * 1.5);
+}
+
+.nav-glow-menu-link {
+  justify-content: flex-start;
+  background: #141416;
+}
+
+.nav-glow-menu-link:hover,
+.nav-glow-menu-link[aria-current="page"] {
+  background: #202023;
+}

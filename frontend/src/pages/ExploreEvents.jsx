@@ -1,14 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Award, QrCode, Sparkles, University } from 'lucide-react';
 import { eventApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import HeroSection from '../components/HeroSection';
 import FeatureHighlights from '../components/FeatureHighlights';
 import UpcomingEvents from '../components/UpcomingEvents';
 import FeaturedEvent from '../components/FeaturedEvent';
-import WhyELabs from '../components/WhyELabs';
+import WhyELabs, { ParticipationStarfield } from '../components/WhyELabs';
 import CommunityStats from '../components/CommunityStats';
 import CallToAction from '../components/CallToAction';
+
+const eventHighlights = [
+  { icon: Sparkles, title: 'Featured Spotlight', subtitle: 'Flagship Campus Event' },
+  { icon: QrCode, title: 'Live QR Check-In', subtitle: 'Instant Seat Verification' },
+  { icon: Award, title: 'Verified Certificates', subtitle: 'Cryptographic Proof' },
+  { icon: University, title: 'Open to KIIT', subtitle: 'Roll-Number Verified' },
+];
 
 export default function ExploreEvents() {
   const { user } = useAuth();
@@ -16,43 +24,39 @@ export default function ExploreEvents() {
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [eventsError, setEventsError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('category') || '';
-  });
-
-  useEffect(() => {
-    const handleFilterCategory = (e) => {
-      setCategory(e.detail || '');
-    };
-    window.addEventListener('elabs:filter-category', handleFilterCategory);
-    return () => window.removeEventListener('elabs:filter-category', handleFilterCategory);
-  }, []);
+  const [categorySelection, setCategorySelection] = useState(null);
+  const category = categorySelection?.key === location.key
+    ? categorySelection.value
+    : new URLSearchParams(location.search).get('category') || '';
   const [showVideoModal, setShowVideoModal] = useState(false);
 
-  const fetchEvents = async () => {
-    setLoading(true);
-    try {
-      const res = await eventApi.list({
-        search: search.trim() || undefined,
-        category: category || undefined,
-        limit: 50,
-      });
-      setEvents(res.data?.events || []);
-    } catch (err) {
-      console.error('Failed to load events:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const searchTerm = search.trim();
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchEvents();
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [search, category]);
+    const request = new AbortController();
+    setLoading(true);
+    setEventsError(false);
+
+    async function fetchEvents() {
+      try {
+        const res = await eventApi.list({ search: searchTerm, category, limit: 50 }, { signal: request.signal });
+        if (!request.signal.aborted) setEvents(res.data?.events || []);
+      } catch {
+        if (!request.signal.aborted) setEventsError(true);
+      } finally {
+        if (!request.signal.aborted) setLoading(false);
+      }
+    }
+
+    const timer = searchTerm ? setTimeout(fetchEvents, 250) : undefined;
+    if (!searchTerm) void fetchEvents();
+    return () => {
+      clearTimeout(timer);
+      request.abort();
+    };
+  }, [searchTerm, category, retryCount]);
 
   const scrollToEvents = () => {
     document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
@@ -76,46 +80,24 @@ export default function ExploreEvents() {
       <UpcomingEvents
         events={events}
         loading={loading}
+        loadError={eventsError}
+        retryLoad={() => setRetryCount((count) => count + 1)}
         userRole={user?.role}
         search={search}
         setSearch={setSearch}
         category={category}
-        setCategory={setCategory}
+        setCategory={(value) => setCategorySelection({ key: location.key, value })}
       />
 
-      {/* Section Separator */}
-      <div className="w-full py-6 bg-[#0E0E10] border-b border-[#292929]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#FF6A00] block">Featured Spotlight</span>
-            <span className="text-[11px] text-[#A3A3A3]">Flagship Campus Event</span>
-          </div>
-          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5] block">Live QR Check-In</span>
-            <span className="text-[11px] text-[#A3A3A3]">Instant Seat Verification</span>
-          </div>
-          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5] block">Verified Certificates</span>
-            <span className="text-[11px] text-[#A3A3A3]">Cryptographic Proof</span>
-          </div>
-          <div className="px-4 py-2.5 rounded-xl bg-[#141414] border border-[#292929] hover:border-[#FF6A00]/60 hover:-translate-y-1 hover:shadow-[0_10px_28px_-10px_rgba(255,106,0,0.3)] transition-all duration-300 ease-out cursor-default">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#F5F5F5] block">Open to KIIT</span>
-            <span className="text-[11px] text-[#A3A3A3]">Roll-Number Verified</span>
-          </div>
-        </div>
+      <FeatureHighlights features={eventHighlights} label="Event highlights" />
+
+      <div className="relative isolate overflow-hidden border-b border-[#292929] bg-black">
+        <ParticipationStarfield />
+        {featured && <FeaturedEvent event={featured} />}
+        <WhyELabs />
+        <CommunityStats />
+        <CallToAction onExploreClick={scrollToEvents} />
       </div>
-
-      {/* 4. Featured Spotlight Event */}
-      {featured && <FeaturedEvent event={featured} />}
-
-      {/* 5. Why Evantra Pillars */}
-      <WhyELabs />
-
-      {/* 6. Community Statistics */}
-      <CommunityStats />
-
-      {/* 7. Call To Action */}
-      <CallToAction onExploreClick={scrollToEvents} />
 
       {/* Watch Intro Modal */}
       {showVideoModal && (

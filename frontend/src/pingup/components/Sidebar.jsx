@@ -30,7 +30,7 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
 
             <MenuItems setSidebarOpen={setSidebarOpen}/>
 
-            <Link to='/chitchat/create-post' className='flex items-center justify-center gap-2 py-2.5 mt-6 mx-6 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 active:scale-95 transition text-black font-extrabold text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-orange-950/40'>
+            <Link to='/chitchat/create-post' className='shiny-button shiny-button--purple flex items-center justify-center gap-2 py-2.5 mt-6 mx-6 hover:opacity-90 active:scale-95 transition font-extrabold text-xs uppercase tracking-wider cursor-pointer'>
                 <CirclePlus className='w-4 h-4'/>
                 Create Post
             </Link>

@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
 import { attendanceApi, registrationApi } from '../api/client';
-import checkinBg from '../assets/checkin-bg.jpg';
+import CheckInBlackHole from '../components/CheckInBlackHole';
+import NavGlowButton from '../components/NavGlowButton';
+import './attendee-scan-checkin.css';
 import { useToast } from '../context/ToastContext';
 import confetti from 'canvas-confetti';
 import {
@@ -20,7 +23,6 @@ export default function AttendeeScanCheckin() {
   const [searchParams] = useSearchParams();
   const toast = useToast();
 
-  const [scanning, setScanning] = useState(true);
   const [checkingIn, setCheckingIn] = useState(false);
   const [successResult, setSuccessResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -38,13 +40,21 @@ export default function AttendeeScanCheckin() {
   }, []);
 
   const scannerRef = useRef(null);
+  const imageInputRef = useRef(null);
+  const cameraTask = useRef(null);
+  const mounted = useRef(false);
+  const pendingCheckIn = useRef(false);
+  const handledLink = useRef(null);
+  const [cameraBusy, setCameraBusy] = useState(false);
 
   // Auto-record if opened directly via native phone camera scan (URL parameters ?eventId=...&token=...)
   useEffect(() => {
     const urlEventId = searchParams.get('eventId');
     const urlToken = searchParams.get('token');
 
-    if (urlEventId && urlToken) {
+    const key = JSON.stringify([urlEventId, urlToken]);
+    if (urlEventId && urlToken && handledLink.current !== key) {
+      handledLink.current = key;
       submitCheckIn(urlEventId, urlToken);
     }
   }, [searchParams]);
@@ -65,12 +75,18 @@ export default function AttendeeScanCheckin() {
       }
       scannerRef.current = null;
     }
-    setCameraActive(false);
+    if (mounted.current) setCameraActive(false);
   };
 
   useEffect(() => {
+    mounted.current = true;
     return () => {
-      stopCamera();
+      mounted.current = false;
+      if (cameraTask.current) {
+        void cameraTask.current.finally(stopCamera);
+      } else {
+        void stopCamera();
+      }
     };
   }, []);
 
@@ -106,14 +122,27 @@ export default function AttendeeScanCheckin() {
       return;
     }
 
-    await stopCamera();
     await submitCheckIn(eventId, token);
   };
 
   const startCamera = async (cameraIdOverride = null) => {
+    if (cameraTask.current || pendingCheckIn.current) return;
+    setCameraBusy(true);
+    const task = openCamera(cameraIdOverride);
+    cameraTask.current = task;
+    try {
+      await task;
+    } finally {
+      cameraTask.current = null;
+      if (mounted.current) setCameraBusy(false);
+    }
+  };
+
+  const openCamera = async (cameraIdOverride) => {
     try {
       await stopCamera();
       const devices = await Html5Qrcode.getCameras();
+      if (!mounted.current) return;
       if (!devices || devices.length === 0) {
         toast.error('No camera found on this device.');
         return;
@@ -122,24 +151,31 @@ export default function AttendeeScanCheckin() {
 
       // Prefer back camera on mobile if available, otherwise first available (laptop webcam)
       const backCam = devices.find((d) => /back|rear|environment/i.test(d.label));
-      const targetId = cameraIdOverride || selectedCameraId || (backCam ? backCam.id : devices[0].id);
+      const targetId = devices.find((device) => device.id === (cameraIdOverride || selectedCameraId))?.id
+        || backCam?.id || devices[0].id;
       setSelectedCameraId(targetId);
 
       const html5QrCode = new Html5Qrcode('qr-reader-container');
       scannerRef.current = html5QrCode;
-      setCameraActive(true);
+      flushSync(() => setCameraActive(true));
 
+      let lastDecodedText;
       await html5QrCode.start(
         targetId,
-        { fps: 10, qrbox: { width: 250, height: 250 } },
+        { fps: 10, qrbox: (width, height) => {
+          const size = Math.floor(Math.min(width, height, 320) * 0.8);
+          return { width: size, height: size };
+        } },
         (decodedText) => {
-          parseAndCheckIn(decodedText);
+          if (!mounted.current || pendingCheckIn.current || decodedText === lastDecodedText) return;
+          lastDecodedText = decodedText;
+          void parseAndCheckIn(decodedText);
         },
         () => {}
       );
     } catch (err) {
-      setCameraActive(false);
-      toast.error('Camera permission denied or unavailable. You can still upload a QR image.');
+      await stopCamera();
+      if (mounted.current) toast.error('Camera permission denied or unavailable. You can still upload a QR image.');
     }
   };
 
@@ -162,21 +198,33 @@ export default function AttendeeScanCheckin() {
   };
 
   const submitCheckIn = async (eventId, token) => {
+    if (pendingCheckIn.current) return;
+    pendingCheckIn.current = true;
     setCheckingIn(true);
     setErrorMsg('');
+    const scanner = scannerRef.current;
+    let paused = false;
     try {
+      if (scanner?.isScanning) {
+        scanner.pause();
+        paused = true;
+      }
       const res = await attendanceApi.checkIn(eventId, token);
+      if (!mounted.current) return;
+      await cameraTask.current;
+      await stopCamera();
+      if (!mounted.current) return;
       triggerConfetti();
       setSuccessResult(res.data);
-      setScanning(false);
       toast.success(res.data.message || 'Attendance verified!');
     } catch (err) {
+      if (!mounted.current) return;
       setErrorMsg(err.message || 'Check-in failed. Please verify your registration.');
       toast.error(err.message || 'Check-in failed.');
-      // Resume camera
-      scannerRef.current?.resume?.();
+      if (paused && scannerRef.current === scanner) scanner.resume();
     } finally {
-      setCheckingIn(false);
+      pendingCheckIn.current = false;
+      if (mounted.current) setCheckingIn(false);
     }
   };
 
@@ -191,44 +239,43 @@ export default function AttendeeScanCheckin() {
 
   const handleQrImageUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     try {
       const html5QrCode = new Html5Qrcode('qr-file-reader-hidden');
-      const decodedText = await html5QrCode.scanFile(file, true);
-      await parseAndCheckIn(decodedText);
+      const decodedText = await html5QrCode.scanFile(file, false);
+      if (mounted.current) await parseAndCheckIn(decodedText);
     } catch (err) {
-      toast.error('Could not read a QR code from that image.');
+      if (mounted.current) toast.error('Could not read a QR code from that image.');
     }
   };
 
   return (
-    <div
-      className="min-h-[calc(100vh-5rem)] w-full py-10 md:py-16 px-4 sm:px-6 bg-[#0B0B0C] bg-repeat relative"
-      style={{
-        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${checkinBg})`,
-        backgroundSize: '420px auto',
-      }}
-    >
-      <div className="max-w-3xl mx-auto w-full">
-      <button
+    <div className="relative isolate min-h-[calc(100svh-5rem)] w-full bg-black px-4 py-10 sm:px-6 md:py-16">
+      <CheckInBlackHole />
+      <div className="relative max-w-3xl mx-auto w-full">
+      <NavGlowButton
+        always
+        glowColor="green"
         type="button"
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#121214] border border-[#292929] hover:border-[#FF6A00] text-xs font-bold text-[#F5F5F5] hover:text-[#FF6A00] mb-6 transition-all cursor-pointer uppercase tracking-wider"
+        onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}
+        className="mb-6 min-h-9 px-4 py-2 text-xs font-bold uppercase"
       >
         <ArrowLeft className="w-4 h-4" /> Go Back
-      </button>
+      </NavGlowButton>
 
-      <div className="bg-[#121214]/95 backdrop-blur-md border-2 border-[#292929] rounded-3xl p-6 sm:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9)] relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-indigo-500" />
+      <div className="bg-[#121214]/80 backdrop-blur-sm border border-[#292929] rounded-3xl p-6 sm:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9)] relative">
+        <span className="check-in-card-light" aria-hidden="true" />
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white mb-4 shadow-lg shadow-orange-500/25">
-            <Camera className="w-7 h-7" />
+          <div className="check-in-camera-badge" aria-hidden="true">
+            <Camera size={26} strokeWidth={1.5} />
+            <span className="check-in-camera-sweep" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Event Check-In Scanner
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto">
             Point your camera at the live QR code projected in your event room to record immediate attendance.
           </p>
         </div>
@@ -249,7 +296,7 @@ export default function AttendeeScanCheckin() {
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
                 Attendance Recorded
               </span>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mt-3">
+              <h2 className="text-2xl font-black text-white mt-3">
                 {successResult.eventTitle}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -271,10 +318,8 @@ export default function AttendeeScanCheckin() {
             <button
               onClick={() => {
                 setSuccessResult(null);
-                setScanning(true);
-                scannerRef.current?.resume?.();
               }}
-              className="px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
+              className="shiny-button shiny-button--orange px-6 py-3 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
             >
               Scan Another Code
             </button>
@@ -287,7 +332,8 @@ export default function AttendeeScanCheckin() {
                 <button
                   type="button"
                   onClick={() => startCamera()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] text-[#0B0B0C] text-xs font-bold shadow-lg shadow-[#FF6A00]/20 cursor-pointer transition-all"
+                  disabled={cameraBusy || checkingIn}
+                  className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold cursor-pointer transition-all"
                 >
                   <Camera className="w-4 h-4" />
                   <span>Start Camera Scan</span>
@@ -297,6 +343,7 @@ export default function AttendeeScanCheckin() {
                   <button
                     type="button"
                     onClick={stopCamera}
+                    disabled={cameraBusy || checkingIn}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer transition-all"
                   >
                     <span>Stop Camera</span>
@@ -305,6 +352,7 @@ export default function AttendeeScanCheckin() {
                     <button
                       type="button"
                       onClick={switchCamera}
+                      disabled={cameraBusy || checkingIn}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] hover:border-[#FF6A00] text-[#F5F5F5] text-xs font-bold cursor-pointer transition-all"
                     >
                       <Camera className="w-4 h-4 text-[#FF6A00]" />
@@ -314,16 +362,25 @@ export default function AttendeeScanCheckin() {
                 </>
               )}
 
-              <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#18181A] hover:bg-[#222226] border border-[#292929] hover:border-[#FF6A00] text-xs font-bold text-[#F5F5F5] cursor-pointer transition-all">
-                <Sparkles className="w-4 h-4 text-[#FF6A00]" />
+              <NavGlowButton
+                type="button"
+                always
+                glowColor="purple"
+                disabled={cameraBusy || checkingIn}
+                onClick={() => imageInputRef.current?.click()}
+                className="px-5 py-2.5 text-xs font-bold"
+              >
+                <Sparkles className="h-4 w-4 text-purple-300" aria-hidden="true" />
                 <span>Upload QR Image from Device</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleQrImageUpload}
-                  className="hidden"
-                />
-              </label>
+              </NavGlowButton>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleQrImageUpload}
+                disabled={cameraBusy || checkingIn}
+                hidden
+              />
             </div>
 
             {/* HTML5 QR Camera Container */}
@@ -374,8 +431,8 @@ export default function AttendeeScanCheckin() {
                           }}
                           className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                             manualEventId === reg.event_id
-                              ? 'bg-[#FF6A00] text-[#0B0B0C]'
-                              : 'bg-[#121214] hover:bg-[#FF6A00] text-[#F5F5F5] hover:text-[#0B0B0C] border border-[#292929]'
+                              ? 'shiny-button shiny-button--orange shiny-button--selected'
+                              : 'shiny-button shiny-button--orange bg-[#121214] text-[#F5F5F5] border border-[#292929]'
                           }`}
                         >
                           {manualEventId === reg.event_id ? 'Selected' : 'Select Event'}
@@ -417,7 +474,7 @@ export default function AttendeeScanCheckin() {
                 <button
                   type="submit"
                   disabled={checkingIn}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="shiny-button shiny-button--orange w-full py-2.5 font-bold text-xs transition-all cursor-pointer"
                 >
                   Verify & Check In
                 </button>

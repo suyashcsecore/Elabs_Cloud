@@ -128,11 +128,11 @@ const StoryModal = ({setShowModal, fetchStories}) => {
             <div className='flex gap-2.5 mt-5'>
                 <button 
                     onClick={()=> {setMode('text'); setMedia(null); setPreviewUrl(null)}} 
-                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition ${mode === 'text' ? "bg-[#FF6A00] text-black shadow-md shadow-[#FF6A00]/20" : "bg-[#18181A] border border-[#292929] text-[#A3A3A3] hover:text-[#F5F5F5]"}`}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition ${mode === 'text' ? "shiny-button shiny-button--purple shiny-button--selected" : "bg-[#18181A] border border-[#292929] text-[#A3A3A3] hover:text-[#F5F5F5]"}`}
                 >
                     <TextIcon size={16}/> Text
                 </button>
-                <label className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition ${mode === 'media' ? "bg-[#FF6A00] text-black shadow-md shadow-[#FF6A00]/20" : "bg-[#18181A] border border-[#292929] text-[#A3A3A3] hover:text-[#F5F5F5]"}`}>
+                <label className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition ${mode === 'media' ? "shiny-button shiny-button--purple shiny-button--selected" : "bg-[#18181A] border border-[#292929] text-[#A3A3A3] hover:text-[#F5F5F5]"}`}>
                     <input onChange={handleMediaUpload} type="file" accept='image/*, video/*' className='hidden'/>
                     <Upload size={16}/> Photo/Video
                 </label>
@@ -141,7 +141,7 @@ const StoryModal = ({setShowModal, fetchStories}) => {
                 onClick={()=> toast.promise(handleCreateStory(), {
                     loading: 'Publishing story...',
                 })} 
-                className='flex items-center justify-center gap-2 text-black font-semibold py-3 mt-4 w-full rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] active:scale-95 transition shadow-lg shadow-[#FF6A00]/20 cursor-pointer text-sm'
+                className='shiny-button shiny-button--purple flex items-center justify-center gap-2 font-semibold py-3 mt-4 w-full active:scale-95 transition cursor-pointer text-sm'
             >
                 <Sparkle size={16}/> Share to Story
             </button>
