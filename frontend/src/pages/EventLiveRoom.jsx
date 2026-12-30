@@ -17,7 +17,7 @@ import {
   Sparkles,
   Award,
 } from 'lucide-react';
-import Skeleton from '../components/Skeleton';
+import RouteLoading from '../components/RouteLoading';
 import { certificateApi } from '../api/client';
 
 export default function EventLiveRoom() {
@@ -138,17 +138,7 @@ export default function EventLiveRoom() {
   const totalRegistered = attendees.length;
   const attendanceRate = totalRegistered > 0 ? Math.round((totalAttended / totalRegistered) * 100) : 0;
 
-  if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12 space-y-6">
-        <Skeleton className="h-8 w-48" />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Skeleton className="h-[460px] rounded-3xl" />
-          <Skeleton className="h-[460px] rounded-3xl" />
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <RouteLoading>Loading event room?</RouteLoading>;
 
   return (
     <div ref={roomContainerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 bg-transparent transition-colors">

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cycleLength, hoverStart, measurePill, paintGlow } from './glow-button-paint';
+import { createFrameBudget } from '../lib/render-budget';
 import './nav-glow-button.css';
 
 const glowColors = {
@@ -7,6 +8,7 @@ const glowColors = {
   green: [[22, 163, 74], [134, 239, 172]],
   red: [[220, 38, 38], [255, 105, 105]],
   purple: [[124, 58, 237], [216, 157, 255]],
+  orange: [[255, 77, 46], [255, 194, 61]],
 };
 
 export default function NavGlowButton({ as: Element = 'button', always = false, glowColor = 'blue', className = '', children, ...props }) {
@@ -16,6 +18,7 @@ export default function NavGlowButton({ as: Element = 'button', always = false, 
     const element = ref.current;
     const [primary, accent] = glowColors[glowColor];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const shouldDraw = createFrameBudget(30);
     let height = 1;
     let pill = measurePill(1, 1);
     let frame = 0;
@@ -33,6 +36,10 @@ export default function NavGlowButton({ as: Element = 'button', always = false, 
 
     function tick(time) {
       frame = 0;
+      if (!shouldDraw(time)) {
+        sync();
+        return;
+      }
       if (previousTime !== null) phase += Math.min(time - previousTime, 50) * cycleLength / 4000;
       previousTime = time;
       if (phase >= cycleLength) {
@@ -44,7 +51,7 @@ export default function NavGlowButton({ as: Element = 'button', always = false, 
     }
 
     function sync() {
-      const active = visible && !element.disabled && !reducedMotion.matches && (always || isEngaged() || phase > 0);
+      const active = visible && !document.hidden && !element.disabled && !reducedMotion.matches && (always || isEngaged() || phase > 0);
       if (active && !frame) frame = requestAnimationFrame(tick);
       if (!active) {
         cancelAnimationFrame(frame);
@@ -74,6 +81,7 @@ export default function NavGlowButton({ as: Element = 'button', always = false, 
     element.addEventListener('pointerenter', enter);
     element.addEventListener('focus', enter);
     reducedMotion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
@@ -81,6 +89,7 @@ export default function NavGlowButton({ as: Element = 'button', always = false, 
       element.removeEventListener('pointerenter', enter);
       element.removeEventListener('focus', enter);
       reducedMotion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, [always, glowColor, props.disabled]);
 

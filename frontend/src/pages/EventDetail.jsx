@@ -22,7 +22,7 @@ import {
   QrCode,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import Skeleton from '../components/Skeleton';
+import RouteLoading from '../components/RouteLoading';
 
 export default function EventDetail() {
   const { eventId } = useParams();
@@ -142,24 +142,7 @@ export default function EventDetail() {
     toast.success('Event link copied to clipboard!');
   };
 
-  if (loading) {
-    return (
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <Skeleton className="h-6 w-36 rounded-xl" />
-        <div className="bg-[#121214] border border-[#292929] rounded-3xl p-8 sm:p-12 space-y-8 w-full">
-          <Skeleton className="h-8 w-1/4 rounded-xl" />
-          <Skeleton className="h-12 w-3/4 rounded-2xl" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Skeleton className="h-24 rounded-2xl" />
-            <Skeleton className="h-24 rounded-2xl" />
-            <Skeleton className="h-24 rounded-2xl" />
-            <Skeleton className="h-24 rounded-2xl" />
-          </div>
-          <Skeleton className="h-40 rounded-2xl" />
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <RouteLoading>Loading event?</RouteLoading>;
 
   if (!event) {
     return (

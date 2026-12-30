@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Search } from 'lucide-react';
+import { createFrameBudget } from '../lib/render-budget';
 import './event-search.css';
 
 const palette = [[40, 240, 165], [45, 228, 255], [72, 132, 255], [168, 88, 255], [255, 62, 188], [255, 74, 72], [255, 168, 46]];
@@ -15,6 +16,7 @@ export default function EventSearch({ value, onChange }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const shouldDraw = createFrameBudget(30);
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -59,13 +61,13 @@ export default function EventSearch({ value, onChange }) {
     }
 
     function tick(time) {
-      paint(time / 1000);
+      if (shouldDraw(time)) paint(time / 1000);
       frame = requestAnimationFrame(tick);
     }
 
     function sync() {
       cancelAnimationFrame(frame);
-      if (visible && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+      if (visible && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
       else {
         pointer.strength = 0;
         paint(0);
@@ -107,6 +109,7 @@ export default function EventSearch({ value, onChange }) {
     field.addEventListener('pointermove', movePointer);
     field.addEventListener('pointerleave', leavePointer);
     reducedMotion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
@@ -115,6 +118,7 @@ export default function EventSearch({ value, onChange }) {
       field.removeEventListener('pointermove', movePointer);
       field.removeEventListener('pointerleave', leavePointer);
       reducedMotion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, []);
 

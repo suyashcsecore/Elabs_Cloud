@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { UserButton, useUser } from '@clerk/clerk-react';
+import { useUser } from '@clerk/clerk-react';
+import AccountUserButton from './AccountUserButton';
 import {
   Archive, Award, CalendarDays, Code, House, Images, LayoutDashboard, LogOut,
   Menu, MessageCircle, QrCode, Shield, User, Users, Wrench,
@@ -15,7 +16,7 @@ import NavGlowButton from './NavGlowButton';
 const navLinks = [
   { name: 'Home', href: '/', icon: House, fx: 'glow' },
   { name: 'Events', href: '/#events', section: 'events', icon: CalendarDays },
-  { name: 'Flashback', href: '/flashback', icon: Archive },
+  { name: 'Flashback', href: '/flashback', icon: Archive, onIntent: () => { void import('../pages/Flashback').catch(() => {}); } },
   { name: 'ChitChat', href: '/chitchat', icon: MessageCircle, fx: 'wave' },
   { name: 'Hackathons', href: '/?category=Hackathon#events', section: 'events', category: 'Hackathon', icon: Code },
   { name: 'Workshops', href: '/?category=Workshop#events', section: 'events', category: 'Workshop', icon: Wrench, fx: 'spin' },
@@ -130,7 +131,7 @@ export default function Navbar() {
             )}
             <NotificationCenter />
             {isClerkSignedIn ? (
-              <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: 'w-8 h-8 rounded-full' } }} />
+              <AccountUserButton afterSignOutUrl="/" />
             ) : (
               <>
                 <span className="hidden h-8 w-8 items-center justify-center rounded-full border border-white/15 text-xs font-bold sm:inline-flex" title={user?.name}>

@@ -1,11 +1,12 @@
 ﻿import { useEffect, useRef } from 'react';
 import * as shader from './asciiFieldShaders';
+import { createFrameBudget, hasLimitedGraphicsBudget, renderPixelRatio } from '../lib/render-budget';
 
 const glyphs = ' .:-+x*#%@';
 const colors = [[41, 66, 255], [140, 92, 255], [219, 209, 255]];
 const cell = 10;
 
-function createField(canvas) {
+function createField(canvas, limited) {
   const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false });
   if (!gl || gl.isContextLost() || !gl.getExtension('EXT_color_buffer_float')) return null;
 
@@ -124,7 +125,7 @@ function createField(canvas) {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       if (!width || !height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1920 / width);
+      const dpr = renderPixelRatio(width, height, limited ? 1 : 1.5, limited ? 650000 : 1400000);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       gl.useProgram(text.id);
@@ -244,6 +245,8 @@ export default function AsciiFieldBackground() {
     const canvas = canvasRef.current;
     const host = canvas.parentElement;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const limited = hasLimitedGraphicsBudget();
+    const shouldDraw = createFrameBudget(limited ? 30 : 60);
     let field;
     let unavailable = false;
     let visible = false;
@@ -255,8 +258,12 @@ export default function AsciiFieldBackground() {
 
     function tick(now) {
       frame = 0;
+      if (!shouldDraw(now)) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       if (!field) {
-        field = createField(canvas);
+        field = createField(canvas, limited);
         if (!field) { unavailable = true; return; }
         field.resize();
       }

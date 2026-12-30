@@ -1,0 +1,49 @@
+.certificate-page-scrim {
+  background: linear-gradient(180deg, #0e0709b8, #0e07092e 56%, transparent);
+}
+
+.certificate-heading { text-shadow: 0 2px 9px #120706d9; }
+
+.tilt-glass.certificate-glass {
+  border-color: #ffcc9755;
+  background:
+    radial-gradient(ellipse at 15% 0%, #ffd1a02e, transparent 58%),
+    radial-gradient(ellipse at 100% 100%, #b98dff23, transparent 55%),
+    linear-gradient(145deg, #25191960, #100d1775);
+  backdrop-filter: blur(3px) saturate(135%);
+  box-shadow: inset 0 1px #ffe2bf50, inset 0 -1px #bc9fee24, 0 18px 44px #0a050873, 0 0 26px #ff8f4026;
+}
+
+.certificate-medallion {
+  border: 1px solid #ffd29885;
+  color: #fff0d6;
+  background:
+    radial-gradient(ellipse at 20% 0%, #ffd79654, transparent 75%),
+    linear-gradient(145deg, #633e22ab, #22172b8c);
+  box-shadow: inset 0 1px #fff0ce48, 0 0 28px #ff963a45;
+}
+
+.certificate-medallion::before {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #fff0ce27;
+  border-radius: 19px;
+  content: "";
+}
+
+.certificate-medallion__seal {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  color: #fff2d5;
+  fill: #9a5429;
+  filter: drop-shadow(0 0 5px #ffb17292);
+}
+
+.certificate-medallion__spark {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #ffd18f;
+  filter: drop-shadow(0 0 5px #ffb172b0);
+}

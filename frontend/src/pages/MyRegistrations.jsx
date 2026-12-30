@@ -17,7 +17,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
-import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
+import FernhollowBackground from '../components/FernhollowBackground';
+import NavGlowButton from '../components/NavGlowButton';
+import { tiltGlass, resetGlass } from '../lib/tilt-glass';
+import './my-registrations.css';
 
 export default function MyRegistrations() {
   const toast = useToast();
@@ -87,13 +90,10 @@ export default function MyRegistrations() {
 
   return (
     <div
-      className="min-h-[calc(100vh-5rem)] bg-[#0B0B0C] bg-repeat text-[#F5F5F5] py-12 md:py-16 relative overflow-hidden"
-      style={{
-        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${blueDoodleBg})`,
-        backgroundSize: '360px auto',
-      }}
+      className="relative isolate min-h-[calc(100vh-5rem)] overflow-clip bg-[#030408] py-12 text-[#F5F5F5] md:py-16"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <FernhollowBackground />
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-8 border-b border-[#292929]">
           <div>
@@ -119,35 +119,29 @@ export default function MyRegistrations() {
         </div>
 
         {/* Tab Filters */}
-        <div className="flex items-center gap-2 mb-8">
+        <div className="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter registrations">
           {[
-            { key: 'upcoming', label: 'My Registered Events' },
-            { key: 'past', label: 'Past Attended' },
-            { key: 'cancelled', label: 'Cancelled' },
+            { key: 'upcoming', label: 'My Registered Events', icon: Ticket, glowColor: 'orange' },
+            { key: 'past', label: 'Past Attended', icon: Clock, glowColor: 'purple' },
+            { key: 'cancelled', label: 'Cancelled', icon: X, glowColor: 'red' },
           ].map((tab) => {
             const count = getTabCount(tab.key);
             const isActive = activeTab === tab.key;
+            const Icon = tab.icon;
             return (
-              <button
+              <NavGlowButton
                 key={tab.key}
+                type="button"
+                aria-pressed={isActive}
+                always={isActive}
+                glowColor={tab.glowColor}
                 onClick={() => setActiveTab(tab.key)}
-                className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2.5 cursor-pointer ${
-                  isActive
-                    ? 'shiny-button shiny-button--orange shiny-button--selected'
-                    : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
-                }`}
+                className="registration-filter"
               >
+                <Icon size={15} aria-hidden="true" />
                 <span>{tab.label}</span>
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
-                    isActive
-                      ? 'bg-black/30 text-white'
-                      : 'bg-white/10 text-slate-300'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
+                <span className="registration-filter__count">{count}</span>
+              </NavGlowButton>
             );
           })}
         </div>
@@ -158,14 +152,19 @@ export default function MyRegistrations() {
             <Skeleton className="h-28 w-full rounded-3xl" count={3} />
           </div>
         ) : filteredRegistrations.length === 0 ? (
-          <div className="p-16 rounded-3xl bg-[#0f1118] border border-white/10 text-center max-w-md mx-auto shadow-2xl">
-            <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
+          <div
+            className="tilt-glass registration-glass--empty mx-auto max-w-md rounded-3xl px-6 py-12 text-center sm:p-14"
+            onPointerMove={tiltGlass}
+            onPointerLeave={resetGlass}
+            onPointerCancel={resetGlass}
+          >
+            <div className="registration-glass__ticket mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl" aria-hidden="true">
               <Ticket className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-white mb-2">
               {activeTab === 'upcoming' ? 'No Registered Events Yet' : `No ${activeTab} registrations`}
             </h3>
-            <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
               {activeTab === 'upcoming'
                 ? "You haven't reserved seats for any events yet. Browse our published campus workshops and hackathons to register."
                 : activeTab === 'cancelled'
@@ -190,7 +189,10 @@ export default function MyRegistrations() {
               return (
                 <div
                   key={reg.registration_id}
-                  className="rounded-3xl bg-[#0f1118] border border-white/10 hover:border-orange-500/40 p-6 sm:p-7 shadow-xl hover:shadow-2xl transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden group"
+                  className="tilt-glass rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 group"
+                  onPointerMove={tiltGlass}
+                  onPointerLeave={resetGlass}
+                  onPointerCancel={resetGlass}
                 >
                   <div className="space-y-3 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">

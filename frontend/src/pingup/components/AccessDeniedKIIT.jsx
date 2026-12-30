@@ -2,9 +2,10 @@ import React from 'react';
 import { useClerk, useUser } from '@clerk/clerk-react';
 import { AlertTriangle, LogOut, ArrowRight, ShieldCheck, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import NavGlowButton from '../../components/NavGlowButton';
 
 export default function AccessDeniedKIIT({ email }) {
-  const { signOut, openSignIn } = useClerk();
+  const { signOut } = useClerk();
   const { user } = useUser();
 
   const handleSwitchAccount = async () => {
@@ -48,21 +49,27 @@ export default function AccessDeniedKIIT({ email }) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 justify-center">
-          <button
+          <NavGlowButton
+            type="button"
+            always
+            glowColor="purple"
             onClick={handleSwitchAccount}
-            className="shiny-button shiny-button--purple w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 font-bold text-xs uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer"
+            className="w-full px-4 py-3 text-xs font-bold sm:w-auto"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign In With KIIT Roll Number</span>
-          </button>
+          </NavGlowButton>
 
-          <Link
+          <NavGlowButton
+            as={Link}
+            always
+            glowColor="blue"
             to="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-xs text-[#A3A3A3] hover:text-[#F5F5F5] bg-white/5 hover:bg-white/10 border border-white/5 transition-all cursor-pointer"
+            className="w-full px-4 py-3 text-xs font-semibold sm:w-auto"
           >
             <span>Return to Home</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </NavGlowButton>
         </div>
       </div>
     </div>

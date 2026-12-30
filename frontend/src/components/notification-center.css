@@ -1,0 +1,32 @@
+.notification-glass {
+  border: 1px solid #c4ceff42;
+  background:
+    linear-gradient(128deg, #d4e3ff1f, transparent 41%),
+    radial-gradient(ellipse at 100% 0%, #8180f329, transparent 66%),
+    #0c10206b;
+  backdrop-filter: blur(9px) saturate(150%);
+  box-shadow: inset 0 1px #ffffff30, 0 16px 38px #0007, 0 0 20px #838bff14;
+  transform-origin: top right;
+  animation: notification-glass-enter 240ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.notification-glass__empty-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #c4ceff3b;
+  border-radius: 12px;
+  color: #d9e4ff;
+  background: linear-gradient(145deg, #c7d6ff26, #7778a614);
+  box-shadow: inset 0 1px #ffffff20, 0 0 15px #8f9bff24;
+}
+
+@keyframes notification-glass-enter {
+  from { opacity: 0; transform: translateY(-5px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-glass { animation: none; }
+}

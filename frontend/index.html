@@ -5,16 +5,49 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eLabs Events | Campus Event Registration System</title>
+    <style>
+      html, body { margin: 0; background: #0b0b0c; }
+      .elabs-loading {
+        display: flex;
+        min-height: calc(100svh - 5rem);
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: .75rem;
+        background: #0b0b0c;
+        color: #c5c5c8;
+        font: 500 .875rem/1.4 Inter, system-ui, sans-serif;
+      }
+      .elabs-loading--boot { min-height: 100svh; }
+      .elabs-loading__ring {
+        box-sizing: border-box;
+        width: 28px;
+        height: 28px;
+        border: 2px solid #ffffff26;
+        border-top-color: #ff8b42;
+        border-radius: 50%;
+        animation: elabs-loading-spin .85s linear infinite;
+      }
+      @keyframes elabs-loading-spin { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .elabs-loading__ring { animation: none; } }
+    </style>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://automateflows-stellar-media.vercel.app" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 antialiased font-['Inter',sans-serif]">
-    <div id="root"></div>
+  <body class="bg-[#0B0B0C] text-[#F5F5F5] antialiased font-['Inter',sans-serif]">
+    <div id="root">
+      <div role="status" class="elabs-loading elabs-loading--boot">
+        <span class="elabs-loading__ring" aria-hidden="true"></span>
+        <span>Loading E Labs…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

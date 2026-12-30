@@ -3,7 +3,8 @@ import { assets, dummyUserData } from '../assets/assets'
 import { Link, useNavigate } from 'react-router-dom'
 import MenuItems from './MenuItems'
 import { CirclePlus, LogOut, MessageSquareText } from 'lucide-react'
-import {UserButton, useClerk} from '@clerk/clerk-react'
+import { useClerk } from '@clerk/clerk-react'
+import AccountUserButton from '../../components/AccountUserButton'
 import { useSelector } from 'react-redux';
 
 const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
@@ -43,7 +44,7 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
 
         <div className='w-full border-t border-[#292929] p-4 px-6 flex items-center justify-between bg-[#141414]'>
             <div className='flex gap-2.5 items-center cursor-pointer'>
-                <UserButton />
+                <AccountUserButton />
                 <div>
                     <h1 className='text-xs font-bold text-[#F5F5F5] line-clamp-1'>{user?.full_name || 'KIIT Student'}</h1>
                     <p className='text-[11px] text-[#A3A3A3]'>@{user?.username || 'student'}</p>

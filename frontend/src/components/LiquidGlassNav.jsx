@@ -1,5 +1,6 @@
 ﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { createFrameBudget, hasLimitedGraphicsBudget, renderPixelRatio } from '../lib/render-budget';
 import fragmentShader from './liquidGlassShader';
 import './liquid-glass.css';
 
@@ -100,6 +101,8 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
     const element = nav.current;
     const surface = canvas.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const limited = hasLimitedGraphicsBudget();
+    const shouldDraw = createFrameBudget(60);
     let renderer = createRenderer(surface);
     const state = {
       target: null,
@@ -128,8 +131,15 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
     function tick(now) {
       frame = 0;
       const { target, drops, pointer } = state;
-      if (!target) return;
-      const dt = Math.min((now - lastTime) / 1000, 1 / 30);
+      if (!target) {
+        lastTime = 0;
+        return;
+      }
+      if (!state.reduced && !shouldDraw(now)) {
+        start();
+        return;
+      }
+      const dt = lastTime ? Math.min((now - lastTime) / 1000, 1 / 30) : 1 / 60;
       lastTime = now;
       state.time += dt;
       state.halfWidth += (target.halfWidth - state.halfWidth) * Math.min(1, dt * 12);
@@ -205,12 +215,13 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
         fallback.current.style.width = `${Math.abs(drops[0].x - drops[1].x) + 2 * (state.halfWidth + target.radius)}px`;
         fallback.current.style.transform = `translateX(${left}px) scaleY(${state.scale})`;
       }
-      if (!state.reduced && (renderer || state.moving)) start();
+      const rippleActive = renderer && (state.waves.length || Math.abs(Number(pointer.inside) - pointer.strength) > .02);
+      if (!state.reduced && (state.moving || rippleActive)) start();
+      else lastTime = 0;
     }
 
     function start() {
       if (frame || !visible || document.hidden || !state.target) return;
-      lastTime = performance.now();
       frame = requestAnimationFrame(tick);
     }
 
@@ -224,7 +235,7 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
       const x = padding + link.offsetLeft + link.offsetWidth / 2;
       const width = element.offsetWidth;
       const height = element.offsetHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = renderPixelRatio(width + 2 * padding, height + 2 * padding, limited ? 1 : 1.5, 300000);
       const halfWidth = Math.max(0, link.offsetWidth / 2 - radius);
 
       if (!state.target || width !== state.width) {
@@ -263,7 +274,10 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
       Object.assign(state.pointer, { x, y, inside: true });
       start();
     };
-    const leave = () => { state.pointer.inside = false; };
+    const leave = () => {
+      state.pointer.inside = false;
+      start();
+    };
     const press = (event) => ripple(...coordinates(event), .8);
     const lost = () => {
       renderer = null;
@@ -271,7 +285,7 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
       start();
     };
     element.dataset.gl = renderer ? 'on' : 'off';
-    element.dataset.refract = /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent)
+    element.dataset.refract = !limited && /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent)
       && CSS.supports('backdrop-filter', 'url(#nimbus-refract)') ? 'on' : 'off';
     element.addEventListener('pointermove', move);
     element.addEventListener('pointerleave', leave);
@@ -328,7 +342,7 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
       <span className="nimbus-glass" aria-hidden="true" />
       <canvas ref={canvas} className="nimbus-water" aria-hidden="true" />
       <span ref={fallback} className="nimbus-drop" aria-hidden="true" />
-      {items.map(({ name, href, icon: Icon, fx = 'pop' }, index) => (
+      {items.map(({ name, href, icon: Icon, fx = 'pop', onIntent }, index) => (
         <Link
           key={name}
           ref={(node) => { links.current[index] = node; }}
@@ -336,6 +350,8 @@ export default function LiquidGlassNav({ items, active, onSelect }) {
           className="nimbus-item"
           aria-label={name}
           aria-current={active === index ? 'page' : undefined}
+          onPointerEnter={onIntent}
+          onFocus={onIntent}
           onClick={(event) => {
             if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
             setClicked(({ sequence }) => ({ index, sequence: sequence + 1 }));

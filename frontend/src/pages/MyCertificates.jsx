@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { certificateApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
-import { Award, Download, CheckCircle, ExternalLink, Calendar, MapPin, Sparkles } from 'lucide-react';
+import { Award, BadgeCheck, Download, CheckCircle, ExternalLink, Calendar, MapPin, ScrollText, Sparkles } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
-import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
+import CertificateShaderBackground from '../components/CertificateShaderBackground';
+import { tiltGlass, resetGlass } from '../lib/tilt-glass';
+import './my-certificates.css';
 
 export default function MyCertificates() {
   const [certificates, setCertificates] = useState([]);
@@ -123,20 +125,18 @@ export default function MyCertificates() {
 
   return (
     <div
-      className="min-h-[calc(100vh-5rem)] w-full bg-[#0B0B0C] bg-repeat py-12"
-      style={{
-        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${blueDoodleBg})`,
-        backgroundSize: '360px auto',
-      }}
+      className="relative isolate min-h-[calc(100vh-5rem)] w-full overflow-clip bg-black py-12"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <CertificateShaderBackground />
+      <div className="certificate-page-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold text-[#F5F5F5] tracking-tight flex items-center gap-3">
-          <Award className="w-8 h-8 text-[#FF6A00]" />
+        <h1 className="certificate-heading flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[#FF6A00] sm:text-4xl">
+          <Award className="h-7 w-7 shrink-0 text-[#ffd19c]" aria-hidden="true" />
           My Certificates
         </h1>
-        <p className="text-[#A3A3A3] mt-2">
-          Verified digital credentials and certificates issued for your participation in Evantra events.
+        <p className="certificate-heading mt-3 max-w-xl text-sm leading-relaxed text-orange-50/90">
+          View, download, and verify the certificates you’ve earned at E Labs events.
         </p>
       </div>
 
@@ -146,11 +146,20 @@ export default function MyCertificates() {
           <Skeleton className="h-64 rounded-xl bg-[#141414]" />
         </div>
       ) : certificates.length === 0 ? (
-        <div className="bg-[#121212] border border-[#2B2B2B] rounded-2xl p-12 text-center">
-          <Award className="w-16 h-16 text-[#FF6A00]/40 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-[#F5F5F5]">No Certificates Yet</h3>
-          <p className="text-[#A3A3A3] max-w-md mx-auto mt-2">
-            Certificates are issued by organizers after you attend and check-in to Evantra events.
+        <div
+          className="tilt-glass certificate-glass mx-auto max-w-lg rounded-3xl px-6 py-12 text-center sm:px-12"
+          onPointerMove={tiltGlass}
+          onPointerLeave={resetGlass}
+          onPointerCancel={resetGlass}
+        >
+          <div className="certificate-medallion relative mx-auto mb-6 grid h-[76px] w-[76px] place-items-center rounded-3xl" aria-hidden="true">
+            <ScrollText size={34} strokeWidth={1.45} />
+            <BadgeCheck className="certificate-medallion__seal" size={21} strokeWidth={1.65} />
+            <Sparkles className="certificate-medallion__spark" size={13} strokeWidth={1.4} />
+          </div>
+          <h2 className="text-xl font-bold text-white sm:text-2xl">No certificates yet</h2>
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-orange-50/85">
+            After you attend and check in at an event, your certificate will appear here once the organizer issues it.
           </p>
         </div>
       ) : (
@@ -158,7 +167,10 @@ export default function MyCertificates() {
           {certificates.map((cert) => (
             <div
               key={cert.id}
-              className="bg-[#141414] border border-[#2B2B2B] hover:border-[#FF6A00]/50 rounded-2xl p-6 transition-all duration-300 relative group overflow-hidden shadow-lg shadow-black/40"
+              className="tilt-glass certificate-glass group rounded-2xl p-6"
+              onPointerMove={tiltGlass}
+              onPointerLeave={resetGlass}
+              onPointerCancel={resetGlass}
             >
               <div className="flex items-start justify-between mb-4">
                 <span className="px-3 py-1 text-xs font-semibold rounded-full bg-[#FF6A00]/10 text-[#FF6A00] border border-[#FF6A00]/20 uppercase">
@@ -174,7 +186,7 @@ export default function MyCertificates() {
                 {cert.event_title}
               </h3>
 
-              <div className="space-y-1.5 text-sm text-[#A3A3A3] mb-6">
+              <div className="mb-6 space-y-1.5 text-sm text-orange-50/85">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#FF8A30]" />
                   <span>Issued: {new Date(cert.issue_date).toLocaleDateString()}</span>
