@@ -1,4 +1,4 @@
-﻿import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Radio } from 'lucide-react';
 import './notched-event-card.css';

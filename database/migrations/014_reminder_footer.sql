@@ -1,0 +1,1 @@
+ALTER TABLE event_reminder_templates ADD COLUMN IF NOT EXISTS footer BOOLEAN NOT NULL DEFAULT true;

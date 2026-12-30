@@ -1,4 +1,4 @@
-﻿import { useRef } from 'react';
+import { useRef } from 'react';
 import './space-separator.css';
 
 const rippleFrames = [

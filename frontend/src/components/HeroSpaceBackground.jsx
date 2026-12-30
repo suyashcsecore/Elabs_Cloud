@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import blackHole from '../assets/space/black-hole.png';
 import './hero-space.css';
-import { createFrameBudget, hasLimitedGraphicsBudget, renderPixelRatio } from '../lib/render-budget';
 
 const particleCount = 1200;
 
@@ -14,9 +13,7 @@ export default function HeroSpaceBackground({ children }) {
     if (!context) return;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const limited = hasLimitedGraphicsBudget();
-    const shouldDraw = createFrameBudget(30);
-    const particles = Array.from({ length: limited ? 700 : particleCount }, () => ({
+    const particles = Array.from({ length: particleCount }, () => ({
       x: Math.random(),
       y: Math.random(),
       radius: 0.4 + Math.random() * 0.6,
@@ -27,6 +24,7 @@ export default function HeroSpaceBackground({ children }) {
     let visible = false;
     let width = 0;
     let height = 0;
+    let lastDraw = -Infinity;
 
     function draw(time) {
       context.clearRect(0, 0, width, height);
@@ -43,7 +41,10 @@ export default function HeroSpaceBackground({ children }) {
     }
 
     function tick(now) {
-      if (shouldDraw(now)) draw(now / 1000);
+      if (now - lastDraw >= 1000 / 30) {
+        draw(now / 1000);
+        lastDraw = now;
+      }
       frame = requestAnimationFrame(tick);
     }
 
@@ -56,7 +57,7 @@ export default function HeroSpaceBackground({ children }) {
     function resize() {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      const ratio = renderPixelRatio(width, height, limited ? 1 : 1.5, limited ? 550000 : 1250000);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);

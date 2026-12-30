@@ -1,4 +1,4 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 import * as shader from './asteroidShaders';
 
 const inner = 1.22;

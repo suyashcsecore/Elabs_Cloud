@@ -1,3 +1,5 @@
+import CertificateHistory from '../components/CertificateHistory';
+import ReminderEditor from '../components/ReminderEditor';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { eventApi, organizerApi } from '../api/client';
@@ -26,6 +28,7 @@ import Skeleton from '../components/Skeleton';
 
 export default function OrganizerDashboard() {
   const toast = useToast();
+  const [mailEvent,setMailEvent] = useState(null);
   const [events, setEvents] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [participants, setParticipants] = useState([]);
@@ -151,6 +154,11 @@ export default function OrganizerDashboard() {
       registrationDeadline: toLocalISO(ev.registration_deadline),
     });
   };
+
+  const deadlineConflict = new Date(form.registrationDeadline) >= new Date(form.startAt);
+  const localTime = value => new Date(value).toLocaleString('en-IN', {
+    dateStyle: 'medium', timeStyle: 'short',
+  });
 
   const handleCreateEvent = async (e) => {
     e.preventDefault();
@@ -290,10 +298,12 @@ export default function OrganizerDashboard() {
             Create events, publish drafts, track seat occupancy in real-time, and download rosters.
           </p>
         </div>
+      <CertificateHistory />
+      {mailEvent && <ReminderEditor event={mailEvent} close={() => setMailEvent(null)} />} 
 
         <button
           onClick={handleOpenCreateModal}
-          className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-4 py-2.5 font-bold text-sm transition-all hover:scale-[1.02] cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] shadow-md shadow-orange-950/30 transition-all hover:scale-[1.02] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>New Event</span>
@@ -387,6 +397,12 @@ export default function OrganizerDashboard() {
                         Seats: <strong className="text-[#F5F5F5]">{ev.registered_count || 0}</strong> / {ev.capacity} ({ev.remaining_seats} left)
                       </span>
                       <div className="flex items-center gap-1.5">
+                        {ev.status === 'PUBLISHED' && Date.parse(ev.start_at)>Date.now() && (
+                          <button className="text-orange-300 p-1 font-semibold" onClick={e => {
+                            e.stopPropagation();
+                            setMailEvent(ev);
+                          }}>Email reminder</button>
+                        )}
                         {ev.status !== 'CANCELLED' && (
                           <button
                             onClick={(e) => {
@@ -439,7 +455,7 @@ export default function OrganizerDashboard() {
                         <Link
                           to={`/events/${ev.id}/room`}
                           onClick={(e) => e.stopPropagation()}
-                          className="shiny-button shiny-button--orange px-2.5 py-1 text-xs font-bold text-[#FF6A00] border border-[#FF6A00]/30 transition-colors flex items-center gap-1.5"
+                          className="px-2.5 py-1 text-xs font-bold text-[#FF6A00] bg-[#FF6A00]/10 hover:bg-[#FF6A00]/20 border border-[#FF6A00]/30 rounded-lg transition-colors flex items-center gap-1.5"
                           title="Open Live Attendance Room & Display QR"
                         >
                           <Radio className="w-3 h-3 text-[#FF6A00] animate-pulse" />
@@ -706,9 +722,17 @@ export default function OrganizerDashboard() {
                   type="datetime-local"
                   required
                   value={form.registrationDeadline}
+                  aria-label="Registration deadline"
+                  aria-invalid={deadlineConflict}
+                  aria-describedby="deadline-help"
                   onChange={(e) => setForm({ ...form, registrationDeadline: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                 />
+                <p id="deadline-help" aria-live="polite" className={deadlineConflict ? 'mt-2 text-sm text-red-300' : 'mt-2 text-xs text-neutral-400'}>
+                  {deadlineConflict
+                    ? `Registration closes at ${localTime(form.registrationDeadline)}. The event starts at ${localTime(form.startAt)}. Choose an earlier deadline.`
+                    : 'Registration must close before the event starts.'}
+                </p>
               </div>
 
               {/* Event Card Cover Image Picker */}
@@ -735,7 +759,7 @@ export default function OrganizerDashboard() {
                         className="absolute top-0.5 right-0.5 bg-black/70 text-white text-[10px] px-1 rounded cursor-pointer"
                         title="Remove image"
                       >
-                        ✕
+                        X
                       </button>
                     </div>
                   )}
@@ -755,8 +779,8 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="shiny-button shiny-button--orange px-5 py-2 text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                  disabled={submitting || deadlineConflict}
+                  className="px-5 py-2 text-sm font-bold text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] rounded-xl shadow-md shadow-orange-950/30 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Saving...' : editingEvent ? 'Save Changes' : 'Create Draft'}
                 </button>

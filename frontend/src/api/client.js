@@ -71,6 +71,7 @@ export const eventApi = {
 };
 
 export const registrationApi = {
+  reminder: (eventId, method = 'GET') => apiRequest(`/api/events/${eventId}/reminder`, { method }),
   register: (eventId) => apiRequest(`/api/events/${eventId}/registrations`, { method: 'POST' }),
   cancel: (eventId) => apiRequest(`/api/events/${eventId}/registrations/me`, { method: 'DELETE' }),
   getMyRegistrations: () => apiRequest('/api/registrations/me', { method: 'GET' }),
@@ -113,7 +114,7 @@ export const roomApi = {
 export const certificateApi = {
   getMyCertificates: () => apiRequest('/api/certificates/me', { method: 'GET' }),
   verify: (code) => apiRequest(`/api/certificates/verify/${code}`, { method: 'GET' }),
-  issueForEvent: (eventId) => apiRequest(`/api/certificates/issue/${eventId}`, { method: 'POST' }),
+  issueForEvent: (eventId, template, replace, rolls, emailAt) => apiRequest(`/api/certificates/issue/${eventId}`, { method: 'POST', body: { template, replace, rolls, emailAt } }),
 };
 
 export const notificationApi = {

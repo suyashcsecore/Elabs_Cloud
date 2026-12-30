@@ -1,6 +1,5 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
-import { createFrameBudget, hasLimitedGraphicsBudget, renderPixelRatio } from '../lib/render-budget';
 
 const tau = Math.PI * 2;
 const radians = Math.PI / 180;
@@ -71,8 +70,6 @@ export default function SpotlightOrbitalBackground() {
 
     const orbits = makeOrbits();
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const limited = hasLimitedGraphicsBudget();
-    const shouldDraw = createFrameBudget(limited ? 30 : 60);
     const horizontal = new Vector3();
     const vertical = new Vector3();
     const forward = new Vector3();
@@ -266,7 +263,7 @@ export default function SpotlightOrbitalBackground() {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       if (!width || !height) return;
-      const dpr = renderPixelRatio(width, height, limited ? 1 : 1.5, limited ? 550000 : 1250000);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, 1920 / width);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -276,7 +273,7 @@ export default function SpotlightOrbitalBackground() {
       camera();
       seed = 12648430;
       stars.length = 0;
-      const count = Math.max(60, Math.round((limited ? 750 : 1500) * Math.min(2, width * height / (1440 * 900))));
+      const count = Math.max(60, Math.round(1500 * Math.min(2, width * height / (1440 * 900))));
       for (let index = 0; index < count; index++) {
         const star = { position: new Vector3() };
         seedStar(star, driftSpeed * elapsed);
@@ -286,11 +283,10 @@ export default function SpotlightOrbitalBackground() {
     }
 
     function tick(now) {
-      frame = requestAnimationFrame(tick);
-      if (!shouldDraw(now)) return;
       if (last) elapsed += Math.min(.05, (now - last) / 1000) / 16;
       last = now;
       draw();
+      frame = requestAnimationFrame(tick);
     }
 
     function sync() {

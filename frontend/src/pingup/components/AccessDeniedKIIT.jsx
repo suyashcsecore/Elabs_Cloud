@@ -1,8 +1,7 @@
-import React from 'react';
+import NavGlowButton from '../../components/NavGlowButton';
 import { useClerk, useUser } from '@clerk/clerk-react';
 import { AlertTriangle, LogOut, ArrowRight, ShieldCheck, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import NavGlowButton from '../../components/NavGlowButton';
 
 export default function AccessDeniedKIIT({ email }) {
   const { signOut } = useClerk();
@@ -49,24 +48,10 @@ export default function AccessDeniedKIIT({ email }) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 justify-center">
-          <NavGlowButton
-            type="button"
-            always
-            glowColor="purple"
-            onClick={handleSwitchAccount}
-            className="w-full px-4 py-3 text-xs font-bold sm:w-auto"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign In With KIIT Roll Number</span>
+          <NavGlowButton type="button" always glowColor="purple" onClick={handleSwitchAccount} className="px-4 py-3 text-xs font-bold">
+            <LogOut size={16} /> Switch account
           </NavGlowButton>
-
-          <NavGlowButton
-            as={Link}
-            always
-            glowColor="blue"
-            to="/"
-            className="w-full px-4 py-3 text-xs font-semibold sm:w-auto"
-          >
+          <NavGlowButton as={Link} to="/" always glowColor="blue" className="px-4 py-3 text-xs font-semibold">
             <span>Return to Home</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </NavGlowButton>

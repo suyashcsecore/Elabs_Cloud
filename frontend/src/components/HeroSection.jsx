@@ -11,7 +11,7 @@ const HEADLINES = [
   'Hack. Network. Grow.',
 ];
 
-export default function HeroSection({ onExploreClick, onWatchIntro }) {
+export default function HeroSection({ onExploreClick }) {
   const heroRef = useRef(null);
   const reduceMotion = shouldReduceMotion();
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -102,7 +102,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
               className="mx-auto max-w-[50ch] space-y-3"
             >
               <p className="text-base sm:text-lg text-[#A3A3A3] leading-relaxed">
-                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">E Labs</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
+                Your one-stop platform for all <span className="text-[#F5F5F5] font-semibold">ELabs</span> events at KIIT University &mdash; from 24-hour hackathons and hands-on cloud workshops to founder tech talks and alumni sessions.
               </p>
               <p className="text-xs sm:text-sm text-[#A3A3A3] leading-relaxed">
                 <span>
@@ -130,15 +130,7 @@ export default function HeroSection({ onExploreClick, onWatchIntro }) {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform max-[480px]:hidden" />
               </motion.button>
 
-              <motion.button
-                onClick={onWatchIntro}
-                whileHover={reduceMotion ? {} : { scale: 1.02, y: -2 }}
-                whileTap={reduceMotion ? {} : { scale: 0.98 }}
-                className="shiny-button shiny-button--blue group inline-flex items-center gap-2 px-6 py-3.5 bg-transparent hover:bg-[#141414] border border-[#292929] hover:border-[#A3A3A3] text-[#F5F5F5] font-semibold text-sm sm:text-base transition-colors duration-200 cursor-pointer"
-              >
-                <Play className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#FF6A00] fill-current transition-colors" />
-                <span>Watch Intro</span>
-              </motion.button>
+              <a href="/verify" className="rounded-full border border-orange-400/60 px-5 py-3 text-sm font-bold text-orange-200 hover:bg-orange-500/10">Verify Certificate</a>
             </motion.div>
           </div>
         </div>

@@ -1,7 +1,6 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useUser } from '@clerk/clerk-react';
-import AccountUserButton from './AccountUserButton';
+import { UserButton, useUser } from '@clerk/clerk-react';
 import {
   Archive, Award, CalendarDays, Code, House, Images, LayoutDashboard, LogOut,
   Menu, MessageCircle, QrCode, Shield, User, Users, Wrench,
@@ -16,7 +15,8 @@ import NavGlowButton from './NavGlowButton';
 const navLinks = [
   { name: 'Home', href: '/', icon: House, fx: 'glow' },
   { name: 'Events', href: '/#events', section: 'events', icon: CalendarDays },
-  { name: 'Flashback', href: '/flashback', icon: Archive, onIntent: () => { void import('../pages/Flashback').catch(() => {}); } },
+  { name: 'Verify Certificate', href: '/verify', icon: Award },
+  { name: 'Flashback', href: '/flashback', icon: Archive },
   { name: 'ChitChat', href: '/chitchat', icon: MessageCircle, fx: 'wave' },
   { name: 'Hackathons', href: '/?category=Hackathon#events', section: 'events', category: 'Hackathon', icon: Code },
   { name: 'Workshops', href: '/?category=Workshop#events', section: 'events', category: 'Workshop', icon: Wrench, fx: 'spin' },
@@ -89,9 +89,9 @@ export default function Navbar() {
 
   return (
     <header className="elabs-nav-header sticky top-0 z-50">
-      <Link to="/" className="elabs-nav-brand flex shrink-0 items-center gap-2" aria-label="E Labs home" onClick={() => setAccountOpen(false)}>
+      <Link to="/" className="elabs-nav-brand flex shrink-0 items-center gap-2" aria-label="ELabs home" onClick={() => setAccountOpen(false)}>
         <CircularLogo size="sm" />
-        <span className="text-base font-bold text-white">E Labs</span>
+        <span className="text-base font-bold text-white">ELabs</span>
       </Link>
 
       <div className="elabs-nav-primary">
@@ -131,7 +131,7 @@ export default function Navbar() {
             )}
             <NotificationCenter />
             {isClerkSignedIn ? (
-              <AccountUserButton afterSignOutUrl="/" />
+              <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: 'w-8 h-8 rounded-full' } }} />
             ) : (
               <>
                 <span className="hidden h-8 w-8 items-center justify-center rounded-full border border-white/15 text-xs font-bold sm:inline-flex" title={user?.name}>

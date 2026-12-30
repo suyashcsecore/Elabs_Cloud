@@ -1,6 +1,5 @@
 // WebGL renderer and shaders extracted from the supplied Black Hole Hero Section bundle.
 // The standalone demo, its React runtime, and preview messaging are omitted.
-import { createFrameBudget, hasLimitedGraphicsBudget, renderPixelRatio } from '../lib/render-budget';
 const f = (callback) => callback;
 const fv=`
 attribute vec2 aPos;
@@ -440,8 +439,6 @@ void main() {
 
 const bn=Math.PI/180;function Qc(M){const U=M.trim().replace("#",""),L=U.length===3?U[0]+U[0]+U[1]+U[1]+U[2]+U[2]:U.slice(0,6),v=parseInt(L,16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255].map(B=>B<=.04045?B/12.92:Math.pow((B+.055)/1.055,2.4))}f(Qc,"hexToLinear");
 export function mountBlackHole(Y, V, options) {
-  const limited = hasLimitedGraphicsBudget();
-  const shouldDraw = createFrameBudget(limited ? 30 : 60);
   const D = { get current() { return options(); } };
 const r=typeof window.matchMedia=="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,_={alpha:!1,antialias:!1,depth:!1,stencil:!1,powerPreference:"high-performance",preserveDrawingBuffer:!1},o=V.getContext("webgl2",_)||V.getContext("webgl",_);
   function z(X){Y.dataset.webgl=X,V.style.display="none"}if(f(z,"giveUp"),!o){z("unsupported");return}const G=o.getExtension("WEBGL_debug_renderer_info"),P=G?String(o.getParameter(G.UNMASKED_RENDERER_WEBGL)||""):"",Q=/swiftshader|llvmpipe|softpipe|software|microsoft basic/i.test(P),$t=typeof WebGL2RenderingContext<"u"&&o instanceof WebGL2RenderingContext;
@@ -458,7 +455,7 @@ const r=typeof window.matchMedia=="function"&&window.matchMedia("(prefers-reduce
   let Lt=null,Fl=null,gl=null,$l=null,At=null,Da=null,Cl=null,ce=null,Pl=null,Pt=null,bt=null,sl=0,Ut=0,la=0,du=0,vu=0;
   function ea(){return Lt=cl(iv),Fl=cl(cv),gl=cl(sv),$l=cl(ov),At=cl(rv),!Lt||!Fl||!gl||!$l||!At?!1:(Da=o.createBuffer(),o.bindBuffer(o.ARRAY_BUFFER,Da),o.bufferData(o.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),o.STATIC_DRAW),o.enableVertexAttribArray(0),o.vertexAttribPointer(0,2,o.FLOAT,!1,0,0),o.disable(o.DEPTH_TEST),o.disable(o.BLEND),!0)}f(ea,"build");
   function aa(){for(const X of[Cl,ce,Pl,Pt,bt])X&&(o.deleteTexture(X.tex),o.deleteFramebuffer(X.fb));Cl=null,ce=null,Pl=null,Pt=null,bt=null,sl=0}f(aa,"dropTargets");
-  function jl(){const X=Y.getBoundingClientRect(),R=renderPixelRatio(X.width,X.height,Q||limited?1:Math.min(1.5,D.current.maxDpr),Q||limited?480000:1250000),dt=Math.max(1,Math.round(X.width)),vt=Math.max(1,Math.round(X.height)),Xt=Q?.34:Math.min(1,Math.max(.4,D.current.resolution)),el=Math.max(2,Math.round(dt*R)),al=Math.max(2,Math.round(vt*R)),Dt=Math.max(2,Math.round(el*Xt)),It=Math.max(2,Math.round(al*Xt));if(el===Ut&&al===la&&Dt===du&&It===vu)return;Ut=el,la=al,du=Dt,vu=It,V.width=el,V.height=al,V.style.width=dt+"px",V.style.height=vt+"px",aa(),Cl=ta(Dt,It),ce=ta(Dt,It),Pl=ta(Dt,It);
+  function jl(){const X=Y.getBoundingClientRect(),R=Q?1:Math.min(window.devicePixelRatio||1,Math.max(1,D.current.maxDpr)),dt=Math.max(1,Math.round(X.width)),vt=Math.max(1,Math.round(X.height)),Xt=Q?.34:Math.min(1,Math.max(.4,D.current.resolution)),el=Math.max(2,Math.round(dt*R)),al=Math.max(2,Math.round(vt*R)),Dt=Math.max(2,Math.round(el*Xt)),It=Math.max(2,Math.round(al*Xt));if(el===Ut&&al===la&&Dt===du&&It===vu)return;Ut=el,la=al,du=Dt,vu=It,V.width=el,V.height=al,V.style.width=dt+"px",V.style.height=vt+"px",aa(),Cl=ta(Dt,It),ce=ta(Dt,It),Pl=ta(Dt,It);
   const Sl=Math.max(2,Dt>>2),bl=Math.max(2,It>>2);Pt=ta(Sl,bl),bt=ta(Sl,bl)}f(jl,"resize");
   let De=r?6:0,Ul=0,za=!0,Ra=!0,ze=0;
   function se(X,R){o.useProgram(X.program),o.bindFramebuffer(o.FRAMEBUFFER,R?R.fb:null),o.viewport(0,0,R?R.w:Ut,R?R.h:la)}f(se,"pass");
@@ -477,9 +474,9 @@ const r=typeof window.matchMedia=="function"&&window.matchMedia("(prefers-reduce
   const ia=Pl,Na=ce;ce=Pl,Pl=Na,sl++,se(gl,Pt),Re(ia.tex,0),o.uniform1i(gl.u.uTex,0),o.uniform2f(gl.u.uTexel,1/ia.w,1/ia.h),o.uniform1f(gl.u.uDecode,xl?0:1),o.uniform1f(gl.u.uPack,En),o.uniform1f(gl.u.uThreshold,.85),Ql();
   const Ha=f((rl,ca,Dn,pu)=>{se($l,ca),Re(rl.tex,0),o.uniform1i($l.u.uTex,0),o.uniform2f($l.u.uStep,Dn/ca.w,pu/ca.h),Ql()},"blurStep");Ha(Pt,bt,1,0),Ha(bt,Pt,0,1),Ha(Pt,bt,2.6,0),Ha(bt,Pt,0,2.6),se(At,null),Re(ia.tex,0),Re(Pt.tex,1),o.uniform1i(At.u.uScene,0),o.uniform1i(At.u.uBloom,1),o.uniform2f(At.u.uRes,Ut,la),o.uniform1f(At.u.uDecode,xl?0:1),o.uniform1f(At.u.uPack,En),o.uniform1f(At.u.uGlow,Math.max(0,R.glow)*.26),o.uniform1f(At.u.uExposure,Math.max(.05,R.exposure)),o.uniform1f(At.u.uVignette,Math.max(0,Math.min(1,R.vignette))),o.uniform1f(At.u.uScrimDir,R.scrim==="left"?1:R.scrim==="right"?2:R.scrim==="top"?3:R.scrim==="bottom"?4:0),o.uniform1f(At.u.uScrimAmt,Math.max(0,Math.min(1,R.scrimStrength))),o.uniform1f(At.u.uSeed,X*60%1e3),Ql()}f(yu,"render");
   function ua(X){for(let R=0;R<X;R++)yu(De)}f(ua,"settle");
-  function na(X){if(!za)return;if(ze=requestAnimationFrame(na),!Ra||document.hidden){Ul=0;return}if(!shouldDraw(X))return;const R=Ul?Math.min(.05,(X-Ul)/1e3):0;Ul=X,!D.current.paused&&!r&&(De+=R),yu(De)}if(f(na,"tick"),!ea()){z("build-failed");return}jl(),ua(r?16:1),r||(ze=requestAnimationFrame(na));
+  function na(X){if(!za)return;if(ze=requestAnimationFrame(na),!Ra){Ul=X;return}const R=Ul?Math.min(.05,(X-Ul)/1e3):0;Ul=X,!D.current.paused&&!r&&(De+=R),yu(De)}if(f(na,"tick"),!ea()){z("build-failed");return}jl(),ua(r?16:1),r||(ze=requestAnimationFrame(na));
   const gu=new ResizeObserver(()=>{jl(),(r||D.current.paused)&&ua(16)});gu.observe(Y);
   const An=new IntersectionObserver(X=>{var R;Ra=((R=X[0])==null?void 0:R.isIntersecting)??!0},{threshold:0});An.observe(Y);
-  const Zl=f(()=>{Ul=0},"onVisibility"),Nt=f(X=>{X.preventDefault(),za=!1,cancelAnimationFrame(ze),V.style.display="none"},"onLost"),Vt=f(()=>{if(Ut=la=du=vu=0,!ea()){z("lost");return}V.style.display="",Y.dataset.webgl="",jl(),za=!0,Ul=0,ua(r?16:1),r||(ze=requestAnimationFrame(na))},"onRestored");
+  const Zl=f(()=>{Ra=!document.hidden,Ul=0},"onVisibility"),Nt=f(X=>{X.preventDefault(),za=!1,cancelAnimationFrame(ze),V.style.display="none"},"onLost"),Vt=f(()=>{if(Ut=la=du=vu=0,!ea()){z("lost");return}V.style.display="",Y.dataset.webgl="",jl(),za=!0,Ul=0,ua(r?16:1),r||(ze=requestAnimationFrame(na))},"onRestored");
   return document.addEventListener("visibilitychange",Zl),V.addEventListener("webglcontextlost",Nt),V.addEventListener("webglcontextrestored",Vt),()=>{za=!1,cancelAnimationFrame(ze),gu.disconnect(),An.disconnect(),document.removeEventListener("visibilitychange",Zl),V.removeEventListener("webglcontextlost",Nt),V.removeEventListener("webglcontextrestored",Vt),aa(),Da&&o.deleteBuffer(Da);for(const X of[Lt,Fl,gl,$l,At])X&&o.deleteProgram(X.program)}
 }

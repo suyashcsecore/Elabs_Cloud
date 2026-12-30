@@ -1,4 +1,4 @@
-﻿/* Rotating conic edge, speckles, and sheen adapted from the supplied Shiny Button. */
+/* Rotating conic edge, speckles, and sheen adapted from the supplied Shiny Button. */
 @property --shiny-angle {
   syntax: "<angle>";
   inherits: true;

@@ -67,7 +67,7 @@ const RecentMessages = () => {
                                 <p className='text-[10px] text-[#A3A3A3] shrink-0'>{moment(message.createdAt).fromNow()}</p>
                             </div>
                             <div className='flex items-center justify-between mt-0.5 gap-1'>
-                                <p className='text-[#A3A3A3] text-[11px] truncate'>{message.text ? message.text : '📷 Media'}</p>
+                                <p className='text-[#A3A3A3] text-[11px] truncate'>{message.text ? message.text : ' Media'}</p>
                                 {!message.seen && <p className='bg-[#FF6A00] text-black font-bold w-4 h-4 flex items-center justify-center rounded-full text-[9px] shrink-0'>1</p>}
                             </div>
                         </div>

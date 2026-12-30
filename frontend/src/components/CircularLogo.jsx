@@ -2,7 +2,7 @@ import React from 'react';
 import logoImg from '../assets/elabs-logo.png';
 
 /**
- * CircularLogo: Perfectly formats and centers the E Labs emblem inside
+ * CircularLogo: Perfectly formats and centers the ELabs emblem inside
  * a crisp circular badge with calibrated zoom and seamless edge blending.
  */
 export default function CircularLogo({ size = 'md', className = '' }) {
@@ -27,7 +27,7 @@ export default function CircularLogo({ size = 'md', className = '' }) {
       {/* Scaled at 104% and centered perfectly inside the circular badge */}
       <img
         src={logoImg}
-        alt="E Labs Logo"
+        alt="ELabs Logo"
         className="w-full h-full object-contain scale-[1.04] object-center filter drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]"
       />
     </div>

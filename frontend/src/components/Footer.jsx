@@ -1,4 +1,4 @@
-﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CircularLogo from './CircularLogo';
 import './wordmark-footer.css';
@@ -10,7 +10,7 @@ const columns = [
     links: [
       ['Home', '/'],
       ['Upcoming Events', '/#events'],
-      ['Why E Labs', '/#why-elabs'],
+      ['Why ELabs', '/#why-elabs'],
       ['Community Stats', '/#community'],
     ],
   },
@@ -92,7 +92,7 @@ export default function Footer() {
           <div className="wordmark-footer__brand">
             <Link to="/" className="wordmark-footer__name">
               <CircularLogo size="sm" />
-              <span>E Labs</span>
+              <span>ELabs</span>
             </Link>
             <p>
               Official student-led technology society at Kalinga Institute of Industrial Technology (KIIT), Bhubaneswar. Building open projects, hosting hackathons, and fostering innovation.
@@ -114,11 +114,11 @@ export default function Footer() {
         </div>
 
         <div className="wordmark-footer__band">
-          <span className="wordmark-footer__identity"><span className="wordmark-footer__dot" aria-hidden="true" /> E Labs Cloud Platform</span>
-          <span>Campus 15, KIIT University · Bhubaneswar</span>
+          <span className="wordmark-footer__identity"><span className="wordmark-footer__dot" aria-hidden="true" /> ELabs Cloud Platform</span>
+          <span>Campus 15, KIIT University - Bhubaneswar</span>
         </div>
 
-        <div ref={wordmarkRef} className="wordmark-footer__art" data-wordmark role="img" aria-label="E Labs">
+        <div ref={wordmarkRef} className="wordmark-footer__art" data-wordmark role="img" aria-label="ELabs">
           <div ref={rowRef} className="wordmark-footer__row" aria-hidden="true">
             {wordmark.map((letter, index) => (
               <span key={index} className="wordmark-footer__letter" style={{ '--letter-index': index }} onPointerEnter={glint}>
@@ -134,7 +134,7 @@ export default function Footer() {
         </div>
 
         <div className="wordmark-footer__legal">
-          <span>© {new Date().getFullYear()} E Labs, KIIT Bhubaneswar</span>
+          <span>Copyright {new Date().getFullYear()} ELabs, KIIT Bhubaneswar</span>
           <span>Designed for student innovation.</span>
         </div>
       </div>

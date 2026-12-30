@@ -70,7 +70,7 @@ const Profile = () => {
                 key={tab} 
                 className={`flex-1 px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                   activeTab === tab 
-                    ? "shiny-button shiny-button--purple shiny-button--selected"
+                    ? "bg-[#FF6A00] text-black shadow-md shadow-[#FF6A00]/20" 
                     : "text-[#A3A3A3] hover:text-[#F5F5F5]"
                 }`}
               >

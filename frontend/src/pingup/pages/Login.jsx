@@ -1,12 +1,12 @@
-import React from 'react'
+import GlyphBackground from '../components/GlyphBackground';
 import { assets } from '../assets/assets'
 import { Star, ShieldCheck, Sparkles } from 'lucide-react'
 import { SignIn } from '@clerk/clerk-react'
-import '../../components/auth-control-glow.css'
 
 const Login = () => {
   return (
-    <div className='min-h-screen flex flex-col md:flex-row bg-[#0B0B0C] text-[#F5F5F5] relative overflow-hidden'>
+    <div className='min-h-screen flex flex-col md:flex-row bg-[#0B0B0C] text-[#F5F5F5] relative isolate overflow-hidden'>
+      <GlyphBackground />
       {/* Warm amber/orange ambient background bloom */}
       <div className='absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[450px] bg-gradient-to-tr from-[#FF6A00]/15 via-[#FF8C32]/10 to-transparent rounded-full blur-3xl pointer-events-none' />
 
@@ -66,17 +66,17 @@ const Login = () => {
             signUpFallbackRedirectUrl="/chitchat"
             appearance={{
               elements: {
-                rootBox: "w-full auth-clerk-glow",
+                rootBox: "w-full focus-within:shadow-[0_0_24px_#ff6a0020]",
                 card: "bg-transparent shadow-none border-0 p-0 text-[#F5F5F5] w-full",
                 headerTitle: "hidden",
                 headerSubtitle: "hidden",
-                socialButtonsBlockButton: "portal-clerk-social bg-[#18181A] hover:bg-[#252528] text-[#F5F5F5] border border-[#292929] hover:border-[#FF6A00]/50 rounded-xl py-3 text-xs font-semibold transition-all shadow-sm",
+                socialButtonsBlockButton: "hover:shadow-[0_0_16px_#ff6a0030] bg-[#18181A] hover:bg-[#252528] text-[#F5F5F5] border border-[#292929] hover:border-[#FF6A00]/50 rounded-xl py-3 text-xs font-semibold transition-all shadow-sm",
                 socialButtonsBlockButtonText: "text-[#F5F5F5] font-medium text-xs",
                 dividerLine: "bg-[#292929]",
                 dividerText: "text-[#A3A3A3] text-xs uppercase font-medium",
                 formFieldLabel: "text-[#A3A3A3] text-xs font-semibold tracking-wide",
                 formFieldInput: "bg-[#18181A] border border-[#292929] text-[#F5F5F5] placeholder-slate-500 focus:border-[#FF6A00] rounded-xl text-xs py-3",
-                formButtonPrimary: "portal-clerk-primary bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black font-bold text-xs py-3 rounded-xl shadow-lg shadow-[#FF6A00]/20 active:scale-95 transition",
+                formButtonPrimary: "hover:shadow-[0_0_20px_#ff6a0040] bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black font-bold text-xs py-3 rounded-xl shadow-lg shadow-[#FF6A00]/20 active:scale-95 transition",
                 footerActionText: "text-[#A3A3A3] text-xs",
                 footerActionLink: "text-[#FF6A00] hover:underline font-semibold text-xs",
                 identityPreviewText: "text-[#F5F5F5] text-xs",

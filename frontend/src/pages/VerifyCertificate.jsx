@@ -1,33 +1,50 @@
+import CertificateActions from '../components/CertificateActions';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { certificateApi } from '../api/client';
-import { Award, CheckCircle2, XCircle, Calendar, MapPin, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowLeft } from 'lucide-react';
 import CircularLogo from '../components/CircularLogo';
 
 export default function VerifyCertificate() {
   const { code } = useParams();
+  return <>
+    <form className="mx-auto w-full max-w-xl px-4 pt-8" onSubmit={e => {
+      e.preventDefault();
+      const value = e.currentTarget.elements.credential.value.trim();
+      const id = value.split('/verify/').pop().split(/[?#]/)[0].trim().toUpperCase();
+      if (id) window.location.assign('/verify/' + encodeURIComponent(id));
+    }}>
+      <label className="block font-bold mb-2" htmlFor="credential">Verify an ELabs certificate</label>
+      <div className="flex gap-2">
+        <input className="min-w-0 flex-1 border rounded-xl p-3" id="credential" name="credential" required
+          defaultValue={code || ''} placeholder="Certificate ID or verification link" />
+        <button className="bg-orange-500 text-black px-5 font-bold rounded-xl">Verify</button>
+      </div>
+      {!code && <p className="mt-3">Enter the code printed on the certificate to check its current status.</p>}
+    </form>
+    {code && <VerificationResult key={code} code={code} />}
+  </>;
+}
+
+function VerificationResult({ code }) {
   const [cert, setCert] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (code) {
-      verifyCode(code);
-    }
+    let active = true;
+    certificateApi.verify(encodeURIComponent(code))
+      .then(res => {
+        if (active) setCert(res.certificate);
+      })
+      .catch(err => {
+        if (active) setError(err.message || 'Invalid or unverified certificate code.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, [code]);
-
-  const verifyCode = async (verificationCode) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await certificateApi.verify(verificationCode);
-      setCert(res.certificate);
-    } catch (err) {
-      setError(err.message || 'Invalid or unverified certificate code.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
@@ -35,10 +52,10 @@ export default function VerifyCertificate() {
         <div className="text-center mb-8">
           <CircularLogo size="lg" className="mx-auto mb-4" />
           <h1 className="text-2xl font-black text-[#F5F5F5] tracking-tight">
-            Evantra Certificate Verification
+            ELabs Certificate Verification
           </h1>
           <p className="text-sm text-[#A3A3A3] mt-1">
-            KIIT University · Bhubaneswar
+            KIIT University - Bhubaneswar
           </p>
         </div>
 
@@ -57,13 +74,18 @@ export default function VerifyCertificate() {
               Tested Code: {code}
             </div>
           </div>
+        ) : cert && cert.status !== 'VALID' ? (
+          <div role="alert" className="rounded-xl border border-red-800 p-5 text-red-300">
+            <h2 className="font-bold">Certificate status: {cert.status}</h2>
+            <p>This credential is no longer valid. Contact the event organizer for assistance.</p>
+          </div>
         ) : cert ? (
           <div className="space-y-6">
             <div className="bg-emerald-950/20 border border-emerald-800/40 rounded-xl p-4 flex items-center gap-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 flex-shrink-0" />
               <div>
                 <div className="text-sm font-bold text-emerald-300">Authentic Credential Verified</div>
-                <div className="text-xs text-emerald-400/80">Issued by Evantra Official System</div>
+                <div className="text-xs text-emerald-400/80">ELabs - Participation</div>
               </div>
             </div>
 
@@ -94,6 +116,7 @@ export default function VerifyCertificate() {
                   Verification Code: {cert.verification_code}
                 </div>
               </div>
+              <CertificateActions cert={cert} />
             </div>
           </div>
         ) : null}

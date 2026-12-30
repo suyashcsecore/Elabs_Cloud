@@ -1,5 +1,5 @@
 -- ============================================================================
--- E Labs EventHub: Migration 003
+-- ELabs EventHub: Migration 003
 -- Comprehensive Platform Extensions:
 -- Domains, Extended Roles, Event Rooms, Announcements, Resources,
 -- Discussions, Attendance Sessions & Records, Certificates, Notifications,

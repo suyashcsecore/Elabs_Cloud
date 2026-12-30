@@ -7,18 +7,17 @@ import QRCode from 'qrcode';
 import {
   QrCode,
   Users,
-  CheckCircle2,
   RefreshCw,
   ArrowLeft,
   Maximize2,
-  Minimize2,
   Radio,
   Clock,
   Sparkles,
   Award,
 } from 'lucide-react';
-import RouteLoading from '../components/RouteLoading';
+import Skeleton from '../components/Skeleton';
 import { certificateApi } from '../api/client';
+import CertificateDesigner from '../components/CertificateDesigner';
 
 export default function EventLiveRoom() {
   const { eventId } = useParams();
@@ -29,22 +28,31 @@ export default function EventLiveRoom() {
   const [attendees, setAttendees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [qrDataUrl, setQrDataUrl] = useState('');
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const projector = useRef(null);
+  const roll = useRef(null);
   const [refreshingToken, setRefreshingToken] = useState(false);
   const [issuingCerts, setIssuingCerts] = useState(false);
-  const roomContainerRef = useRef(null);
+  const [emailAt, setEmailAt] = useState('');
+  const [template, setTemplate] = useState(null);
+  const [replace, setReplace] = useState(false);
+  const [rolls, setRolls] = useState({});
+
 
   const handleIssueCertificates = async () => {
     if (totalAttended === 0) {
       toast.error('No verified attendees to issue certificates to.');
       return;
     }
-    if (!window.confirm(`Issue verified participation certificates to all ${totalAttended} attendees?`)) {
+    if (emailAt && !(Date.parse(emailAt) > Date.now())) {
+      toast.error('Choose a future email time or clear it to queue immediately.');
+      return;
+    }
+    if (!window.confirm(`${template && replace ? 'Update existing designs and issue missing certificates for' : 'Issue missing certificates for'} ${totalAttended} attendees?`)) {
       return;
     }
     try {
       setIssuingCerts(true);
-      const res = await certificateApi.issueForEvent(eventId);
+      const res = await certificateApi.issueForEvent(eventId, template, Boolean(template && replace), rolls, emailAt ? new Date(emailAt).toISOString() : null);
       toast.success(res.message || 'Certificates successfully issued!');
     } catch (err) {
       toast.error(err.message || 'Failed to issue certificates.');
@@ -80,10 +88,9 @@ export default function EventLiveRoom() {
     try {
       // Direct Web URL: Works with ANY normal phone camera app (iPhone Camera, Google Lens, Samsung Camera)
       // AND works seamlessly inside the built-in in-app scanner!
-      const directUrl = new URL('/scan', window.location.origin);
-      directUrl.search = new URLSearchParams({ eventId, token }).toString();
+      const directUrl = `${window.location.origin}/scan?eventId=${eventId}&token=${token}`;
 
-      const url = await QRCode.toDataURL(directUrl.href, {
+      const url = await QRCode.toDataURL(directUrl, {
         width: 440,
         margin: 2,
         color: {
@@ -112,15 +119,27 @@ export default function EventLiveRoom() {
     }
   };
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      roomContainerRef.current?.requestFullscreen?.();
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen?.();
-      setIsFullscreen(false);
+  const showProjector = async () => {
+    if (!qrDataUrl) return;
+    roll.current.open = false;
+    const screen = projector.current;
+    screen.showModal();
+    try {
+      await screen.firstElementChild.requestFullscreen();
+    } catch {
+      // The modal covers the viewport when native fullscreen is unavailable.
     }
   };
+
+  useEffect(() => {
+    const screen = projector.current;
+    if (!screen) return;
+    const onExit = () => {
+      if (!document.fullscreenElement && screen.open) screen.close();
+    };
+    document.addEventListener('fullscreenchange', onExit);
+    return () => document.removeEventListener('fullscreenchange', onExit);
+  }, [loading]);
 
   useEffect(() => {
     fetchRoom();
@@ -138,10 +157,20 @@ export default function EventLiveRoom() {
   const totalRegistered = attendees.length;
   const attendanceRate = totalRegistered > 0 ? Math.round((totalAttended / totalRegistered) * 100) : 0;
 
-  if (loading) return <RouteLoading>Loading event room?</RouteLoading>;
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12 space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <Skeleton className="h-[460px] rounded-3xl" />
+          <Skeleton className="h-[460px] rounded-3xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div ref={roomContainerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 bg-transparent transition-colors">
+    <div  className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 bg-transparent transition-colors">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div>
@@ -174,14 +203,25 @@ export default function EventLiveRoom() {
           </button>
 
           <button
-            onClick={toggleFullscreen}
+            onClick={showProjector} disabled={!qrDataUrl}
             className="inline-flex items-center justify-center p-2.5 rounded-2xl glass-panel text-slate-700 dark:text-slate-200 hover:text-orange-500 transition-all cursor-pointer shadow-sm"
             title="Toggle Projector Fullscreen Mode"
           >
-            {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+            <Maximize2 className="w-5 h-5" />
           </button>
         </div>
       </div>
+
+      <dialog ref={projector} aria-label="Attendance QR only. Press Escape or click to exit."
+        className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none bg-white p-0 backdrop:bg-white">
+        <button type="button" aria-label="Exit QR presentation" className="grid h-full w-full place-items-center bg-white"
+          onClick={async () => {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            projector.current?.close();
+          }}>
+          {qrDataUrl && <img src={qrDataUrl} alt="Attendance QR" className="w-[94vmin] h-[94vmin] object-contain" />}
+        </button>
+      </dialog>
 
       {/* Main Grid: Projector QR Screen + Live Check-In Feed */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -218,7 +258,7 @@ export default function EventLiveRoom() {
           </div>
 
           {/* Organizer & Admin Only: Manual Check-In Credentials (hidden in projector fullscreen) */}
-          {!isFullscreen && (user?.role === 'ORGANIZER' || user?.role === 'ADMIN') && (
+          {(user?.role === 'ORGANIZER' || user?.role === 'ADMIN') && (
             <div className="w-full max-w-md p-4 rounded-2xl bg-[#121214] border border-[#292929] text-left space-y-2.5">
               <div className="text-[10px] font-bold uppercase tracking-wider text-[#FF6A00]">
                 Organizer / Admin Only &middot; Manual Check-In Codes
@@ -234,7 +274,7 @@ export default function EventLiveRoom() {
                     navigator.clipboard?.writeText(eventId);
                     toast.success('Event ID copied!');
                   }}
-                  className="shiny-button shiny-button--orange px-2.5 py-1 text-[10px] font-bold shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-[#0B0B0C] text-[10px] font-bold shrink-0 cursor-pointer"
                 >
                   Copy
                 </button>
@@ -252,7 +292,7 @@ export default function EventLiveRoom() {
                       toast.success('Room Attendance Token copied!');
                     }
                   }}
-                  className="shiny-button shiny-button--orange px-2.5 py-1 text-[10px] font-bold shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-[#0B0B0C] text-[10px] font-bold shrink-0 cursor-pointer"
                 >
                   Copy
                 </button>
@@ -261,8 +301,7 @@ export default function EventLiveRoom() {
           )}
 
           {/* Real-time stats bar (hidden in projector fullscreen) */}
-          {!isFullscreen && (
-            <div className="grid grid-cols-3 gap-3 w-full max-w-md">
+          <div className="grid grid-cols-3 gap-3 w-full max-w-md">
               <div className="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Registered</span>
                 <span className="text-xl font-black text-slate-800 dark:text-white">{totalRegistered}</span>
@@ -276,7 +315,6 @@ export default function EventLiveRoom() {
                 <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">{attendanceRate}%</span>
               </div>
             </div>
-          )}
         </div>
 
         {/* Right Column: Live Attendees Roll */}
@@ -290,7 +328,7 @@ export default function EventLiveRoom() {
               <button
                 onClick={handleIssueCertificates}
                 disabled={issuingCerts || totalAttended === 0}
-                className="shiny-button shiny-button--orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold disabled:opacity-40 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FF6A00] hover:bg-[#FF8A30] text-black disabled:opacity-40 transition-all cursor-pointer shadow-sm"
                 title="Issue Participation Certificates"
               >
                 <Award className="w-3.5 h-3.5" />
@@ -302,56 +340,31 @@ export default function EventLiveRoom() {
             </div>
           </div>
 
-          {attendees.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400">
-              <Users className="w-12 h-12 mb-2 opacity-30" />
-              <p className="text-sm font-semibold">No participants registered yet.</p>
-            </div>
-          ) : (
-            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-              {attendees.map((attendee) => (
-                <div
-                  key={attendee.registration_id}
-                  className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
-                    attendee.attended
-                      ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/30 shadow-sm'
-                      : 'bg-white/40 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800/60 opacity-60'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 ${
-                        attendee.attended
-                          ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {attendee.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                        {attendee.name}
-                      </p>
-                      <p className="text-xs text-slate-400 truncate">{attendee.email}</p>
-                    </div>
-                  </div>
-
-                  <div className="text-right flex-shrink-0">
-                    {attendee.attended ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Present</span>
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-semibold text-slate-400">
-                        Pending scan
-                      </span>
-                    )}
-                  </div>
-                </div>
+          <details ref={roll} className="shrink-0 max-h-40 overflow-y-auto">
+            <summary className="cursor-pointer py-3 font-semibold">
+              Checked-in participants ({totalAttended})
+            </summary>
+            {totalAttended === 0 && <p>No check-ins yet.</p>}
+            <ul className="divide-y divide-slate-500/20">
+              {attendees.filter(a => a.attended).map(a => (
+                <li key={a.registration_id} className="py-2 break-words">{a.name}</li>
               ))}
-            </div>
-          )}
+            </ul>
+          </details>
+          <label className="text-sm my-2">Email new certificates after (local time)
+            <input className="block w-full border rounded p-1" type="datetime-local" value={emailAt}
+              onChange={e => setEmailAt(e.target.value)} />
+            <small>Leave blank to queue immediately. Portal access starts now.</small>
+          </label>
+          <div className="overflow-y-auto shrink-0 max-h-72">
+            <CertificateDesigner attendees={attendees} rolls={rolls} setRolls={setRolls}
+              date={roomData?.startAt} location={roomData?.location}
+              design={template} onChange={setTemplate} title={roomData?.title || 'Event name'} />
+          </div>
+          {template && <label className="my-2 text-sm">
+            <input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} /> Update existing valid certificates for checked-in attendees (keeps IDs)
+          </label>}
+
         </div>
       </div>
     </div>

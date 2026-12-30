@@ -1,5 +1,5 @@
 /**
- * E Labs EventHub - Comprehensive End-to-End Acceptance & Verification Test Suite
+ * ELabs EventHub - Comprehensive End-to-End Acceptance & Verification Test Suite
  * Validates:
  * 1. Health check & database connection
  * 2. Public Event Discovery
@@ -15,7 +15,7 @@ const BASE_URL = 'http://localhost:5000';
 
 async function runEventHubTestSuite() {
   console.log('================================================================');
-  console.log(' Starting E Labs EventHub Acceptance Test Suite');
+  console.log(' Starting ELabs EventHub Acceptance Test Suite');
   console.log(' Target Base URL:', BASE_URL);
   console.log('================================================================\n');
 
@@ -113,7 +113,7 @@ async function runEventHubTestSuite() {
           'Content-Type': 'application/json',
           Cookie: studentCookie,
         },
-        body: JSON.stringify({ message: 'Hello E Labs community from automated test!' }),
+        body: JSON.stringify({ message: 'Hello ELabs community from automated test!' }),
       });
       const data = await res.json();
       if (res.status !== 201 || !data.discussion?.message) {

@@ -85,7 +85,7 @@ const UserCard = ({user}) => {
                 className={`w-full py-2 rounded-lg flex justify-center items-center gap-2 text-xs font-semibold transition active:scale-95 cursor-pointer ${
                     isFollowing
                         ? 'bg-[#18181A] text-[#A3A3A3] border border-[#292929] cursor-not-allowed'
-                        : 'shiny-button shiny-button--purple'
+                        : 'bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black shadow-lg shadow-[#FF6A00]/20'
                 }`}
             >
                 <UserPlus className='w-3.5 h-3.5'/> {isFollowing ? 'Following' : 'Follow'}

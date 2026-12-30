@@ -22,7 +22,7 @@ import {
   QrCode,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import RouteLoading from '../components/RouteLoading';
+import Skeleton from '../components/Skeleton';
 
 export default function EventDetail() {
   const { eventId } = useParams();
@@ -32,6 +32,26 @@ export default function EventDetail() {
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [reminder, setReminder] = useState(null);
+  useEffect(() => {
+    if (!isStudent) return;
+    let active = true;
+    registrationApi.reminder(eventId).then(data => {
+      if (active) setReminder({...data, eventId});
+    }).catch(() => {});
+    return () => {active = false;};
+  }, [eventId, isStudent, user?.id]);
+
+  async function toggleReminder() {
+    try {
+      const data = await registrationApi.reminder(eventId, reminder.due ? 'DELETE' : 'POST');
+      setReminder({...data,eventId});
+      toast.success(data.due ? 'Reminder requested. No seat reserved.' : 'Reminder cancelled.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
   const [submitting, setSubmitting] = useState(false);
   const [timeLeft, setTimeLeft] = useState('');
   const [isPastDeadline, setIsPastDeadline] = useState(false);
@@ -107,6 +127,7 @@ export default function EventDetail() {
     setSubmitting(true);
     try {
       await registrationApi.register(eventId);
+      setReminder(null);
       triggerConfetti();
       toast.success('Seat confirmed! Your registration was saved atomically.');
       await fetchEvent();
@@ -142,7 +163,24 @@ export default function EventDetail() {
     toast.success('Event link copied to clipboard!');
   };
 
-  if (loading) return <RouteLoading>Loading event?</RouteLoading>;
+  if (loading) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+        <Skeleton className="h-6 w-36 rounded-xl" />
+        <div className="bg-[#121214] border border-[#292929] rounded-3xl p-8 sm:p-12 space-y-8 w-full">
+          <Skeleton className="h-8 w-1/4 rounded-xl" />
+          <Skeleton className="h-12 w-3/4 rounded-2xl" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+          </div>
+          <Skeleton className="h-40 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
@@ -154,7 +192,7 @@ export default function EventDetail() {
           </p>
           <Link
             to="/"
-            className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-6 py-3 font-bold text-sm transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-lg shadow-[#FF6A00]/20 transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Events
@@ -172,7 +210,7 @@ export default function EventDetail() {
       return (
         <button
           onClick={() => navigate('/login')}
-          className="shiny-button shiny-button--orange w-full inline-flex items-center justify-center gap-2.5 py-4 font-bold hover:-translate-y-0.5 transition-all cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2.5 py-4 rounded-2xl font-bold text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-xl shadow-[#FF6A00]/25 hover:-translate-y-0.5 transition-all cursor-pointer"
         >
           <LogIn className="w-5 h-5" />
           <span>Login to Register</span>
@@ -195,7 +233,7 @@ export default function EventDetail() {
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <Link
               to={`/events/${eventId}/room`}
-              className="shiny-button shiny-button--orange flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold transition-all"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-black bg-[#FF6A00] hover:bg-[#FF8C32] rounded-2xl transition-all shadow-md shadow-[#FF6A00]/20"
             >
               <Radio className="w-4 h-4 animate-pulse" />
               <span>Enter Event Room</span>
@@ -231,14 +269,22 @@ export default function EventDetail() {
     }
 
     return (
+      <>
       <button
         onClick={handleRegister}
         disabled={submitting}
-        className="shiny-button shiny-button--orange w-full py-4 font-extrabold hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-base"
+        className="w-full py-4 rounded-2xl font-extrabold text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-xl shadow-[#FF6A00]/25 hover:shadow-[#FF6A00]/40 hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 text-base"
       >
         <Sparkles className="w-5 h-5 text-black" />
         <span>{submitting ? 'Securing Row-Lock & Reserving...' : 'Register Now (Instant Confirmation)'}</span>
       </button>
+      {reminder?.enabled && reminder.eventId === eventId && isStudent &&
+        (reminder.due || Date.parse(event.registration_deadline) > Date.now() + 3600000) && (
+        <button className="mt-3 w-full text-sm underline" disabled={submitting} onClick={toggleReminder}>
+          {reminder.due ? 'Cancel email reminder' : 'Remind me by email in 1 hour'}
+        </button>
+      )}
+      </>
     );
   };
 
@@ -276,7 +322,7 @@ export default function EventDetail() {
             {(user?.role === 'ORGANIZER' || user?.role === 'ADMIN') && (
               <Link
                 to={`/events/${event.id}/room`}
-                className="shiny-button shiny-button--orange inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] shadow-md shadow-[#FF6A00]/20 transition-all cursor-pointer"
               >
                 <Radio className="w-3.5 h-3.5 text-black animate-pulse" />
                 <span>Open Live Room & QR</span>

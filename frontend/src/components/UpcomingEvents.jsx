@@ -50,7 +50,7 @@ export default function UpcomingEvents({
             {/* Short orange underline below heading */}
             <div className="w-16 h-[3px] bg-[#FF6A00] rounded-full mt-2.5" />
             <p className="text-sm text-[#A3A3A3] mt-3 max-w-2xl leading-relaxed">
-              Browse live workshops, 24-hour hackathons, and technical talks hosted by E Labs at KIIT University. Filter by category, reserve your seat in one click, and earn verified certificates upon attendance.
+              Browse live workshops, 24-hour hackathons, and technical talks hosted by ELabs at KIIT University. Filter by category, reserve your seat in one click, and earn verified certificates upon attendance.
             </p>
           </div>
 
@@ -101,7 +101,7 @@ export default function UpcomingEvents({
         </div>
         {loadError && (
           <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 text-sm text-neutral-300">
-            <span>Couldn’t load the event results.</span>
+            <span>Couldn't load the event results.</span>
             <button type="button" onClick={retryLoad} className="shiny-button shiny-button--orange px-4 py-2">
               Retry
             </button>

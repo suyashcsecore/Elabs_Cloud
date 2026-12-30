@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Calendar, MapPin, Sparkles } from 'lucide-react';
 import SpotlightOrbitalBackground from './SpotlightOrbitalBackground';
 import SpotlightPopup from './SpotlightPopup';

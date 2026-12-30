@@ -1,26 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { notificationApi } from '../api/client';
 import { Bell, CheckCheck, ExternalLink, Calendar, CheckCircle, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import NavGlowButton from './NavGlowButton';
-import './notification-center.css';
 
 export default function NotificationCenter() {
-  const centerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    if (!open) return;
-
-    function closeOnOutsidePress(event) {
-      if (!centerRef.current?.contains(event.target)) setOpen(false);
-    }
-
-    document.addEventListener('pointerdown', closeOnOutsidePress, true);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
-  }, [open]);
 
   useEffect(() => {
     fetchNotifications();
@@ -61,7 +48,7 @@ export default function NotificationCenter() {
   };
 
   return (
-    <div ref={centerRef} className="relative">
+    <div className="relative">
       <NavGlowButton
         type="button"
         always
@@ -79,8 +66,8 @@ export default function NotificationCenter() {
       </NavGlowButton>
 
       {open && (
-        <div className="notification-glass absolute right-0 z-50 mt-3 w-80 max-w-[calc(100vw-4.5rem)] overflow-hidden rounded-2xl py-3 sm:w-96">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
+        <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-[#121212] border border-[#2B2B2B] rounded-2xl shadow-2xl py-3 z-50 overflow-hidden">
+          <div className="px-4 py-2 border-b border-[#292929] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="font-bold text-[#F5F5F5] text-sm">Notifications</span>
               {unreadCount > 0 && (
@@ -100,10 +87,9 @@ export default function NotificationCenter() {
             )}
           </div>
 
-          <div className="max-h-80 divide-y divide-white/10 overflow-y-auto">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[#202020]">
             {notifications.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 p-7 text-center text-xs text-slate-300">
-                <span className="notification-glass__empty-icon" aria-hidden="true"><Bell size={16} /></span>
+              <div className="p-8 text-center text-xs text-[#71717A]">
                 No notifications yet.
               </div>
             ) : (
@@ -111,7 +97,7 @@ export default function NotificationCenter() {
                 <div
                   key={n.id}
                   onClick={() => markSingleRead(n.id)}
-                  className={`p-3.5 hover:bg-white/10 transition-colors cursor-pointer flex items-start gap-3 ${
+                  className={`p-3.5 hover:bg-[#181818] transition-colors cursor-pointer flex items-start gap-3 ${
                     !n.is_read ? 'bg-[#FF6A00]/5' : ''
                   }`}
                 >

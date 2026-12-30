@@ -43,7 +43,7 @@ export default function CallToAction({ onExploreClick }) {
             to="/register"
             className="shiny-button shiny-button--purple inline-flex items-center gap-2 px-6 py-3.5 bg-transparent hover:bg-[#141414] border border-[#292929] hover:border-[#A3A3A3] text-[#F5F5F5] font-semibold text-sm sm:text-base hover:scale-[1.02] transition-all"
           >
-            <span>Join E Labs</span>
+            <span>Join ELabs</span>
           </Link>
         </div>
       </motion.div>

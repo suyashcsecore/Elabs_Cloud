@@ -17,10 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
-import FernhollowBackground from '../components/FernhollowBackground';
-import NavGlowButton from '../components/NavGlowButton';
-import { tiltGlass, resetGlass } from '../lib/tilt-glass';
-import './my-registrations.css';
+import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
 
 export default function MyRegistrations() {
   const toast = useToast();
@@ -90,10 +87,13 @@ export default function MyRegistrations() {
 
   return (
     <div
-      className="relative isolate min-h-[calc(100vh-5rem)] overflow-clip bg-[#030408] py-12 text-[#F5F5F5] md:py-16"
+      className="min-h-[calc(100vh-5rem)] bg-[#0B0B0C] bg-repeat text-[#F5F5F5] py-12 md:py-16 relative overflow-hidden"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${blueDoodleBg})`,
+        backgroundSize: '360px auto',
+      }}
     >
-      <FernhollowBackground />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-8 border-b border-[#292929]">
           <div>
@@ -111,7 +111,7 @@ export default function MyRegistrations() {
 
           <Link
             to="/scan"
-            className="shiny-button shiny-button--orange inline-flex items-center gap-2.5 px-5 py-3 font-extrabold text-xs sm:text-sm transition-all hover:scale-105 cursor-pointer"
+            className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-500/20 transition-all hover:scale-105 cursor-pointer"
           >
             <QrCode className="w-4 h-4" />
             <span>Open Check-In Scanner</span>
@@ -119,29 +119,35 @@ export default function MyRegistrations() {
         </div>
 
         {/* Tab Filters */}
-        <div className="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter registrations">
+        <div className="flex items-center gap-2 mb-8">
           {[
-            { key: 'upcoming', label: 'My Registered Events', icon: Ticket, glowColor: 'orange' },
-            { key: 'past', label: 'Past Attended', icon: Clock, glowColor: 'purple' },
-            { key: 'cancelled', label: 'Cancelled', icon: X, glowColor: 'red' },
+            { key: 'upcoming', label: 'My Registered Events' },
+            { key: 'past', label: 'Past Attended' },
+            { key: 'cancelled', label: 'Cancelled' },
           ].map((tab) => {
             const count = getTabCount(tab.key);
             const isActive = activeTab === tab.key;
-            const Icon = tab.icon;
             return (
-              <NavGlowButton
+              <button
                 key={tab.key}
-                type="button"
-                aria-pressed={isActive}
-                always={isActive}
-                glowColor={tab.glowColor}
                 onClick={() => setActiveTab(tab.key)}
-                className="registration-filter"
+                className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/25'
+                    : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
+                }`}
               >
-                <Icon size={15} aria-hidden="true" />
                 <span>{tab.label}</span>
-                <span className="registration-filter__count">{count}</span>
-              </NavGlowButton>
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                    isActive
+                      ? 'bg-black/30 text-white'
+                      : 'bg-white/10 text-slate-300'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
             );
           })}
         </div>
@@ -152,19 +158,14 @@ export default function MyRegistrations() {
             <Skeleton className="h-28 w-full rounded-3xl" count={3} />
           </div>
         ) : filteredRegistrations.length === 0 ? (
-          <div
-            className="tilt-glass registration-glass--empty mx-auto max-w-md rounded-3xl px-6 py-12 text-center sm:p-14"
-            onPointerMove={tiltGlass}
-            onPointerLeave={resetGlass}
-            onPointerCancel={resetGlass}
-          >
-            <div className="registration-glass__ticket mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl" aria-hidden="true">
+          <div className="p-16 rounded-3xl bg-[#0f1118] border border-white/10 text-center max-w-md mx-auto shadow-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
               <Ticket className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-white mb-2">
               {activeTab === 'upcoming' ? 'No Registered Events Yet' : `No ${activeTab} registrations`}
             </h3>
-            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
+            <p className="text-xs text-slate-400 mb-6 leading-relaxed">
               {activeTab === 'upcoming'
                 ? "You haven't reserved seats for any events yet. Browse our published campus workshops and hackathons to register."
                 : activeTab === 'cancelled'
@@ -174,7 +175,7 @@ export default function MyRegistrations() {
             {activeTab === 'upcoming' && (
               <Link
                 to="/#events"
-                className="shiny-button shiny-button--orange inline-flex items-center gap-2 px-5 py-2.5 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 shadow-lg shadow-orange-500/25 transition-all"
               >
                 Browse & Register For Events <ArrowRight className="w-4 h-4" />
               </Link>
@@ -189,10 +190,7 @@ export default function MyRegistrations() {
               return (
                 <div
                   key={reg.registration_id}
-                  className="tilt-glass rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 group"
-                  onPointerMove={tiltGlass}
-                  onPointerLeave={resetGlass}
-                  onPointerCancel={resetGlass}
+                  className="rounded-3xl bg-[#0f1118] border border-white/10 hover:border-orange-500/40 p-6 sm:p-7 shadow-xl hover:shadow-2xl transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden group"
                 >
                   <div className="space-y-3 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -264,7 +262,7 @@ export default function MyRegistrations() {
                     {isActive && activeTab === 'upcoming' && !isAttended && (
                       <Link
                         to="/scan"
-                        className="shiny-button shiny-button--orange flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold transition-all cursor-pointer"
+                        className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20 transition-all cursor-pointer"
                       >
                         <QrCode className="w-4 h-4" />
                         <span>Scan In Room</span>

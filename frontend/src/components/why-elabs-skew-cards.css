@@ -1,4 +1,4 @@
-﻿.why-skew-grid {
+.why-skew-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 320px));
   justify-content: center;

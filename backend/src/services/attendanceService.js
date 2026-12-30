@@ -55,6 +55,7 @@ const openEventRoom = async (eventId, organizerId, userRole) => {
   return {
     eventId,
     title: event.title,
+    startAt: event.start_at,
     location: event.location,
     attendanceToken: token,
     isRoomActive: true,

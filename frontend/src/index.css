@@ -15,7 +15,7 @@
   }
 }
 
-/* Authentic E Labs Design Tokens: Near-black, Charcoal, Vibrant Orange, Warm Amber */
+/* Authentic ELabs Design Tokens: Near-black, Charcoal, Vibrant Orange, Warm Amber */
 .bg-deep-black {
   background-color: #0B0B0C;
 }
@@ -160,3 +160,5 @@ a[class*="from-orange-500"]:active {
   text-decoration: none !important;
   cursor: pointer !important;
 }
+
+html { scrollbar-gutter: stable; }

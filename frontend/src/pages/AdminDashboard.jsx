@@ -1,3 +1,5 @@
+import ActivityChart from '../components/ActivityChart';
+import CertificateHistory from '../components/CertificateHistory';
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
@@ -149,6 +151,8 @@ export default function AdminDashboard() {
           Monitor registration velocity, manage student and organizer privileges, and review system stats.
         </p>
       </div>
+      <CertificateHistory />
+      <ActivityChart />
 
       {/* Metrics Cards */}
       {loading ? (
@@ -169,7 +173,7 @@ export default function AdminDashboard() {
                 {summary.usersByRole?.total || 0}
               </div>
               <div className="text-xs text-[#A3A3A3] mt-2">
-                {summary.usersByRole?.student || 0} Students • {summary.usersByRole?.organizer || 0} Organizers
+                {summary.usersByRole?.student || 0} Students / {summary.usersByRole?.organizer || 0} Organizers
               </div>
             </div>
 
@@ -535,7 +539,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={handleConfirmAction}
                 disabled={submittingAction}
-                className="shiny-button shiny-button--orange px-5 py-2 text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 text-sm font-bold text-[#0B0B0C] bg-[#FF6A00] hover:bg-[#FF8C32] rounded-xl shadow-md shadow-orange-950/30 transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submittingAction ? 'Updating...' : 'Confirm Action'}
               </button>

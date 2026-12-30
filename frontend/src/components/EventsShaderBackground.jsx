@@ -1,7 +1,6 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { WebGLRenderer } from 'three';
 import { createAsteroidScene } from './createAsteroidScene';
-import { createFrameBudget, hasLimitedGraphicsBudget, renderPixelRatio } from '../lib/render-budget';
 
 export default function EventsShaderBackground() {
   const canvasRef = useRef(null);
@@ -11,8 +10,6 @@ export default function EventsShaderBackground() {
     const section = canvas.closest('section');
     if (!section) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const limited = hasLimitedGraphicsBudget();
-    const shouldDraw = createFrameBudget(limited ? 30 : 60);
     let renderer;
     let scene;
     let frame = 0;
@@ -50,7 +47,7 @@ export default function EventsShaderBackground() {
       if (!scene || contextLost) return;
       const { clientWidth, clientHeight } = canvas;
       if (!clientWidth || !clientHeight) return;
-      const scale = renderPixelRatio(clientWidth, clientHeight, limited ? 1 : 1.5, limited ? 450000 : 1000000);
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5, 1440 / Math.max(clientWidth, clientHeight));
       scene.resize(Math.round(clientWidth * scale), Math.round(clientHeight * scale), scale);
       markScroll();
     }
@@ -58,10 +55,6 @@ export default function EventsShaderBackground() {
     function render(now) {
       frame = 0;
       if (contextLost || !visible || document.hidden) return;
-      if (!motion.matches && !shouldDraw(now)) {
-        frame = requestAnimationFrame(render);
-        return;
-      }
       if (!scene) {
         try {
           renderer ||= new WebGLRenderer({ canvas, antialias: false, alpha: false });

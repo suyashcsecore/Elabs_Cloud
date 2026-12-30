@@ -49,7 +49,7 @@ const PostCard = ({post}) => {
                     <span className='font-bold text-sm text-[#F5F5F5]'>{post.user.full_name}</span>
                     <BadgeCheck className='w-4 h-4 text-[#FF6A00]'/>
                 </div>
-                <div className='text-[#A3A3A3] text-xs'>@{post.user.username} • {moment(post.createdAt).fromNow()}</div>
+                <div className='text-[#A3A3A3] text-xs'>@{post.user.username} - {moment(post.createdAt).fromNow()}</div>
             </div>
         </div>
          {/* Content */}

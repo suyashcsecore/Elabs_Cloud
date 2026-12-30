@@ -120,7 +120,7 @@ const ChatBox = () => {
               <input type="file" id='image' accept="image/*" hidden onChange={(e)=>setImage(e.target.files[0])}/>
             </label>
 
-            <button onClick={sendMessage} className='shiny-button shiny-button--purple p-2 hover:opacity-90 active:scale-95 transition cursor-pointer font-bold'>
+            <button onClick={sendMessage} className='p-2 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 active:scale-95 transition cursor-pointer text-black font-bold'>
               <SendHorizonal size={18}/>
             </button>
           </div>

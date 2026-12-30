@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      DB_HOST: ${ELABS_EXISTING_HOST:-elabs-postgres}
+      DB_NAME: elabs_registration_db
+      DB_USER: elabs_user
+      DB_PASSWORD: ${EXISTING_DB_PASSWORD:?Set EXISTING_DB_PASSWORD in .env.docker}
+    networks: [default, existing]
+networks:
+  existing:
+    external: true
+    name: ${ELABS_EXISTING_NETWORK:-elabs_default}

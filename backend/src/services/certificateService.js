@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const { query } = require('../db');
 const { AppError } = require('../middleware/errorHandler');
 
@@ -7,70 +6,87 @@ const { AppError } = require('../middleware/errorHandler');
  */
 
 // 1. Issue certificates to verified event attendees
-async function issueEventCertificates(eventId, issuedByUserId) {
-  // Check event exists
-  const eventRes = await query('SELECT id, title FROM events WHERE id = $1', [eventId]);
-  if (eventRes.rowCount === 0) {
-    throw new AppError('Event not found.', 404, 'EVENT_NOT_FOUND');
+async function issueEventCertificates(eventId, actor, template, replace = false, rolls = {}, emailAt = null) {
+  if (emailAt !== null && (typeof emailAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(emailAt) ||
+      !(Date.parse(emailAt) > Date.now()))) {
+    throw new AppError('Choose a future email time.', 400, 'INVALID_EMAIL_TIME');
   }
-  const event = eventRes.rows[0];
-
-  // Find all students who attended the event
-  const attendeesRes = await query(
-    `SELECT r.student_id, u.name as student_name
-     FROM registrations r
-     JOIN users u ON r.student_id = u.id
-     WHERE r.event_id = $1 AND r.attended = true`,
-    [eventId]
+  const { rows: [event] } = await query(
+    'SELECT organizer_id FROM events WHERE id = $1', [eventId]
   );
-
-  if (attendeesRes.rowCount === 0) {
-    throw new AppError('No verified attendees found for this event to issue certificates.', 400, 'NO_ATTENDEES');
+  if (!event) throw new AppError('Event not found.', 404, 'EVENT_NOT_FOUND');
+  const admin = ['ADMIN', 'SUPER_ADMIN'].includes(actor.role);
+  if (!admin && event.organizer_id !== actor.id) {
+    throw new AppError('Only the event owner can issue certificates.', 403, 'FORBIDDEN');
   }
 
-  const issued = [];
-  for (const attendee of attendeesRes.rows) {
-    // Generate unique verification code e.g. ELABS-2026-XXXX-XXXX
-    const randomHex = crypto.randomBytes(4).toString('hex').toUpperCase();
-    const verificationCode = `ELABS-${new Date().getFullYear()}-${randomHex}`;
-
-    try {
-      const certRes = await query(
-        `INSERT INTO certificates (event_id, student_id, verification_code, recipient_name, event_title, issued_by)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (event_id, student_id) 
-         DO UPDATE SET updated_at = CURRENT_TIMESTAMP
-         RETURNING *`,
-        [eventId, attendee.student_id, verificationCode, attendee.student_name, event.title, issuedByUserId]
-      );
-
-      // Create in-app notification for the student
-      await query(
-        `INSERT INTO notifications (user_id, type, title, message, link)
-         VALUES ($1, 'CERTIFICATE_ISSUED', $2, $3, $4)`,
-        [
-          attendee.student_id,
-          'Certificate of Participation Issued!',
-          `Your official certificate for "${event.title}" is now available.`,
-          '/my-certificates',
-        ]
-      );
-
-      issued.push(certRes.rows[0]);
-    } catch (err) {
-      console.error('Error issuing certificate for attendee:', attendee.student_id, err);
+  // Issue and notify atomically. Concurrent requests only notify for new rows.
+  if (template != null) {
+    const { image, fields } = template;
+    const allowed = ['name','event','date','roll','location','code'];
+    if (typeof image !== 'string' || image.length > 2800000 ||
+        !/^data:image\/(png|jpeg);base64,(iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]+=*$/.test(image) ||
+        !fields?.name || !fields.event || !fields.code ||
+        Object.entries(fields).some(([key,f]) => !allowed.includes(key) || !f ||
+          (f.font !== undefined && !['serif','sans','mono','italic'].includes(f.font)) ||
+          ![f.x,f.y,f.size].every(Number.isInteger) || f.x < 5 || f.x > 95 ||
+          f.y < 5 || f.y > 95 || f.size < 1 || f.size > 10 ||
+          !/^#[a-f0-9]{6}$/i.test(f.color)) ||
+        !rolls || typeof rolls !== 'object' || Array.isArray(rolls) ||
+        Object.values(rolls).some(v => typeof v !== 'string' || !/^[\w-]{1,30}$/.test(v))) {
+      throw new AppError('Check the uploaded image, field positions and roll numbers.', 400, 'INVALID_TEMPLATE');
     }
+    template = { image, fields };
   }
-
-  return { totalIssued: issued.length, certificates: issued };
+  const update = replace === true && template != null;
+  const result = await query(
+    `WITH design AS (
+       INSERT INTO certificate_templates(event_id, design)
+       SELECT $1::uuid, $4::jsonb WHERE $4::jsonb IS NOT NULL
+         AND EXISTS (
+           SELECT 1 FROM registrations r JOIN events e ON e.id = r.event_id
+           WHERE r.event_id = $1 AND r.attended AND r.status = 'ACTIVE'
+             AND (e.organizer_id = $2 OR $3::boolean)
+             AND ($5::boolean OR NOT EXISTS (SELECT 1 FROM certificates c WHERE c.event_id = r.event_id AND c.student_id = r.student_id))
+         )
+       RETURNING id
+     ), eligible AS (
+       SELECT e.id AS event_id, u.id AS student_id, u.name, e.title,
+         jsonb_build_object('date', to_char(e.start_at AT TIME ZONE 'Asia/Kolkata','DD Mon YYYY'),
+           'location', e.location, 'roll', coalesce($6::jsonb ->> u.id::text,
+           substring(lower(u.email) from '^([0-9]+)@kiit[.]ac[.]in$'))) AS details
+       FROM registrations r JOIN users u ON u.id = r.student_id JOIN events e ON e.id = r.event_id
+       WHERE e.id = $1 AND r.attended AND r.status = 'ACTIVE'
+         AND (e.organizer_id = $2 OR $3::boolean)
+     ), revised AS (
+       UPDATE certificates c SET template_id = design.id, details = a.details
+       FROM eligible a CROSS JOIN design
+       WHERE $5 AND c.event_id=a.event_id AND c.student_id=a.student_id AND c.status='VALID'
+       RETURNING c.id
+     ), issued AS (
+       INSERT INTO certificates (event_id, student_id, verification_code, recipient_name, event_title, issued_by, template_id, details, email_release_at)
+       SELECT event_id, student_id, 'ELABS-' || upper(replace(gen_random_uuid()::text, '-', '')),
+              name, title, $2, (SELECT id FROM design), details, $7::timestamptz FROM eligible
+       ON CONFLICT (event_id, student_id) DO NOTHING
+       RETURNING *
+     ), notified AS (
+       INSERT INTO notifications (user_id, type, title, message, link)
+       SELECT student_id, 'CERTIFICATE_ISSUED', 'Participation certificate issued',
+              'Your certificate for ' || event_title || ' is ready.', '/my-certificates'
+       FROM issued
+     )
+     SELECT id, false AS revised FROM issued UNION ALL SELECT id, true FROM revised`, [eventId, actor.id, admin, template ?? null, update, rolls, emailAt]
+  );
+  return { totalIssued: result.rows.filter(r => !r.revised).length, totalUpdated: result.rows.filter(r => r.revised).length };
 }
 
 // 2. Get certificates for authenticated student
 async function getStudentCertificates(studentId) {
   const res = await query(
     `SELECT c.id, c.event_id, c.verification_code, c.recipient_name, c.event_title, 
-            c.issue_date, c.status, c.created_at, e.category, e.location
+            c.issue_date, c.status, c.created_at, e.category, e.location, c.details, t.design AS template
      FROM certificates c
+     LEFT JOIN certificate_templates t ON t.id = c.template_id
      JOIN events e ON c.event_id = e.id
      WHERE c.student_id = $1
      ORDER BY c.created_at DESC`,
@@ -81,7 +97,7 @@ async function getStudentCertificates(studentId) {
 
 // 3. Public certificate verification
 async function verifyCertificate(verificationCode) {
-  if (!verificationCode) {
+  if (typeof verificationCode !== 'string' || !verificationCode.trim()) {
     throw new AppError('Verification code is required.', 400, 'VALIDATION_ERROR');
   }
 
@@ -91,7 +107,7 @@ async function verifyCertificate(verificationCode) {
      FROM certificates c
      JOIN events e ON c.event_id = e.id
      WHERE c.verification_code = $1`,
-    [verificationCode.trim()]
+    [verificationCode.trim().toUpperCase()]
   );
 
   if (res.rowCount === 0) {

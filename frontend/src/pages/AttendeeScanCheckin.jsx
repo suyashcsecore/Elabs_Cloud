@@ -118,7 +118,7 @@ export default function AttendeeScanCheckin() {
     }
 
     if (!eventId || !token) {
-      toast.error('Unrecognized QR code format. Please scan an active Evantra Event Room QR.');
+      toast.error('Unrecognized QR code format. Please scan an active ELabs Event Room QR.');
       return;
     }
 

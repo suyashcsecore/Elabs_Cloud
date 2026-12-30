@@ -110,7 +110,7 @@ const CreatePost = () => {
                       error: <p>Could not publish post</p>,
                     }
                   )} 
-                  className='shiny-button shiny-button--purple text-xs font-semibold px-6 py-2.5 transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+                  className='text-xs font-semibold bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black px-6 py-2.5 rounded-xl transition shadow-lg shadow-[#FF6A00]/20 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
                 >
                   Publish Post
                 </button>

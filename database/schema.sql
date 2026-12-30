@@ -27,6 +27,7 @@ CREATE INDEX idx_users_email ON users(email);
 
 -- 2. Events Table
 CREATE TABLE events (
+    image_url TEXT,
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,

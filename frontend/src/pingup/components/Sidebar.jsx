@@ -1,10 +1,7 @@
-import React from 'react'
-import { assets, dummyUserData } from '../assets/assets'
 import { Link, useNavigate } from 'react-router-dom'
 import MenuItems from './MenuItems'
 import { CirclePlus, LogOut, MessageSquareText } from 'lucide-react'
-import { useClerk } from '@clerk/clerk-react'
-import AccountUserButton from '../../components/AccountUserButton'
+import {UserButton, useClerk} from '@clerk/clerk-react'
 import { useSelector } from 'react-redux';
 
 const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
@@ -31,7 +28,7 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
 
             <MenuItems setSidebarOpen={setSidebarOpen}/>
 
-            <Link to='/chitchat/create-post' className='shiny-button shiny-button--purple flex items-center justify-center gap-2 py-2.5 mt-6 mx-6 hover:opacity-90 active:scale-95 transition font-extrabold text-xs uppercase tracking-wider cursor-pointer'>
+            <Link to='/chitchat/create-post' className='flex items-center justify-center gap-2 py-2.5 mt-6 mx-6 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:opacity-90 active:scale-95 transition text-black font-extrabold text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-orange-950/40'>
                 <CirclePlus className='w-4 h-4'/>
                 Create Post
             </Link>
@@ -44,7 +41,7 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
 
         <div className='w-full border-t border-[#292929] p-4 px-6 flex items-center justify-between bg-[#141414]'>
             <div className='flex gap-2.5 items-center cursor-pointer'>
-                <AccountUserButton />
+                <UserButton appearance={{variables:{colorPrimary:"#ff9a51",colorBackground:"#171925",colorText:"#f6f5fc"},elements:{avatarBox:"ring-2 ring-orange-400/40"}}} />
                 <div>
                     <h1 className='text-xs font-bold text-[#F5F5F5] line-clamp-1'>{user?.full_name || 'KIIT Student'}</h1>
                     <p className='text-[11px] text-[#A3A3A3]'>@{user?.username || 'student'}</p>

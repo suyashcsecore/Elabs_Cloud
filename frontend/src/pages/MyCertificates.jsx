@@ -1,142 +1,88 @@
+import CertificateActions from '../components/CertificateActions';
+import { renderCertificate } from '../components/renderCertificate';
 import React, { useState, useEffect } from 'react';
 import { certificateApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
-import { Award, BadgeCheck, Download, CheckCircle, ExternalLink, Calendar, MapPin, ScrollText, Sparkles } from 'lucide-react';
+import { Award, Download, CheckCircle, ExternalLink, Calendar } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
-import CertificateShaderBackground from '../components/CertificateShaderBackground';
-import { tiltGlass, resetGlass } from '../lib/tilt-glass';
-import './my-certificates.css';
+import blueDoodleBg from '../assets/blue-doodle-bg.jpg';
 
 export default function MyCertificates() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
   const toast = useToast();
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetchCertificates();
+    let active = true;
+    certificateApi.getMyCertificates()
+      .then(res => {
+        if (active) setCertificates(res.certificates || []);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
-  const fetchCertificates = async () => {
-    try {
-      setLoading(true);
-      const res = await certificateApi.getMyCertificates();
-      setCertificates(res.certificates || []);
-    } catch (err) {
-      toast.error('Failed to load certificates.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handlePrintCertificate = (cert) => {
+  const handlePrintCertificate = async (cert) => {
     const printWindow = window.open('', '_blank');
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Certificate - ${cert.event_title}</title>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
-            body {
-              font-family: 'Plus Jakarta Sans', sans-serif;
-              margin: 0;
-              padding: 40px;
-              background-color: #0B0B0C;
-              color: #F5F5F5;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              min-height: 90vh;
-            }
-            .cert-box {
-              border: 4px solid #FF6A00;
-              padding: 50px;
-              max-width: 800px;
-              width: 100%;
-              text-align: center;
-              border-radius: 16px;
-              background: #141414;
-              box-shadow: 0 0 50px rgba(255,106,0,0.15);
-              position: relative;
-            }
-            .title {
-              font-size: 32px;
-              font-weight: 800;
-              letter-spacing: 2px;
-              color: #FF6A00;
-              text-transform: uppercase;
-              margin-bottom: 8px;
-            }
-            .sub {
-              font-size: 14px;
-              color: #A3A3A3;
-              letter-spacing: 1.5px;
-              text-transform: uppercase;
-              margin-bottom: 30px;
-            }
-            .recipient {
-              font-size: 36px;
-              font-weight: 700;
-              color: #FFFFFF;
-              border-bottom: 2px solid #2B2B2B;
-              display: inline-block;
-              padding-bottom: 8px;
-              margin-bottom: 20px;
-            }
-            .body-text {
-              font-size: 16px;
-              color: #A3A3A3;
-              line-height: 1.6;
-              max-width: 600px;
-              margin: 0 auto 30px;
-            }
-            .event-name {
-              color: #FF8A30;
-              font-weight: 600;
-            }
-            .code {
-              font-family: monospace;
-              font-size: 14px;
-              color: #71717A;
-              margin-top: 40px;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="cert-box">
-            <div class="title">Certificate of Participation</div>
-            <div class="sub">Evantra · KIIT University, Bhubaneswar</div>
-            <p>This is proudly presented to</p>
-            <div class="recipient">${cert.recipient_name}</div>
-            <div class="body-text">
-              for active participation and successful completion of <br />
-              <span class="event-name">${cert.event_title}</span>
-            </div>
-            <div class="code">Verification ID: ${cert.verification_code} · Issue Date: ${new Date(cert.issue_date).toLocaleDateString()}</div>
-          </div>
-          <script>
-            window.onload = () => { window.print(); }
-          </script>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+    if (!printWindow) return toast.error('Allow pop-ups to print your certificate.');
+    printWindow.opener = null;
+    const doc = printWindow.document;
+    doc.title = 'Certificate of Participation';
+    if (cert.template) {
+      const canvas = doc.createElement('canvas');
+      try {
+        await renderCertificate(canvas, cert.template, cert.recipient_name, cert.event_title, cert.verification_code, cert.details);
+        const style = doc.createElement('style');
+        style.textContent = '@page { size: ' + (canvas.width > canvas.height ? 'landscape' : 'portrait') + '; margin: 0; } body {margin:0} canvas {width:100%;height:99vh;object-fit:contain}';
+        doc.head.append(style);
+        doc.body.append(canvas);
+        printWindow.print();
+      } catch {
+        printWindow.close();
+        toast.error('Could not render this certificate. Please try again.');
+      }
+      return;
+    }
+    const sheet = doc.createElement('main');
+    sheet.style.cssText = 'border:6px double #bc5500;padding:6%;text-align:center;font-family:Georgia,serif';
+    const line = (tag, value) => {
+      const element = doc.createElement(tag);
+      element.textContent = value;
+      sheet.append(element);
+    };
+    line('h1', 'Certificate of Participation');
+    line('p', 'ELabs - KIIT University, Bhubaneswar');
+    line('h2', cert.recipient_name);
+    line('p', 'Participated in');
+    line('h2', cert.event_title);
+    line('p', 'Issued ' + new Date(cert.issue_date).toLocaleDateString());
+    line('p', new URL('/verify/' + encodeURIComponent(cert.verification_code), window.location.origin).href);
+    doc.body.append(sheet);
+    printWindow.print();
   };
 
   return (
     <div
-      className="relative isolate min-h-[calc(100vh-5rem)] w-full overflow-clip bg-black py-12"
+      className="min-h-[calc(100vh-5rem)] w-full bg-[#0B0B0C] bg-repeat py-12"
+      style={{
+        backgroundImage: `linear-gradient(rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.82)), url(${blueDoodleBg})`,
+        backgroundSize: '360px auto',
+      }}
     >
-      <CertificateShaderBackground />
-      <div className="certificate-page-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="certificate-heading flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[#FF6A00] sm:text-4xl">
-          <Award className="h-7 w-7 shrink-0 text-[#ffd19c]" aria-hidden="true" />
+        <h1 className="text-3xl font-extrabold text-[#F5F5F5] tracking-tight flex items-center gap-3">
+          <Award className="w-8 h-8 text-[#FF6A00]" />
           My Certificates
         </h1>
-        <p className="certificate-heading mt-3 max-w-xl text-sm leading-relaxed text-orange-50/90">
-          View, download, and verify the certificates you’ve earned at E Labs events.
+        <p className="text-[#A3A3A3] mt-2">
+          Verified digital credentials and certificates issued for your participation in Evantra events.
         </p>
       </div>
 
@@ -145,21 +91,14 @@ export default function MyCertificates() {
           <Skeleton className="h-64 rounded-xl bg-[#141414]" />
           <Skeleton className="h-64 rounded-xl bg-[#141414]" />
         </div>
+      ) : failed ? (
+        <p role="alert">Could not load certificates. Please refresh to retry.</p>
       ) : certificates.length === 0 ? (
-        <div
-          className="tilt-glass certificate-glass mx-auto max-w-lg rounded-3xl px-6 py-12 text-center sm:px-12"
-          onPointerMove={tiltGlass}
-          onPointerLeave={resetGlass}
-          onPointerCancel={resetGlass}
-        >
-          <div className="certificate-medallion relative mx-auto mb-6 grid h-[76px] w-[76px] place-items-center rounded-3xl" aria-hidden="true">
-            <ScrollText size={34} strokeWidth={1.45} />
-            <BadgeCheck className="certificate-medallion__seal" size={21} strokeWidth={1.65} />
-            <Sparkles className="certificate-medallion__spark" size={13} strokeWidth={1.4} />
-          </div>
-          <h2 className="text-xl font-bold text-white sm:text-2xl">No certificates yet</h2>
-          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-orange-50/85">
-            After you attend and check in at an event, your certificate will appear here once the organizer issues it.
+        <div className="bg-[#121212] border border-[#2B2B2B] rounded-2xl p-12 text-center">
+          <Award className="w-16 h-16 text-[#FF6A00]/40 mx-auto mb-4" />
+          <h3 className="text-xl font-bold text-[#F5F5F5]">No Certificates Yet</h3>
+          <p className="text-[#A3A3A3] max-w-md mx-auto mt-2">
+            Certificates are issued by organizers after you attend and check-in to Evantra events.
           </p>
         </div>
       ) : (
@@ -167,10 +106,7 @@ export default function MyCertificates() {
           {certificates.map((cert) => (
             <div
               key={cert.id}
-              className="tilt-glass certificate-glass group rounded-2xl p-6"
-              onPointerMove={tiltGlass}
-              onPointerLeave={resetGlass}
-              onPointerCancel={resetGlass}
+              className="bg-[#141414] border border-[#2B2B2B] hover:border-[#FF6A00]/50 rounded-2xl p-6 transition-all duration-300 relative group overflow-hidden shadow-lg shadow-black/40"
             >
               <div className="flex items-start justify-between mb-4">
                 <span className="px-3 py-1 text-xs font-semibold rounded-full bg-[#FF6A00]/10 text-[#FF6A00] border border-[#FF6A00]/20 uppercase">
@@ -186,7 +122,7 @@ export default function MyCertificates() {
                 {cert.event_title}
               </h3>
 
-              <div className="mb-6 space-y-1.5 text-sm text-orange-50/85">
+              <div className="space-y-1.5 text-sm text-[#A3A3A3] mb-6">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#FF8A30]" />
                   <span>Issued: {new Date(cert.issue_date).toLocaleDateString()}</span>
@@ -198,8 +134,8 @@ export default function MyCertificates() {
 
               <div className="flex items-center gap-3 pt-4 border-t border-[#2B2B2B]">
                 <button
-                  onClick={() => handlePrintCertificate(cert)}
-                  className="shiny-button shiny-button--orange flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 font-semibold text-sm transition-all cursor-pointer"
+                  disabled={cert.status !== "VALID"} onClick={() => handlePrintCertificate(cert)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#FF6A00] hover:bg-[#FF8A30] text-black font-semibold rounded-xl text-sm transition-all shadow-md shadow-orange-950/20 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   Download / Print
@@ -214,6 +150,7 @@ export default function MyCertificates() {
                   <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
+              <CertificateActions cert={cert} />
             </div>
           ))}
         </div>

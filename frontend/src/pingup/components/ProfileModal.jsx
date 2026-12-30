@@ -50,7 +50,7 @@ const ProfileModal = ({setShowEdit}) => {
         <div className='bg-[#121214] border border-[#292929] rounded-2xl shadow-2xl p-6 md:p-8 text-[#F5F5F5]'>
             <div className='flex items-center justify-between mb-6 border-b border-[#292929] pb-4'>
                 <h1 className='text-2xl font-bold text-[#F5F5F5]'>Edit Profile</h1>
-                <button onClick={()=> setShowEdit(false)} className='text-[#A3A3A3] hover:text-[#FF6A00] text-xl font-bold px-2 py-1 cursor-pointer'>✕</button>
+                <button onClick={()=> setShowEdit(false)} className='text-[#A3A3A3] hover:text-[#FF6A00] text-xl font-bold px-2 py-1 cursor-pointer'>X</button>
             </div>
 
             <form className='space-y-5' onSubmit={e=> toast.promise(
@@ -149,7 +149,7 @@ const ProfileModal = ({setShowEdit}) => {
 
                 <button 
                     type='submit' 
-                    className='shiny-button shiny-button--purple px-6 py-2.5 font-semibold text-sm transition cursor-pointer active:scale-95'
+                    className='px-6 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] hover:from-[#e55f00] hover:to-[#e57d2a] text-black font-semibold rounded-xl text-sm transition shadow-lg shadow-[#FF6A00]/20 cursor-pointer active:scale-95'
                 >
                     Save Changes
                 </button>

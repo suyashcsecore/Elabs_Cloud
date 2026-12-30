@@ -24,6 +24,8 @@ const server = app.listen(config.port, () => {
 
 const { pool } = require('./db');
 const logger = require('./logger');
+const { startMailWorker } = require('./mailWorker');
+const stopMail = startMailWorker();
 
 // Graceful shutdown handling
 const shutdown = async () => {
@@ -31,6 +33,7 @@ const shutdown = async () => {
   server.close(async () => {
     logger.info('Closed out remaining HTTP connections.');
     try {
+      await stopMail();
       if (pool) {
         await pool.end();
         logger.info('Database pool drained successfully.');

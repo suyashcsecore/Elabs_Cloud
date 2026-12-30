@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import './community-gradient.css';
 
 const defaultStats = [
@@ -46,7 +45,10 @@ function StatIcon({ icon }) {
   );
 }
 
-function moveSpotlight(section, clientX, clientY) {
+function moveSpotlight(event) {
+  if (event.pointerType === 'touch') return;
+  const section = event.currentTarget;
+  const { clientX, clientY } = event;
   const sectionBounds = section.getBoundingClientRect();
   const positions = Array.from(section.querySelectorAll('[data-glow]'), (card) => {
     const bounds = card.getBoundingClientRect();
@@ -64,35 +66,14 @@ function moveSpotlight(section, clientX, clientY) {
 
 export default function CommunityStats({ stats = defaultStats }) {
   const looping = stats.length > 1;
-  const pointerFrame = useRef(0);
-  const pendingPointer = useRef(null);
-
-  useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
-
-  function queueSpotlight(event) {
-    if (event.pointerType === 'touch') return;
-    pendingPointer.current = [event.currentTarget, event.clientX, event.clientY];
-    if (!pointerFrame.current) {
-      pointerFrame.current = requestAnimationFrame(() => {
-        pointerFrame.current = 0;
-        moveSpotlight(...pendingPointer.current);
-      });
-    }
-  }
-
-  function clearSpotlight(event) {
-    cancelAnimationFrame(pointerFrame.current);
-    pointerFrame.current = 0;
-    delete event.currentTarget.dataset.spotlight;
-  }
 
   return (
     <section
       id="community"
       aria-labelledby="community-stats-title"
       className="community-gradient"
-      onPointerMove={queueSpotlight}
-      onPointerLeave={clearSpotlight}
+      onPointerMove={moveSpotlight}
+      onPointerLeave={(event) => { delete event.currentTarget.dataset.spotlight; }}
     >
       <div className="community-gradient__cosmos" aria-hidden="true">
         <div className="community-gradient__orbits">

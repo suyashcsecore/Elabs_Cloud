@@ -22,9 +22,13 @@ async function verifyCertificate(req, res, next) {
 async function issueCertificates(req, res, next) {
   try {
     const { eventId } = req.params;
-    const result = await certificateService.issueEventCertificates(eventId, req.user.id);
-    res.status(201).json({
-      message: `Successfully issued ${result.totalIssued} certificates.`,
+    const result = await certificateService.issueEventCertificates(eventId, req.user, req.body?.template, req.body?.replace, req.body?.rolls, req.body?.emailAt);
+    const changes = [];
+    for (const [action, count] of [['Issued', result.totalIssued], ['Updated', result.totalUpdated]]) {
+      if (count) changes.push(`${action} ${count} certificate${count === 1 ? '' : 's'}.`);
+    }
+    res.status(result.totalIssued ? 201 : 200).json({
+      message: changes.join(' ') || 'No new certificates to issue. To change a design, upload a template and select "Update existing valid certificates".',
       result,
     });
   } catch (err) {

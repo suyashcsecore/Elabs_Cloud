@@ -90,3 +90,8 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 520px) {
+  .elabs-nav-primary { max-width: 100%; min-width: 0; overflow-x: auto; }
+  .elabs-nav-primary .nimbus-item { width: clamp(28px, 9vw, 42px); }
+}
