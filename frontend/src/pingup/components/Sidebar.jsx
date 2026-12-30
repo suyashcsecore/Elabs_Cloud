@@ -14,11 +14,11 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
     const {signOut} = useClerk()
 
   return (
-    <div className={`w-60 xl:w-72 bg-[#121214] border-r border-[#292929] text-[#F5F5F5] flex flex-col justify-between items-center max-sm:absolute top-0 bottom-0 z-20 ${sidebarOpen ? 'translate-x-0' : 'max-sm:-translate-x-full'} transition-all duration-300 ease-in-out`}>
+    <div className={`chat-sidebar w-60 shrink-0 xl:w-72 text-[#F5F5F5] flex flex-col justify-between items-center max-sm:absolute top-0 bottom-0 z-20 ${sidebarOpen ? 'translate-x-0' : 'max-sm:-translate-x-full'} transition-all duration-300 ease-in-out`}>
       <div className='w-full'>
             {/* ChitChat Branding Header */}
             <div onClick={()=> navigate('/chitchat')} className='flex items-center gap-2.5 px-6 py-5 cursor-pointer border-b border-[#292929] mb-6'>
-                <div className='w-9 h-9 rounded-xl bg-[#FF6A00]/10 border border-[#FF6A00]/30 flex items-center justify-center text-[#FF6A00]'>
+                <div className='chat-symbol size-9 shrink-0'>
                     <MessageSquareText className='w-5 h-5' />
                 </div>
                 <div>
@@ -36,13 +36,13 @@ const Sidebar = ({sidebarOpen, setSidebarOpen}) => {
                 Create Post
             </Link>
 
-            <a href='/' className='flex items-center justify-center gap-2 py-2.5 mt-3 mx-6 rounded-xl border border-[#292929] bg-[#18181A] text-[#A3A3A3] hover:text-[#F5F5F5] hover:border-[#FF6A00]/40 active:scale-95 transition-all cursor-pointer font-bold text-xs uppercase tracking-wider shadow-sm'>
+            <a href='/' className='chat-pill flex justify-center mt-3 mx-6'>
                 <span className="text-base leading-none">&larr;</span>
                 Back to Evantra Home
             </a>
       </div>
 
-        <div className='w-full border-t border-[#292929] p-4 px-6 flex items-center justify-between bg-[#141414]'>
+        <div className='chat-sidebar-account w-full p-4 px-6 flex items-center justify-between'>
             <div className='flex gap-2.5 items-center cursor-pointer'>
                 <AccountUserButton />
                 <div>

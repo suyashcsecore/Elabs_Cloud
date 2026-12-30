@@ -91,7 +91,7 @@ export default function Navbar() {
     <header className="elabs-nav-header sticky top-0 z-50">
       <Link to="/" className="elabs-nav-brand flex shrink-0 items-center gap-2" aria-label="E Labs home" onClick={() => setAccountOpen(false)}>
         <CircularLogo size="sm" />
-        <span className="text-base font-bold text-white">E Labs</span>
+        <span className="elabs-nav-brand-label text-base font-bold text-white">E Labs</span>
       </Link>
 
       <div className="elabs-nav-primary">
@@ -144,9 +144,9 @@ export default function Navbar() {
             )}
           </>
         ) : (
-          <Link to="/login" className={`${controlClass} shiny-button shiny-button--purple`}>
+          <Link to="/login" className={`${controlClass} shiny-button shiny-button--purple`} aria-label="Login or register" title="Login or register">
             <User size={16} aria-hidden="true" />
-            Login / Register
+            <span className="hidden min-[380px]:inline">Login / Register</span>
           </Link>
         )}
       </div>

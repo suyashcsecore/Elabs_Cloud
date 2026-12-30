@@ -29,10 +29,13 @@ export const portalClerkAppearance = {
   },
 };
 
-export default function PortalAuthPanel({ title, accent, subtitle, children }) {
+export default function PortalAuthPanel({ title, accent, subtitle, children, embedded = false }) {
+  const Heading = embedded ? 'h2' : 'h1';
   return (
-    <div className="portal-auth relative isolate flex min-h-[calc(100svh-5rem)] items-center justify-center overflow-clip bg-black px-4 py-8 text-white sm:py-12">
-      <AsciiFieldBackground />
+    <div className={`portal-auth relative flex items-center justify-center text-white ${embedded
+      ? 'w-full'
+      : 'isolate min-h-[calc(100svh-5rem)] overflow-clip bg-black px-4 py-8 sm:py-12'}`}>
+      {!embedded && <AsciiFieldBackground />}
       <div
         className="tilt-glass portal-auth__panel relative z-10 w-full max-w-[34rem] rounded-[26px] p-5 sm:p-9"
         onPointerMove={(event) => tiltGlass(event, event.currentTarget, .36)}
@@ -43,9 +46,9 @@ export default function PortalAuthPanel({ title, accent, subtitle, children }) {
           <div className="portal-auth__logo mx-auto mb-3 grid w-fit place-items-center rounded-full">
             <CircularLogo size="md" />
           </div>
-          <h1 className="portal-auth__title text-3xl font-black tracking-tight sm:text-4xl">
+          <Heading className="portal-auth__title text-3xl font-black tracking-tight sm:text-4xl">
             {title} <span className="text-[#FF6A00]">{accent}</span>
-          </h1>
+          </Heading>
           <p className="mt-2 text-sm text-slate-300">{subtitle}</p>
         </div>
         {children}

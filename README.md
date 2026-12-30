@@ -88,6 +88,14 @@ npm install
 npm run dev -- --host
 ```
 
+### Optional Email and Certificate Workflows
+
+The EventHub backend includes PDF certificate delivery, certificate history and revocation, and registration and event reminders. The existing frontend continues to use its current certificate screens.
+
+Apply `npm run db:migrate:mail` from `backend/` against the intended database after its base EventHub migrations. This applies only the additive mail migrations. Set `CERTIFICATE_WORKFLOWS_ENABLED=true` to enable template issuance, history, and revocation. The mail worker runs in the persistent backend process. Its delivery flags default to off.
+
+Use the settings in `backend/.env.example` to configure a sender, an HTTPS portal URL, and a test inbox. Keep real delivery disabled until the test inbox and recipient queues have been verified.
+
 ---
 
 ## License

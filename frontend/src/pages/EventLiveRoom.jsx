@@ -18,6 +18,7 @@ import {
   Award,
 } from 'lucide-react';
 import RouteLoading from '../components/RouteLoading';
+import PixelStarsBackground from '../components/PixelStarsBackground';
 import { certificateApi } from '../api/client';
 
 export default function EventLiveRoom() {
@@ -141,7 +142,9 @@ export default function EventLiveRoom() {
   if (loading) return <RouteLoading>Loading event room?</RouteLoading>;
 
   return (
-    <div ref={roomContainerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 bg-transparent transition-colors">
+    <div ref={roomContainerRef} className="relative isolate min-h-[calc(100svh-5rem)] overflow-clip bg-black fullscreen:overflow-y-auto">
+      <PixelStarsBackground />
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div>
@@ -353,6 +356,7 @@ export default function EventLiveRoom() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

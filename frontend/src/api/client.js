@@ -83,11 +83,11 @@ export const organizerApi = {
 };
 
 export const adminApi = {
-  getSummary: () => apiRequest('/api/admin/summary', { method: 'GET' }),
-  getEvents: () => apiRequest('/api/admin/events', { method: 'GET' }),
-  getUsers: (params = {}) => {
+  getSummary: ({ signal } = {}) => apiRequest('/api/admin/summary', { method: 'GET', signal }),
+  getEvents: ({ signal } = {}) => apiRequest('/api/admin/events', { method: 'GET', signal }),
+  getUsers: (params = {}, { signal } = {}) => {
     const query = new URLSearchParams(params).toString();
-    return apiRequest(`/api/admin/users${query ? `?${query}` : ''}`, { method: 'GET' });
+    return apiRequest(`/api/admin/users${query ? `?${query}` : ''}`, { method: 'GET', signal });
   },
   updateRole: (userId, role) => apiRequest(`/api/admin/users/${userId}/role`, { method: 'PATCH', body: { role } }),
   updateStatus: (userId, status) => apiRequest(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: { status } }),

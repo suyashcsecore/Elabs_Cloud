@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { eventApi, organizerApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
@@ -23,6 +24,16 @@ import {
   QrCode,
 } from 'lucide-react';
 import Skeleton from '../components/Skeleton';
+import NavGlowButton from '../components/NavGlowButton';
+import DataRainBackground from '../components/DataRainBackground';
+import { tiltGlass, resetGlass } from '../lib/tilt-glass';
+import './organizer-studio.css';
+
+const studioTilt = {
+  onPointerMove: (event) => tiltGlass(event, event.currentTarget, .48),
+  onPointerLeave: resetGlass,
+  onPointerCancel: resetGlass,
+};
 
 export default function OrganizerDashboard() {
   const toast = useToast();
@@ -41,6 +52,26 @@ export default function OrganizerDashboard() {
   // Modals state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
+  const editorRef = useRef(null);
+  const coverInputRef = useRef(null);
+  const editorOpen = showCreateModal || Boolean(editingEvent);
+
+  useEffect(() => {
+    if (!editorOpen) return;
+    const dialog = editorRef.current;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [editorOpen]);
+
+  function closeEditor() {
+    setShowCreateModal(false);
+    setEditingEvent(null);
+  }
   const [cancellingEvent, setCancellingEvent] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -275,7 +306,13 @@ export default function OrganizerDashboard() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <div className="organizer-studio relative isolate min-h-[calc(100svh-5rem)] overflow-clip bg-[#020308]">
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="sticky top-0 h-svh">
+          <DataRainBackground fullscreen={false} />
+        </div>
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-6 border-b border-[#292929]">
         <div>
@@ -302,7 +339,7 @@ export default function OrganizerDashboard() {
 
       {/* Small Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
-        <div className="bg-[#141414] rounded-2xl border border-[#292929] p-5 shadow-sm">
+        <div className="tilt-glass studio-card studio-card--amber rounded-2xl p-5" {...studioTilt}>
           <div className="flex items-center justify-between text-[#FF6A00] mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Total Events</span>
             <Calendar className="w-4 h-4" />
@@ -311,7 +348,7 @@ export default function OrganizerDashboard() {
           <div className="text-xs text-[#A3A3A3] mt-1">Under your account management</div>
         </div>
 
-        <div className="bg-[#141414] rounded-2xl border border-[#292929] p-5 shadow-sm">
+        <div className="tilt-glass studio-card studio-card--mint rounded-2xl p-5" {...studioTilt}>
           <div className="flex items-center justify-between text-emerald-400 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Total Registrations</span>
             <Users className="w-4 h-4" />
@@ -320,7 +357,7 @@ export default function OrganizerDashboard() {
           <div className="text-xs text-[#A3A3A3] mt-1">Active student reservations</div>
         </div>
 
-        <div className="bg-[#141414] rounded-2xl border border-[#292929] p-5 shadow-sm">
+        <div className="tilt-glass studio-card studio-card--violet rounded-2xl p-5" {...studioTilt}>
           <div className="flex items-center justify-between text-[#FF8C32] mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Upcoming Events</span>
             <TrendingUp className="w-4 h-4" />
@@ -344,7 +381,7 @@ export default function OrganizerDashboard() {
               <Skeleton className="h-28 w-full" count={3} />
             </div>
           ) : events.length === 0 ? (
-            <div className="bg-[#141414] border border-[#292929] rounded-2xl p-8 text-center text-[#A3A3A3]">
+            <div className="tilt-glass studio-card rounded-2xl p-8 text-center text-slate-200" {...studioTilt}>
               No events found. Click "New Event" above to create one.
             </div>
           ) : (
@@ -355,11 +392,9 @@ export default function OrganizerDashboard() {
                   <div
                     key={ev.id}
                     onClick={() => setSelectedEventId(ev.id)}
-                    className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 ${
-                      isSelected
-                        ? 'bg-[#181818] border-[#FF6A00] ring-1 ring-[#FF6A00]/50'
-                        : 'bg-[#141414] border-[#292929] hover:border-[#3D3D3D]'
-                    }`}
+                    className="tilt-glass studio-card studio-event cursor-pointer rounded-2xl p-5"
+                    data-selected={isSelected}
+                    {...studioTilt}
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF6A00] bg-[#FF6A00]/10 px-2.5 py-0.5 rounded-md border border-[#FF6A00]/20">
@@ -489,7 +524,7 @@ export default function OrganizerDashboard() {
             />
           </div>
 
-          <div className="bg-[#141414] rounded-2xl border border-[#292929] shadow-sm overflow-hidden">
+          <div className="tilt-glass studio-card studio-roster rounded-2xl" {...studioTilt}>
             {loadingRoster ? (
               <div className="p-8 space-y-3">
                 <Skeleton className="h-10 w-full" count={4} />
@@ -499,9 +534,9 @@ export default function OrganizerDashboard() {
                 No students found matching your roster search.
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="studio-roster__table-scroll">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#0B0B0C] text-xs uppercase font-semibold text-[#A3A3A3] border-b border-[#292929]">
+                  <thead className="border-b border-white/10 text-xs font-semibold uppercase text-slate-200">
                     <tr>
                       <th
                         onClick={() => toggleSort('student_name')}
@@ -575,195 +610,208 @@ export default function OrganizerDashboard() {
       </div>
 
       {/* Modal: Create or Edit Event */}
-      {(showCreateModal || editingEvent) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-          <div className="bg-[#121214] rounded-3xl border border-[#292929] shadow-2xl w-full max-w-lg p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-[#292929] mb-6">
-              <h2 className="text-xl font-bold text-[#F5F5F5]">
+      {editorOpen && createPortal(
+        <dialog
+          ref={editorRef}
+          className="tilt-glass studio-editor"
+          aria-labelledby="studio-editor-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeEditor();
+          }}
+        >
+            <div className="studio-editor__header">
+              <h2 id="studio-editor-title" className="text-xl font-bold text-white">
                 {editingEvent ? 'Edit Event' : 'Create New Event'}
               </h2>
-              <button
-                onClick={() => {
-                  setShowCreateModal(false);
-                  setEditingEvent(null);
-                }}
-                className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1C1C1E] transition-colors cursor-pointer"
+              <NavGlowButton
+                type="button"
+                glowColor="blue"
+                onClick={closeEditor}
+                className="h-9 w-9 shrink-0"
+                aria-label="Close event editor"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </NavGlowButton>
             </div>
 
-            <form onSubmit={editingEvent ? handleUpdateEvent : handleCreateEvent} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                  Event Title
-                </label>
-                <input
-                  required
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="e.g. Hands-on Docker & Kubernetes Workshop"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                  Category
-                </label>
-                <select
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
-                >
-                  <option value="Workshop">Workshop</option>
-                  <option value="Hackathon">Hackathon</option>
-                  <option value="Seminar">Seminar</option>
-                  <option value="Talk">Talk</option>
-                  <option value="Webinar">Webinar</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Detailed schedule, prerequisites, and learning objectives..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form onSubmit={editingEvent ? handleUpdateEvent : handleCreateEvent} className="studio-editor__form">
+              <div className="studio-editor__body space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                    Start Date & Time
+                  <label htmlFor="studio-event-title" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                    Event Title
                   </label>
                   <input
-                    type="datetime-local"
+                    id="studio-event-title"
                     required
-                    value={form.startAt}
-                    onChange={(e) => setForm({ ...form, startAt: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                    End Date & Time
-                  </label>
-                  <input
-                    type="datetime-local"
-                    required
-                    value={form.endAt}
-                    onChange={(e) => setForm({ ...form, endAt: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                    Venue / Platform
-                  </label>
-                  <input
-                    required
-                    value={form.location}
-                    onChange={(e) => setForm({ ...form, location: e.target.value })}
-                    placeholder="e.g. Auditorium / Zoom"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="e.g. Hands-on Docker & Kubernetes Workshop"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                    Capacity (Seats)
+                  <label htmlFor="studio-event-category" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                    Category
+                  </label>
+                  <select
+                    id="studio-event-category"
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
+                  >
+                    <option value="Workshop">Workshop</option>
+                    <option value="Hackathon">Hackathon</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Talk">Talk</option>
+                    <option value="Webinar">Webinar</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="studio-event-description" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                    Description
+                  </label>
+                  <textarea
+                    id="studio-event-description"
+                    rows={3}
+                    required
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="Detailed schedule, prerequisites, and learning objectives..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="studio-event-starts" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                      Start Date & Time
+                    </label>
+                    <input
+                      id="studio-event-starts"
+                      type="datetime-local"
+                      required
+                      value={form.startAt}
+                      onChange={(e) => setForm({ ...form, startAt: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="studio-event-ends" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                      End Date & Time
+                    </label>
+                    <input
+                      id="studio-event-ends"
+                      type="datetime-local"
+                      required
+                      value={form.endAt}
+                      onChange={(e) => setForm({ ...form, endAt: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="studio-event-venue" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                      Venue / Platform
+                    </label>
+                    <input
+                      id="studio-event-venue"
+                      required
+                      value={form.location}
+                      onChange={(e) => setForm({ ...form, location: e.target.value })}
+                      placeholder="e.g. Auditorium / Zoom"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5] placeholder:text-[#71717A]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="studio-event-capacity" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                      Capacity (Seats)
+                    </label>
+                    <input
+                      id="studio-event-capacity"
+                      type="number"
+                      min={editingEvent ? editingEvent.registered_count || 1 : 1}
+                      required
+                      value={form.capacity}
+                      onChange={(e) => setForm({ ...form, capacity: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
+                    />
+                    {editingEvent && (
+                      <span className="text-[10px] text-[#A3A3A3] block mt-1">
+                        Minimum {editingEvent.registered_count || 0} (active seats already booked)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="studio-event-deadline" className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                    Registration Deadline
                   </label>
                   <input
-                    type="number"
-                    min={editingEvent ? editingEvent.registered_count || 1 : 1}
+                    id="studio-event-deadline"
+                    type="datetime-local"
                     required
-                    value={form.capacity}
-                    onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181A] border border-[#292929] text-sm focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
+                    value={form.registrationDeadline}
+                    onChange={(e) => setForm({ ...form, registrationDeadline: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
                   />
-                  {editingEvent && (
-                    <span className="text-[10px] text-[#A3A3A3] block mt-1">
-                      Minimum {editingEvent.registered_count || 0} (active seats already booked)
-                    </span>
-                  )}
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                  Registration Deadline
-                </label>
-                <input
-                  type="datetime-local"
-                  required
-                  value={form.registrationDeadline}
-                  onChange={(e) => setForm({ ...form, registrationDeadline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#18181A] border border-[#292929] text-xs focus:outline-none focus:border-[#FF6A00] text-[#F5F5F5]"
-                />
-              </div>
-
-              {/* Event Card Cover Image Picker */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-                  Event Card Cover Image (Optional)
-                </label>
-                <div className="flex items-center gap-3">
-                  <label className="flex-1 cursor-pointer flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#18181A] border border-dashed border-[#292929] hover:border-[#FF6A00] text-xs font-semibold text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="hidden"
-                    />
-                    <span>{form.image_url ? 'Change Cover Image' : 'Select Picture from Computer'}</span>
-                  </label>
-                  {form.image_url && (
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden border border-[#292929] shrink-0">
-                      <img src={form.image_url} alt="Preview" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setForm((prev) => ({ ...prev, image_url: '' }))}
-                        className="absolute top-0.5 right-0.5 bg-black/70 text-white text-[10px] px-1 rounded cursor-pointer"
-                        title="Remove image"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
+                {/* Event Card Cover Image Picker */}
+                <div>
+                  <p className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                    Event Card Cover Image (Optional)
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <input ref={coverInputRef} type="file" accept="image/*" onChange={handleImageChange} hidden />
+                    <NavGlowButton type="button" glowColor="purple" className="min-h-10 min-w-0 flex-1 px-3 text-xs font-semibold" onClick={() => coverInputRef.current?.click()}>
+                      <span>{form.image_url ? 'Change Cover Image' : 'Select Picture from Computer'}</span>
+                    </NavGlowButton>
+                    {form.image_url && (
+                      <div className="relative w-16 h-12 rounded-lg overflow-hidden border border-[#292929] shrink-0">
+                        <img src={form.image_url} alt="Preview" className="w-full h-full object-cover" />
+                        <NavGlowButton
+                          type="button"
+                          glowColor="red"
+                          onClick={() => setForm((prev) => ({ ...prev, image_url: '' }))}
+                          className="studio-editor__remove h-6 w-6"
+                          aria-label="Remove cover image"
+                        >
+                          <X size={12} aria-hidden="true" />
+                        </NavGlowButton>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#292929]">
-                <button
+              </div>
+              <div className="studio-editor__footer">
+                <NavGlowButton
                   type="button"
-                  onClick={() => {
-                    setShowCreateModal(false);
-                    setEditingEvent(null);
-                  }}
-                  className="px-4 py-2 text-sm font-semibold text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1A1A1C] rounded-xl transition-colors cursor-pointer"
+                  glowColor="red"
+                  onClick={closeEditor}
+                  className="min-h-10 px-4 text-sm font-semibold"
                 >
                   Cancel
-                </button>
-                <button
+                </NavGlowButton>
+                <NavGlowButton
                   type="submit"
+                  always
+                  glowColor="green"
                   disabled={submitting}
-                  className="shiny-button shiny-button--orange px-5 py-2 text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                  className="min-h-10 px-5 text-sm font-bold"
                 >
                   {submitting ? 'Saving...' : editingEvent ? 'Save Changes' : 'Create Draft'}
-                </button>
+                </NavGlowButton>
               </div>
             </form>
-          </div>
-        </div>
+        </dialog>,
+        document.body,
       )}
 
       {/* Modal: Confirm Cancel Event */}
@@ -802,6 +850,7 @@ export default function OrganizerDashboard() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

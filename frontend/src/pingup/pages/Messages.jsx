@@ -1,7 +1,6 @@
 import React from 'react'
-import { dummyConnectionsData } from '../assets/assets'
 import { Eye, MessageSquare } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 const Messages = () => {
@@ -23,12 +22,15 @@ const Messages = () => {
         {/* Connected Users */}
         <div className='flex flex-col gap-3'>
           {connections.length === 0 ? (
-            <div className='p-12 text-center rounded-2xl bg-[#121214] border border-[#292929] max-w-xl'>
-              <p className='text-sm text-[#A3A3A3]'>No active conversations yet. Discover peers or connect with students in the directory.</p>
+            <div className='chat-glass chat-empty max-w-xl'>
+              <span className='chat-symbol'><MessageSquare aria-hidden='true' size={24} /></span>
+              <h2>No conversations yet</h2>
+              <p>Connect with a KIIT peer to start a conversation.</p>
+              <Link className='chat-pill' to='/chitchat/discover'>Discover peers</Link>
             </div>
           ) : (
             connections.map((user)=>(
-            <div key={user._id} className='max-w-xl flex flex-wrap sm:flex-nowrap items-center gap-4 p-5 bg-[#121214] border border-[#292929] hover:border-[#FF6A00]/40 rounded-2xl shadow transition-all'>
+            <div key={user._id} className='max-w-xl flex flex-wrap sm:flex-nowrap items-center gap-4 p-5 chat-glass chat-glass--interactive'>
               <img src={user.profile_picture} alt="" className='rounded-full size-12 border border-[#292929]'/>
               <div className='flex-1'>
                 <p className='font-bold text-sm text-[#F5F5F5]'>{user.full_name}</p>
@@ -37,11 +39,11 @@ const Messages = () => {
               </div>
 
               <div className='flex items-center gap-2'>
-                <button onClick={()=> navigate(`/chitchat/messages/${user._id}`)} className='shiny-button shiny-button--purple size-9 flex items-center justify-center text-xs bg-[#18181A] border border-[#292929] text-[#F5F5F5] active:scale-95 transition cursor-pointer'>
+                <button type='button' aria-label={`Message ${user.full_name}`} onClick={()=> navigate(`/chitchat/messages/${user._id}`)} className='shiny-button shiny-button--purple size-9 flex items-center justify-center text-xs bg-[#18181A] border border-[#292929] text-[#F5F5F5] active:scale-95 transition cursor-pointer'>
                   <MessageSquare className="w-4 h-4"/>
                 </button>
 
-                <button onClick={()=> navigate(`/chitchat/profile/${user._id}`)} className='size-9 flex items-center justify-center text-xs rounded-xl bg-[#18181A] hover:bg-[#252528] border border-[#292929] text-[#A3A3A3] hover:text-[#F5F5F5] active:scale-95 transition cursor-pointer'>
+                <button type='button' aria-label={`View ${user.full_name}'s profile`} onClick={()=> navigate(`/chitchat/profile/${user._id}`)} className='size-9 flex items-center justify-center text-xs rounded-xl bg-[#18181A] hover:bg-[#252528] border border-[#292929] text-[#A3A3A3] hover:text-[#F5F5F5] active:scale-95 transition cursor-pointer'>
                   <Eye className="w-4 h-4"/>
                 </button>
               </div>

@@ -4,7 +4,7 @@ import React from 'react'
 
 const UserProfileInfo = ({user, posts, profileId, setShowEdit}) => {
   return (
-    <div className='relative py-6 px-6 md:px-8 bg-[#121214] text-[#F5F5F5]'>
+    <div className='relative py-6 px-6 md:px-8 bg-transparent text-[#F5F5F5]'>
       <div className='flex flex-col md:flex-row items-start gap-6'>
 
         <div className='w-32 h-32 border-4 border-[#121214] shadow-2xl absolute -top-16 rounded-full overflow-hidden bg-[#18181A] ring-2 ring-[#FF6A00]/50'>
@@ -22,7 +22,7 @@ const UserProfileInfo = ({user, posts, profileId, setShowEdit}) => {
                 </div>
                 {/* if user is not on others profile that means he is opening his profile so we will give edit button */}
                 {!profileId && 
-                    <button onClick={()=> setShowEdit(true)} className='flex items-center gap-2 bg-[#18181A] border border-[#292929] hover:border-[#FF6A00] text-[#F5F5F5] hover:text-[#FF6A00] px-4 py-2 rounded-xl text-sm font-semibold transition-all mt-4 md:mt-0 cursor-pointer active:scale-95 shadow-sm'>
+                    <button onClick={()=> setShowEdit(true)} className='chat-pill mt-4 md:mt-0'>
                         <PenBox className='w-4 h-4 text-[#FF6A00]'/>
                         Edit Profile
                     </button>}

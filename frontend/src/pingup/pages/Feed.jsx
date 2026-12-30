@@ -49,7 +49,7 @@ const Feed = () => {
 
       {/* Right Sidebar */}
       <div className='max-xl:hidden sticky top-0 space-y-4'>
-        <div className='max-w-xs bg-[#121214] border border-[#292929] text-xs p-4 rounded-xl flex flex-col gap-2.5 shadow-md'>
+        <div className='max-w-xs chat-glass text-xs p-4 flex flex-col gap-2.5'>
           <div className='flex items-center justify-between'>
             <h3 className='text-[#F5F5F5] font-semibold text-xs tracking-wide uppercase'>Sponsored</h3>
             <span className='text-[10px] text-[#A3A3A3] bg-[#18181A] px-2 py-0.5 rounded-full border border-[#292929]'>Ad</span>

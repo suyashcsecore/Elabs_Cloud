@@ -11,12 +11,25 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 const { optionalAuth } = require('../middleware/optionalAuth');
 const registrationController = require('../controllers/registrationController');
 const participantController = require('../controllers/participantController');
+const reminderEmail = require('../controllers/reminderEmail');
+const { reminder } = require('../registrationReminder');
 
 // ----------------------------------------------------------------------------
 // Public/Student Endpoints
 // ----------------------------------------------------------------------------
 router.get('/', optionalAuth, validate(listEventsQuerySchema, 'query'), eventController.getEvents);
 router.get('/:id', optionalAuth, eventController.getEvent);
+router.post('/:id/reminder-email', requireAuth, requireRole('ORGANIZER', 'ADMIN', 'SUPER_ADMIN'),
+  (req, res, next) => {
+    if (process.env.EVENT_MAIL_ENABLED !== 'true' && process.env.EMAIL_LOCAL_TEST !== 'true') {
+      return res.status(503).json({ error: { message: 'Event email is disabled.' } });
+    }
+    return reminderEmail(req, res, next);
+  });
+router.route('/:eventId/reminder')
+  .get(requireAuth, requireRole('STUDENT'), reminder)
+  .post(requireAuth, requireRole('STUDENT'), reminder)
+  .delete(requireAuth, requireRole('STUDENT'), reminder);
 
 // ----------------------------------------------------------------------------
 // Organizer / Admin Endpoints (requireRole ORGANIZER or ADMIN)

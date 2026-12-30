@@ -23,6 +23,9 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import RouteLoading from '../components/RouteLoading';
+import DataRainBackground from '../components/DataRainBackground';
+import { tiltGlass, resetGlass } from '../lib/tilt-glass';
+import './event-detail-glass.css';
 
 export default function EventDetail() {
   const { eventId } = useParams();
@@ -243,7 +246,13 @@ export default function EventDetail() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <div className="event-detail-scene relative isolate min-h-[calc(100svh-5rem)] overflow-clip bg-[#020308]">
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="sticky top-0 h-svh">
+          <DataRainBackground fullscreen={false} />
+        </div>
+      </div>
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
       {/* Back button and share */}
       <div className="flex items-center justify-between mb-8">
         <Link
@@ -262,17 +271,19 @@ export default function EventDetail() {
         </button>
       </div>
 
-      <div className="bg-[#121214] border border-[#292929] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-        {/* Subtle Ambient Glow inside card */}
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#FF6A00]/10 rounded-full blur-3xl pointer-events-none" />
-
+      <article
+        className="tilt-glass event-detail-glass rounded-3xl p-5 sm:p-10"
+        onPointerMove={(event) => tiltGlass(event, event.currentTarget, .52)}
+        onPointerLeave={resetGlass}
+        onPointerCancel={resetGlass}
+      >
         {/* Category & Status */}
-        <div className="flex items-center justify-between gap-3 mb-6 relative z-10">
+        <div className="relative z-10 mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-black uppercase tracking-wider text-[#FF6A00] bg-[#FF6A00]/10 px-3.5 py-1.5 rounded-xl border border-[#FF6A00]/20">
             {event.category || 'General'}
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(user?.role === 'ORGANIZER' || user?.role === 'ADMIN') && (
               <Link
                 to={`/events/${event.id}/room`}
@@ -294,12 +305,12 @@ export default function EventDetail() {
           {event.title}
         </h1>
 
-        <div className="text-sm text-[#A3A3A3] mb-8 relative z-10">
+        <div className="text-sm text-slate-300 mb-8 relative z-10">
           Organized by <span className="font-bold text-[#F5F5F5]">{event.organizer_name}</span>
         </div>
 
         {/* Metadata Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-6 rounded-2xl bg-[#18181A] border border-[#292929] mb-8 relative z-10">
+        <div className="event-detail-inset relative z-10 mb-8 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-2 sm:p-5 md:grid-cols-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-[#FF6A00]" /> Start Time
@@ -353,7 +364,7 @@ export default function EventDetail() {
         {/* Description */}
         <div className="mb-8 relative z-10">
           <h2 className="text-lg font-black text-[#F5F5F5] mb-3">About this Event</h2>
-          <div className="text-[#A3A3A3] text-sm sm:text-base leading-relaxed whitespace-pre-line bg-[#18181A] p-5 rounded-2xl border border-[#292929]">
+          <div className="event-detail-inset whitespace-pre-line rounded-2xl p-5 text-sm leading-relaxed text-slate-200 sm:text-base">
             {event.description}
           </div>
         </div>
@@ -379,6 +390,7 @@ export default function EventDetail() {
 
         {/* Action Button Section with all states */}
         <div className="relative z-10">{renderActionButton()}</div>
+      </article>
       </div>
     </div>
   );

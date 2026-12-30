@@ -12,11 +12,7 @@ const MenuItems = ({setSidebarOpen}) => {
               to={to}
               end={to === '/chitchat'}
               onClick={()=> setSidebarOpen(false)}
-              className={({isActive})=> `px-3.5 py-2.5 flex items-center gap-3 rounded-xl text-xs font-bold transition-all ${
-                isActive
-                  ? 'bg-[#FF6A00]/15 text-[#FF6A00] border border-[#FF6A00]/30 shadow-sm'
-                  : 'text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#18181A]'
-              }`}
+              className="chat-nav-link"
             >
                 <Icon className="w-4 h-4"/>
                 <span>{label}</span>

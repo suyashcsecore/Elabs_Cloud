@@ -88,7 +88,7 @@ const StoryModal = ({setShowModal, fetchStories}) => {
 
   return (
     <div className='fixed inset-0 z-110 min-h-screen bg-black/80 backdrop-blur-md text-[#F5F5F5] flex items-center justify-center p-4'>
-        <div className='w-full max-w-md bg-[#121214] border border-[#292929] rounded-2xl p-6 shadow-2xl'>
+        <div className='w-full max-w-md chat-glass p-6'>
             <div className='text-center mb-5 flex items-center justify-between border-b border-[#292929] pb-4'>
                 <button onClick={()=> setShowModal(false)} className='text-[#A3A3A3] hover:text-[#FF6A00] p-1.5 rounded-lg hover:bg-[#18181A] transition cursor-pointer'>
                     <ArrowLeft className='w-5 h-5'/>

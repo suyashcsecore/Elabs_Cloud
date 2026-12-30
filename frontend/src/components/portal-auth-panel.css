@@ -148,13 +148,18 @@
 
 .portal-clerk-primary {
   min-height: 43px;
-  border: 1px solid #ffba7d9e;
-  background: linear-gradient(120deg, #ff9957, #ffb779);
+  border: 1px solid #ff6a00;
+  background: #ff6a00;
   color: #1b1010;
   box-shadow: 0 0 15px #ff873544;
 }
 
-.portal-clerk-link { color: #ffba8c; }
+.portal-clerk-primary:not(:disabled, [aria-disabled="true"]):hover {
+  background: #ff6a00;
+}
+
+.portal-clerk-link,
+.portal-clerk-link:is(:hover, :focus-visible) { color: #ff6a00; }
 .portal-auth__tabs .nav-glow-button {
   border-radius: 999px;
   background: #0d1120;

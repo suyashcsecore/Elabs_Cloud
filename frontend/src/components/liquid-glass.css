@@ -54,14 +54,16 @@
 .elabs-nav-header {
   display: grid;
   background: #000;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
   gap: 8px 16px;
   padding: 10px clamp(8px, 2vw, 32px);
 }
 .elabs-nav-brand { justify-self: start; }
-.elabs-nav-primary { justify-self: center; }
-.elabs-nav-actions { justify-self: end; }
+.elabs-nav-primary { display: flex; min-width: 0; justify-content: center; }
+.elabs-nav-actions { justify-self: end; width: max-content; }
+.elabs-nav-primary .nimbus-item { white-space: nowrap; }
+.elabs-nav-brand-label { white-space: nowrap; }
 .elabs-nav-control:not(.shiny-button) {
   background: rgba(10, 18, 40, .42);
   border: 1px solid rgba(255, 255, 255, .18);
@@ -73,14 +75,24 @@
 
 :where(#events, #why-elabs, #community) { scroll-margin-top: 84px; }
 
-@media (max-width: 1400px) {
-  .elabs-nav-header { grid-template-columns: 1fr auto; }
+@media (min-width: 1250px) and (max-width: 1499px) {
+  .elabs-nav-header { column-gap: 12px; padding-inline: 18px; }
+  .elabs-nav-primary .nimbus-item { gap: 6px; padding-inline: 10px; font-size: 13px; }
+}
+
+@media (max-width: 1249px) {
+  .elabs-nav-header { grid-template-columns: minmax(0, 1fr) max-content; }
   .elabs-nav-primary { grid-row: 2; grid-column: 1 / -1; }
   :where(#events, #why-elabs, #community) { scroll-margin-top: 134px; }
 }
 
-@media (max-width: 940px) {
-  .elabs-nav-primary .nimbus-item { width: clamp(34px, 11vw, 44px); padding: 0; justify-content: center; }
+@media (min-width: 850px) and (max-width: 1249px) {
+  .elabs-nav-primary .nimbus-item { padding-inline: 12px; }
+}
+
+@media (max-width: 849px) {
+  .elabs-nav-primary .nimbus-nav { width: min(100%, 380px); }
+  .elabs-nav-primary .nimbus-item { flex: 1 1 0; min-width: 0; padding: 0; justify-content: center; }
   .elabs-nav-primary .nimbus-label {
     position: absolute;
     width: 1px;
@@ -89,4 +101,9 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+}
+
+@media (max-width: 379px) {
+  .elabs-nav-header { column-gap: 6px; }
+  .elabs-nav-brand-label { display: none; }
 }

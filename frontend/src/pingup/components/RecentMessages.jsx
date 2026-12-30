@@ -50,7 +50,7 @@ const RecentMessages = () => {
     },[user])
 
   return (
-    <div className='bg-[#121214] border border-[#292929] max-w-xs p-4 min-h-20 rounded-xl shadow-md text-xs text-[#F5F5F5]'>
+    <div className='chat-glass max-w-xs p-4 min-h-20 text-xs text-[#F5F5F5]'>
       <div className='flex items-center justify-between mb-3 border-b border-[#292929] pb-2'>
         <h3 className='font-semibold text-[#F5F5F5] text-xs tracking-wide uppercase'>Recent Messages</h3>
         <span className='text-[10px] text-[#FF6A00] font-medium'>{messages.length} chats</span>

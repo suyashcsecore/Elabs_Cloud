@@ -58,7 +58,7 @@ const UserCard = ({user}) => {
     }
 
   return (
-    <div key={user._id} className='p-4 pt-6 flex flex-col justify-between w-72 bg-[#121214] border border-[#292929] hover:border-[#FF6A00]/40 rounded-xl transition-all shadow-md group'>
+    <div key={user._id} className='p-4 pt-6 flex flex-col justify-between w-full min-w-0 chat-glass chat-glass--interactive group'>
         <div className='text-center'>
             <img src={user.profile_picture} alt="" className='rounded-full w-16 h-16 object-cover shadow-md mx-auto border-2 border-[#292929] group-hover:border-[#FF6A00] transition-colors'/>
             <p className='mt-4 font-semibold text-[#F5F5F5]'>{user.full_name}</p>

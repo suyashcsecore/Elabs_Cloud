@@ -3,97 +3,98 @@ import { adminApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import {
   Shield,
-  Users,
-  Calendar,
-  CheckSquare,
   Search,
-  TrendingUp,
   AlertTriangle,
   UserCheck,
   UserX,
   X,
-  Layers,
-  Sparkles,
 } from 'lucide-react';
-import Skeleton from '../components/Skeleton';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  Legend,
-} from 'recharts';
-
-const PIE_COLORS = ['#FF6A00', '#FF8C32', '#ef4444'];
+import AdminWidgetBoard from '../components/AdminWidgetBoard';
+import ContributionSkyline from '../components/ContributionSkyline';
+import PrismaHeroBackground from '../components/PrismaHeroBackground';
+import NavGlowButton from '../components/NavGlowButton';
 
 export default function AdminDashboard() {
   const toast = useToast();
   const [summary, setSummary] = useState(null);
   const [users, setUsers] = useState([]);
   const [allEvents, setAllEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const [userSearch, setUserSearch] = useState('');
 
   // Confirmation modal state
   const [pendingAction, setPendingAction] = useState(null);
   const [submittingAction, setSubmittingAction] = useState(false);
 
-  const fetchSummary = async () => {
-    try {
-      const res = await adminApi.getSummary();
-      setSummary(res.data || null);
-    } catch (err) {
-      console.error('Failed to load admin summary:', err);
-    }
-  };
+  useEffect(() => {
+    let request;
+    let timer;
 
-  const fetchUsers = async () => {
-    try {
-      const res = await adminApi.getUsers({ search: userSearch || undefined, limit: 50 });
-      setUsers(res.data?.users || []);
-    } catch (err) {
-      console.error('Failed to load users:', err);
+    async function refresh() {
+      if (document.hidden || request) return;
+      clearTimeout(timer);
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const [overview, eventList] = await Promise.all([
+          adminApi.getSummary({ signal: controller.signal }),
+          adminApi.getEvents({ signal: controller.signal }),
+        ]);
+        if (controller.signal.aborted) return;
+        setSummary((previous) => {
+          const next = overview.data;
+          const history = next.registrationHistory;
+          const previousHistory = previous?.registrationHistory;
+          if (history && previousHistory?.length === history.length &&
+              history.every(({ date, count }, index) =>
+                date === previousHistory[index].date && count === previousHistory[index].count
+              )) {
+            return { ...next, registrationHistory: previousHistory };
+          }
+          return next;
+        });
+        setAllEvents(eventList.data.events);
+        setLastUpdated(new Date());
+        setRefreshFailed(false);
+      } catch {
+        if (!controller.signal.aborted) setRefreshFailed(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          controller.abort();
+          request = undefined;
+          if (!document.hidden) timer = setTimeout(refresh, 5000);
+        }
+      }
     }
-  };
 
-  const fetchAllEvents = async () => {
-    try {
-      const res = await adminApi.getEvents();
-      setAllEvents(res.data?.events || []);
-    } catch (err) {
-      console.error('Failed to load events:', err);
-    }
-  };
-
-  const loadAll = async () => {
-    setLoading(true);
-    await Promise.all([fetchSummary(), fetchUsers(), fetchAllEvents()]);
-    setLoading(false);
-  };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      request?.abort();
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [refreshVersion]);
 
   useEffect(() => {
-    loadAll();
-    const interval = setInterval(() => {
-      fetchSummary();
-      fetchAllEvents();
-    }, 15000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchUsers();
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = { limit: 50, ...(userSearch && { search: userSearch }) };
+        const response = await adminApi.getUsers(params, { signal: controller.signal });
+        if (!controller.signal.aborted) setUsers(response.data?.users || []);
+      } catch (error) {
+        if (!controller.signal.aborted) console.error('Failed to load users:', error);
+      }
     }, 300);
-    return () => clearTimeout(timer);
-  }, [userSearch]);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [userSearch, refreshVersion]);
 
   const handleConfirmAction = async () => {
     if (!pendingAction) return;
@@ -108,8 +109,7 @@ export default function AdminDashboard() {
         toast.success(`Account for ${pendingAction.userName} is now ${pendingAction.newStatus}`);
       }
       setPendingAction(null);
-      await fetchUsers();
-      await fetchSummary();
+      setRefreshVersion((version) => version + 1);
     } catch (err) {
       toast.error(err.message || 'Action failed.');
     } finally {
@@ -117,25 +117,8 @@ export default function AdminDashboard() {
     }
   };
 
-  // Prepare chart data
-  const registrationsLineData = summary?.registrationsLast14Days || [];
-
-  const eventsDonutData = summary?.eventsByStatus
-    ? [
-        { name: 'Published', value: summary.eventsByStatus.published || 0 },
-        { name: 'Draft', value: summary.eventsByStatus.draft || 0 },
-        { name: 'Cancelled', value: summary.eventsByStatus.cancelled || 0 },
-      ].filter((d) => d.value > 0)
-    : [];
-
-  const topEventsBarData = (summary?.topEvents || []).map((e) => ({
-    name: e.title.length > 18 ? e.title.substring(0, 18) + '...' : e.title,
-    seats: e.active_registrations,
-    capacity: e.capacity,
-  }));
-
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+    <PrismaHeroBackground className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
       {/* Header */}
       <div className="mb-10 pb-6 border-b border-[#292929]">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#FF6A00]/10 text-[#FF6A00] border border-[#FF6A00]/30 mb-2">
@@ -150,164 +133,22 @@ export default function AdminDashboard() {
         </p>
       </div>
 
-      {/* Metrics Cards */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-          <Skeleton className="h-32 rounded-2xl bg-[#141414]" />
-          <Skeleton className="h-32 rounded-2xl bg-[#141414]" />
-          <Skeleton className="h-32 rounded-2xl bg-[#141414]" />
-        </div>
-      ) : (
-        summary && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-            <div className="bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
-              <div className="flex items-center justify-between text-[#FF6A00] mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider">Registered Users</span>
-                <Users className="w-5 h-5" />
-              </div>
-              <div className="text-3xl font-extrabold text-[#F5F5F5]">
-                {summary.usersByRole?.total || 0}
-              </div>
-              <div className="text-xs text-[#A3A3A3] mt-2">
-                {summary.usersByRole?.student || 0} Students • {summary.usersByRole?.organizer || 0} Organizers
-              </div>
-            </div>
+      <AdminWidgetBoard
+        summary={summary}
+        events={allEvents}
+        lastUpdated={lastUpdated}
+        refreshFailed={refreshFailed}
+      />
 
-            <div className="bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
-              <div className="flex items-center justify-between text-[#FF8C32] mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider">Total Events</span>
-                <Calendar className="w-5 h-5" />
-              </div>
-              <div className="text-3xl font-extrabold text-[#F5F5F5]">
-                {summary.eventsByStatus?.total || 0}
-              </div>
-              <div className="text-xs text-[#A3A3A3] mt-2">
-                {summary.eventsByStatus?.published || 0} Published ({summary.eventsByStatus?.totalCapacity || 0} seats capacity)
-              </div>
-            </div>
-
-            <div className="bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
-              <div className="flex items-center justify-between text-emerald-400 mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider">Active Bookings</span>
-                <CheckSquare className="w-5 h-5" />
-              </div>
-              <div className="text-3xl font-extrabold text-[#F5F5F5]">
-                {summary.totalActiveRegistrations || 0}
-              </div>
-              <div className="text-xs text-[#A3A3A3] mt-2">
-                Confirmed reservations ({summary.totalRegistrations - summary.totalActiveRegistrations} cancelled)
-              </div>
-            </div>
-          </div>
-        )
-      )}
-
-      {/* Analytics Charts Section (Recharts) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-        {/* Registrations Per Day (Line Chart, 7 cols) */}
-        <div className="lg:col-span-7 bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-[#F5F5F5] flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#FF6A00]" />
-              <span>Registrations Velocity (Last 14 Days)</span>
-            </h3>
-          </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={registrationsLineData}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.08} stroke="#A3A3A3" />
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#A3A3A3' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A3A3A3' }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#18181A',
-                    borderRadius: '0.75rem',
-                    border: '1px solid #292929',
-                    color: '#F5F5F5',
-                    fontSize: '12px',
-                  }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="activeCount"
-                  name="Active Bookings"
-                  stroke="#FF6A00"
-                  strokeWidth={2.5}
-                  dot={{ r: 3, fill: '#FF6A00' }}
-                  activeDot={{ r: 5 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Events By Status (Donut Chart, 5 cols) */}
-        <div className="lg:col-span-5 bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <h3 className="text-base font-bold text-[#F5F5F5] mb-1">
-              Events Distribution
-            </h3>
-            <span className="text-xs text-[#A3A3A3]">By workflow status</span>
-          </div>
-          <div className="h-56 w-full flex items-center justify-center">
-            {eventsDonutData.length === 0 ? (
-              <span className="text-xs text-[#A3A3A3]">No events data</span>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={eventsDonutData}
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={5}
-                    dataKey="value"
-                  >
-                    {eventsDonutData.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#18181A',
-                      borderRadius: '0.75rem',
-                      border: '1px solid #292929',
-                      color: '#F5F5F5',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', color: '#A3A3A3' }} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </div>
-
-        {/* Top 5 Events By Registrations (Bar Chart, full 12 cols) */}
-        {topEventsBarData.length > 0 && (
-          <div className="lg:col-span-12 bg-[#141414] rounded-2xl border border-[#292929] p-6 shadow-sm">
-            <h3 className="text-base font-bold text-[#F5F5F5] mb-4">
-              Top Events by Active Registrations
-            </h3>
-            <div className="h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topEventsBarData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.08} stroke="#A3A3A3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#A3A3A3' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#A3A3A3' }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#18181A',
-                      borderRadius: '0.75rem',
-                      border: '1px solid #292929',
-                      color: '#F5F5F5',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="seats" name="Booked Seats" fill="#FF8C32" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+      <div className="tilt-glass admin-glass mb-12 rounded-2xl [--color-background:#10192970] [--color-border:#afc9fa30] [--color-foreground:#f5f8ff] [--color-muted-foreground:#d0dbf3]">
+        {summary?.registrationHistory ? (
+          <ContributionSkyline data={summary.registrationHistory} unit="registration" palette="github" />
+        ) : (
+          <section aria-label="Registration history" className="p-5 text-sm text-slate-200">
+            {summary
+              ? 'This server provides 14 days of history. See Registration activity above.'
+              : refreshFailed ? 'Could not load registration history. Retrying…' : 'Loading registration history…'}
+          </section>
         )}
       </div>
 
@@ -335,8 +176,8 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="bg-[#141414] rounded-2xl border border-[#292929] shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="tilt-glass admin-glass admin-glass-table rounded-2xl">
+          <div className="overflow-x-auto rounded-[inherit]">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#0B0B0C] text-xs uppercase font-semibold text-[#A3A3A3] border-b border-[#292929]">
                 <tr>
@@ -396,7 +237,9 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         {!isAdmin && (
-                          <button
+                          <NavGlowButton
+                            type="button"
+                            glowColor={isUserActive ? 'red' : 'green'}
                             onClick={() =>
                               setPendingAction({
                                 type: 'status',
@@ -405,14 +248,10 @@ export default function AdminDashboard() {
                                 newStatus: isUserActive ? 'DEACTIVATED' : 'ACTIVE',
                               })
                             }
-                            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                              isUserActive
-                                ? 'text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20'
-                                : 'text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20'
-                            }`}
+                            className="min-h-8 px-3 text-xs font-semibold"
                           >
                             {isUserActive ? 'Deactivate' : 'Activate'}
-                          </button>
+                          </NavGlowButton>
                         )}
                       </td>
                     </tr>
@@ -433,8 +272,8 @@ export default function AdminDashboard() {
           <span className="text-xs text-[#A3A3A3]">{allEvents.length} events recorded</span>
         </div>
 
-        <div className="bg-[#141414] rounded-2xl border border-[#292929] shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="tilt-glass admin-glass admin-glass-table rounded-2xl">
+          <div className="overflow-x-auto rounded-[inherit]">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#0B0B0C] text-xs uppercase font-semibold text-[#A3A3A3] border-b border-[#292929]">
                 <tr>
@@ -543,6 +382,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
-    </div>
+    </PrismaHeroBackground>
   );
 }

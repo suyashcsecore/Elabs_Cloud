@@ -77,7 +77,7 @@ const ChatBox = () => {
 
   return user && (
     <div className='flex flex-col h-[calc(100vh-5rem)] bg-transparent text-[#F5F5F5]'>
-      <div className='flex items-center gap-3 p-4 px-6 md:px-10 bg-[#121214] border-b border-[#292929]'>
+      <div className='flex items-center gap-3 p-4 px-6 md:px-10 chat-glass'>
         <img src={user.profile_picture} alt="" className="size-10 rounded-full border border-[#292929]"/>
         <div>
           <p className="font-bold text-sm text-[#F5F5F5]">{user.full_name}</p>
@@ -91,7 +91,7 @@ const ChatBox = () => {
               <div key={index} className={`flex flex-col ${message.to_user_id !== user._id ? 'items-start' : 'items-end'}`}>
                 <div className={`p-3 text-sm max-w-sm rounded-2xl shadow ${
                   message.to_user_id !== user._id
-                    ? 'bg-[#18181A] border border-[#292929] text-[#F5F5F5] rounded-bl-none'
+                    ? 'bg-[#203655]/80 border border-sky-200/20 text-[#F5F5F5] rounded-bl-sm'
                     : 'bg-gradient-to-r from-[#FF6A00] to-[#FF8C32] text-black font-semibold rounded-br-none'
                 }`}>
                   {
@@ -107,7 +107,7 @@ const ChatBox = () => {
         </div>
       </div>
       <div className='px-4 pb-4'>
-          <div className='flex items-center gap-3 pl-5 p-2 bg-[#121214] w-full max-w-2xl mx-auto border border-[#292929] shadow rounded-2xl'>
+          <div className='flex items-center gap-3 pl-5 p-2 w-full max-w-2xl mx-auto chat-glass'>
             <input type="text" className='flex-1 outline-none text-xs sm:text-sm text-[#F5F5F5] placeholder:text-[#A3A3A3] bg-transparent' placeholder='Type a message...'
             onKeyDown={e=>e.key === 'Enter' && sendMessage()} onChange={(e)=>setText(e.target.value)} value={text} />
 

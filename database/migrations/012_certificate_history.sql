@@ -1,0 +1,4 @@
+ALTER TABLE certificates
+  ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS revoked_by UUID REFERENCES users(id),
+  ADD COLUMN IF NOT EXISTS revocation_reason TEXT;

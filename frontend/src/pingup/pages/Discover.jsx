@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { dummyConnectionsData } from '../assets/assets'
 import { Search } from 'lucide-react'
 import UserCard from '../components/UserCard'
 import Loading from '../components/Loading'
@@ -14,6 +13,7 @@ const Discover = () => {
   const dispatch = useDispatch()
   const [input, setInput] = useState('')
   const [users, setUsers] = useState([])
+  const [searched, setSearched] = useState(false)
   const [loading, setLoading] = useState(false)
   const { getToken } = useAuth()
 
@@ -25,7 +25,12 @@ const Discover = () => {
         const { data } = await api.post('/api/user/discover', {input}, {
           headers: { Authorization: `Bearer ${await getToken()}` }
         })
-        data.success ? setUsers(data.users) : toast.error(data.message)
+        if (data.success) {
+          setUsers(data.users)
+          setSearched(true)
+        } else {
+          toast.error(data.message)
+        }
         setLoading(false)
         setInput('')
       } catch (error) {
@@ -54,13 +59,14 @@ const Discover = () => {
         </div>
 
         {/* Search Input Card */}
-        <div className='mb-8 p-4 rounded-2xl border border-[#292929] bg-[#121214] shadow-sm'>
+        <div className='mb-8 p-2.5 chat-glass'>
           <div className='relative'>
             <Search className='absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A3A3A3] w-4 h-4' />
             <input
               type="text"
-              placeholder='Search students by name, roll number username, bio, or skills... (Press Enter)'
-              className='pl-10 pr-4 py-2.5 w-full bg-[#18181A] border border-[#292929] focus:border-[#FF6A00] rounded-xl text-xs sm:text-sm text-[#F5F5F5] placeholder:text-[#A3A3A3] outline-none transition-all'
+              aria-label='Search students by name, roll number, username, bio, or skills'
+              placeholder='Search KIIT students'
+              className='chat-search pl-10 pr-4'
               onChange={(e)=>setInput(e.target.value)}
               value={input}
               onKeyUp={handleSearch}
@@ -76,8 +82,12 @@ const Discover = () => {
         </div>
 
         {users.length === 0 && !loading && (
-          <div className='p-16 text-center rounded-2xl bg-[#121214] border border-[#292929] max-w-md mx-auto'>
-            <p className='text-sm text-[#A3A3A3]'>Search above to discover and connect with verified KIIT students.</p>
+          <div className='chat-glass chat-empty max-w-md mx-auto'>
+            <span className='chat-symbol'><Search aria-hidden='true' size={24} /></span>
+            <h2>{searched ? 'No matching students' : 'Discover KIIT students'}</h2>
+            <p>{searched
+              ? 'Try a different name, roll number, or keyword.'
+              : 'Search by name, roll number, username, bio, or skills. Press Enter to search.'}</p>
           </div>
         )}
 

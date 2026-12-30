@@ -1,5 +1,5 @@
 import React, { useRef } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Login from './pages/Login'
 import Feed from './pages/Feed'
 import Messages from './pages/Messages'
@@ -20,7 +20,7 @@ import Notification from './components/Notification'
 import AccessDeniedKIIT from './components/AccessDeniedKIIT'
 
 const App = () => {
-  const {user} = useUser()
+  const {user, isLoaded} = useUser()
   const {getToken } = useAuth()
   const {pathname} = useLocation()
   const pathnameRef = useRef(pathname)
@@ -70,12 +70,18 @@ const App = () => {
   if (user && !isKiitUser) {
     return <AccessDeniedKIIT email={email} />;
   }
+
+  if (!isLoaded) return <div className="min-h-[calc(100svh-5rem)] bg-black" aria-busy="true" />;
+
+  const signingUp = /^\/chitchat\/sign-up\/?$/.test(pathname);
+  if (!user) return <Login signingUp={signingUp} />;
+  if (signingUp) return <Navigate to="/chitchat" replace />;
   
   return (
     <>
       <Toaster />
       <Routes>
-        <Route path='/' element={ !user ? <Login /> : <Layout/>}>
+        <Route path='/' element={<Layout/>}>
           <Route index element={<Feed/>}/>
           <Route path='messages' element={<Messages/>}/>
           <Route path='messages/:userId' element={<ChatBox/>}/>
@@ -85,7 +91,7 @@ const App = () => {
           <Route path='profile/:profileId' element={<Profile/>}/>
           <Route path='create-post' element={<CreatePost/>}/>
         </Route>
-        <Route path='/chitchat' element={ !user ? <Login /> : <Layout/>}>
+        <Route path='/chitchat' element={<Layout/>}>
           <Route index element={<Feed/>}/>
           <Route path='messages' element={<Messages/>}/>
           <Route path='messages/:userId' element={<ChatBox/>}/>

@@ -77,29 +77,28 @@ const Connections = () => {
       {/* Counts */}
       <div className='mb-8 grid grid-cols-2 sm:grid-cols-4 gap-4'>
         {dataArray.map((item, index)=>(
-          <div key={index} className='flex flex-col items-center justify-center p-4 border border-[#292929] bg-[#121214] rounded-2xl shadow-sm'>
-            <b className='text-2xl font-black text-[#F5F5F5]'>{item.value?.length || 0}</b>
+          <div key={index} className='flex flex-col items-center justify-center p-4 chat-glass'>
+            <item.icon className='mb-2 size-4 text-sky-300' aria-hidden='true' />
+            <b className='text-3xl font-bold tracking-tight tabular-nums text-white'>{item.value?.length || 0}</b>
             <p className='text-xs text-[#A3A3A3] font-medium uppercase tracking-wider mt-1'>{item.label}</p>
           </div>
         ))}
       </div>
 
        {/* Tabs */}
-       <div className='inline-flex flex-wrap items-center border border-[#292929] rounded-2xl p-1.5 bg-[#121214] shadow-sm gap-1'>
+       <div className='chat-segments inline-grid max-w-full grid-cols-2 sm:inline-flex sm:flex-wrap'>
         {
           dataArray.map((tab)=>(
             <button
+              type='button'
+              aria-pressed={currentTab === tab.label}
               onClick={()=> setCurrentTab(tab.label)}
               key={tab.label}
-              className={`cursor-pointer flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-                currentTab === tab.label
-                  ? 'shiny-button shiny-button--purple shiny-button--selected'
-                  : 'text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#18181A]'
-              }`}
+              className={`chat-segment`}
             >
               <tab.icon className='w-3.5 h-3.5'/>
               <span>{tab.label}</span>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full ${currentTab === tab.label ? 'bg-black/20 text-black font-extrabold' : 'bg-[#18181A] text-[#A3A3A3]'}`}>
+              <span className={`chat-count`}>
                 {tab.value?.length || 0}
               </span>
             </button>
@@ -110,12 +109,12 @@ const Connections = () => {
        {/* Connections List */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6'>
           {dataArray.find((item)=>item.label === currentTab)?.value?.length === 0 ? (
-            <div className='col-span-full p-12 text-center rounded-2xl bg-[#121214] border border-[#292929] text-[#A3A3A3] text-xs'>
+            <div className='chat-glass chat-empty col-span-full text-sm'>
               No {currentTab.toLowerCase()} found in your account.
             </div>
           ) : (
             dataArray.find((item)=>item.label === currentTab)?.value?.map((user)=>(
-            <div key={user._id} className='flex flex-col justify-between p-5 bg-[#121214] border border-[#292929] hover:border-[#FF6A00]/40 rounded-2xl shadow transition-all'>
+            <div key={user._id} className='flex flex-col justify-between p-5 chat-glass chat-glass--interactive'>
               <div className='flex gap-4 items-start'>
                 <img src={user.profile_picture} alt="" className="rounded-full w-12 h-12 border border-[#292929]"/>
                 <div className='flex-1 min-w-0'>

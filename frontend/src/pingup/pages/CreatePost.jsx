@@ -50,7 +50,7 @@ const CreatePost = () => {
  }
 
   return (
-    <div className='min-h-screen bg-[#0B0B0C] text-[#F5F5F5] py-8'>
+    <div className='min-h-screen text-[#F5F5F5] py-8'>
       <div className='max-w-4xl mx-auto px-4 sm:px-6'>
          {/* Title */}
          <div className='mb-6'>
@@ -59,7 +59,7 @@ const CreatePost = () => {
          </div>
 
          {/* Form */}
-         <div className='max-w-xl bg-[#121214] border border-[#292929] p-5 sm:p-7 rounded-2xl shadow-xl space-y-4'>
+         <div className='max-w-xl chat-glass p-5 sm:p-7 space-y-4'>
             {/* Header */}
             <div className='flex items-center gap-3 border-b border-[#292929] pb-4'>
               <img src={user?.profile_picture} alt="" className='w-11 h-11 rounded-full object-cover border-2 border-[#FF6A00] shadow'/>

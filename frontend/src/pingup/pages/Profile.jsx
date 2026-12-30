@@ -52,9 +52,9 @@ const Profile = () => {
     <div className='relative h-full overflow-y-scroll bg-transparent text-[#F5F5F5] p-6'>
       <div className='max-w-3xl mx-auto'>
         {/* Profile Card */}
-        <div className='bg-[#121214] border border-[#292929] rounded-2xl shadow-xl overflow-hidden'>
+        <div className='chat-glass overflow-hidden'>
           {/* Cover Photo */}
-          <div className='h-40 md:h-56 bg-gradient-to-r from-[#18181A] via-[#292929] to-[#FF6A00]/20 relative overflow-hidden'>
+          <div className='chat-profile-cover relative h-32 overflow-hidden md:h-48'>
             {user.cover_photo && <img src={user.cover_photo} alt='' className='w-full h-full object-cover'/>}
           </div>
           {/* User Info */}
@@ -63,16 +63,14 @@ const Profile = () => {
 
         {/* Tabs */}
         <div className='mt-6'>
-          <div className='bg-[#121214] border border-[#292929] rounded-xl p-1.5 flex max-w-md mx-auto'>
+          <div className='chat-segments flex max-w-md mx-auto'>
             {["posts", "media", "likes"].map((tab)=>(
               <button 
+                type='button'
+                aria-pressed={activeTab === tab}
                 onClick={()=> setActiveTab(tab)} 
                 key={tab} 
-                className={`flex-1 px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                  activeTab === tab 
-                    ? "shiny-button shiny-button--purple shiny-button--selected"
-                    : "text-[#A3A3A3] hover:text-[#F5F5F5]"
-                }`}
+                className="chat-segment flex-1 justify-center"
               >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>

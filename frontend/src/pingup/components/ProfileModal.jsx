@@ -47,7 +47,7 @@ const ProfileModal = ({setShowEdit}) => {
   return (
     <div className='fixed top-0 bottom-0 left-0 right-0 z-110 h-screen overflow-y-scroll bg-black/70 backdrop-blur-sm flex items-center justify-center p-4'>
       <div className='w-full max-w-2xl py-6 mx-auto'>
-        <div className='bg-[#121214] border border-[#292929] rounded-2xl shadow-2xl p-6 md:p-8 text-[#F5F5F5]'>
+        <div className='chat-glass p-6 md:p-8 text-[#F5F5F5]'>
             <div className='flex items-center justify-between mb-6 border-b border-[#292929] pb-4'>
                 <h1 className='text-2xl font-bold text-[#F5F5F5]'>Edit Profile</h1>
                 <button onClick={()=> setShowEdit(false)} className='text-[#A3A3A3] hover:text-[#FF6A00] text-xl font-bold px-2 py-1 cursor-pointer'>✕</button>

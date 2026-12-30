@@ -8,7 +8,7 @@ const { AppError } = require('../middleware/errorHandler');
  * 2. Total events by status (DRAFT, PUBLISHED, CANCELLED)
  * 3. Total active registrations
  * 4. Top 5 events by registrations
- * 5. Registrations per day for the last 14 days
+ * 5. Daily registrations for the last year, including the 14-day overview
  */
 const getPlatformSummary = async () => {
   // 1. Total users by role
@@ -64,20 +64,28 @@ const getPlatformSummary = async () => {
   `;
   const topEventsRes = await query(topEventsSql);
 
-  // 5. Registrations per day for the last 14 days
+  // Include the oldest partial week used by the yearly calendar.
   const dailyRegSql = `
-    SELECT 
+    WITH daily_counts AS (
+      SELECT
+        created_at::date AS day,
+        COUNT(*) FILTER (WHERE status = 'ACTIVE') AS active_count,
+        COUNT(*) AS total_count
+      FROM registrations
+      WHERE created_at >= CURRENT_DATE - 370
+        AND created_at < CURRENT_DATE + 1
+      GROUP BY created_at::date
+    )
+    SELECT
       TO_CHAR(d.day, 'YYYY-MM-DD') AS date,
-      COUNT(r.id) FILTER (WHERE r.status = 'ACTIVE') AS active_count,
-      COUNT(r.id) AS total_count
+      COALESCE(c.active_count, 0) AS active_count,
+      COALESCE(c.total_count, 0) AS total_count
     FROM generate_series(
-      CURRENT_DATE - INTERVAL '13 days',
-      CURRENT_DATE,
-      '1 day'::interval
+      (CURRENT_DATE - 370)::timestamp,
+      CURRENT_DATE::timestamp,
+      INTERVAL '1 day'
     ) d(day)
-    LEFT JOIN registrations r 
-      ON DATE(r.created_at) = DATE(d.day)
-    GROUP BY d.day
+    LEFT JOIN daily_counts c ON c.day = d.day::date
     ORDER BY d.day ASC
   `;
   const dailyRegRes = await query(dailyRegSql);
@@ -109,10 +117,14 @@ const getPlatformSummary = async () => {
       active_registrations: parseInt(row.active_registrations, 10),
       total_registrations: parseInt(row.total_registrations, 10),
     })),
-    registrationsLast14Days: dailyRegRes.rows.map((row) => ({
+    registrationsLast14Days: dailyRegRes.rows.slice(-14).map((row) => ({
       date: row.date,
       activeCount: parseInt(row.active_count, 10),
       totalCount: parseInt(row.total_count, 10),
+    })),
+    registrationHistory: dailyRegRes.rows.map((row) => ({
+      date: row.date,
+      count: parseInt(row.total_count, 10),
     })),
   };
 };

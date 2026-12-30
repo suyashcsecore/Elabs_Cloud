@@ -1,0 +1,52 @@
+.admin-analytics [data-slot="widget"] > div {
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  overflow: visible;
+}
+
+.tilt-glass.admin-glass {
+  --admin-accent: #6fcaff;
+  --tilt-glass-rim: color-mix(in srgb, var(--admin-accent) 82%, transparent);
+  --tilt-glass-rim-highlight: color-mix(in srgb, var(--admin-accent) 45%, white);
+  --tilt-glass-rim-secondary: #c68dff99;
+  --tilt-glass-rim-secondary-highlight: #f8dbff;
+  --tilt-glass-reflection: color-mix(in srgb, var(--admin-accent) 24%, transparent);
+  border-color: #a7c1ec42;
+  background:
+    linear-gradient(115deg, #e4f4ff12, transparent 42%),
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--admin-accent) 17%, transparent), transparent 72%),
+    linear-gradient(145deg, #111b2d85, #070c166e);
+  backdrop-filter: blur(6px) saturate(145%);
+  text-shadow: 0 1px 5px #030610d9;
+}
+
+.admin-widget-title { color: color-mix(in srgb, var(--admin-accent) 38%, white); }
+.admin-widget-number { letter-spacing: -0.055em; }
+
+[data-widget-id="sync"] .admin-glass,
+[data-widget-id="bookings"] .admin-glass { --admin-accent: #63e6b2; }
+[data-widget-id="users"] .admin-glass,
+[data-widget-id="top"] .admin-glass { --admin-accent: #bf93ff; }
+[data-widget-id="recent"] .admin-glass,
+[data-widget-id="events"] .admin-glass { --admin-accent: #ffad74; }
+
+.admin-donut {
+  border-radius: 50%;
+  mask: radial-gradient(circle closest-side, transparent 66%, #000 69%);
+}
+
+.admin-registration-chart {
+  border-bottom: 1px solid #c5dbff44;
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), #a7c1ec25 calc(25% - 1px) 25%);
+}
+
+.tilt-glass.admin-glass-table {
+  background: linear-gradient(130deg, #1420388a, #070b1690 68%, #1e152b7d);
+}
+
+.admin-glass-table::before { z-index: 1; }
+.admin-glass-table thead { background: #15233ba8; color: #d4e3ff; }
+.admin-glass-table td { color: #e0e7f8; }
+.admin-glass-table tbody tr:hover { background: #8baef018; }
+.admin-glass-table select { color-scheme: dark; }
