@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowDown } from 'lucide-react';
 import NavGlowButton from '../components/NavGlowButton';
+import navGlowStyles from '../components/nav-glow-button.css?raw';
 import ShaderCanvas from '../components/ShaderCanvas';
 import ArchiveBlackHole from '../components/ArchiveBlackHole';
 import lightSpeedShader from '../components/light-speed.glsl?raw';
@@ -17,7 +18,7 @@ export default function Flashback() {
   const archive = useRef(null);
   const [archiveDocument, setArchiveDocument] = useState(null);
   const [archiveSections, setArchiveSections] = useState(null);
-  const { hero: archiveHero, overview } = archiveSections ?? {};
+  const { hero: archiveHero, overview, chapterActions } = archiveSections ?? {};
 
   useEffect(() => {
     if (!archiveDocument?.documentElement) return;
@@ -25,7 +26,8 @@ export default function Flashback() {
       const hero = archiveDocument.getElementById('hero');
       const overview = archiveDocument.getElementById('overview');
       if (!hero || !overview) return false;
-      setArchiveSections({ hero, overview });
+      const chapterActions = hero.querySelector('[data-archive-chapters-fallback]')?.parentElement;
+      setArchiveSections({ hero, overview, chapterActions });
       return true;
     }
 
@@ -98,10 +100,28 @@ export default function Flashback() {
         />
         {archiveHero && createPortal(
           <>
-            <style>{'#hero { isolation: isolate; } #hero > .archive-light-speed { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; pointer-events: none; background: #000; }'}</style>
+            <style>{`
+              #hero { isolation: isolate; }
+              #hero > .archive-light-speed { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; pointer-events: none; background: #000; }
+              ${navGlowStyles}
+              #hero :has(> .archive-chapters-glow) > [data-archive-chapters-fallback] { display: none; }
+              #hero .archive-chapters-glow { min-height: 46px; padding: 0 22px; font-weight: 650; }
+            `}</style>
             <ShaderCanvas fragmentSource={lightSpeedShader} className="archive-light-speed" maxPixelRatio={2} />
           </>,
           archiveHero,
+        )}
+        {chapterActions && createPortal(
+          <NavGlowButton
+            type="button"
+            always
+            glowColor="green"
+            className="archive-chapters-glow"
+            onClick={() => overview.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
+          >
+            Explore Chapters
+          </NavGlowButton>,
+          chapterActions,
         )}
         {overview && createPortal(
           <>
